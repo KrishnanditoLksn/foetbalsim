@@ -531,6 +531,259 @@ const Map<String, Tr> screensAStrings = {
     id: 'Menukar {name}. Ketuk pemain penggantinya.',
     fr: 'Échange de {name}. Touchez le remplaçant.',
   ),
+  'tactics.tabIp': (
+    en: 'In Possession',
+    id: 'In Possession',
+    fr: 'En possession',
+  ),
+  'tactics.tabOop': (
+    en: 'Out of Possession',
+    id: 'Out of Possession',
+    fr: 'Sans ballon',
+  ),
+  'tactics.ipFormation': (
+    en: 'In-possession formation',
+    id: 'Formasi Dalam Bola',
+    fr: 'Formation avec ballon',
+  ),
+  'tactics.oopFormation': (
+    en: 'Out-of-possession formation',
+    id: 'Formasi Tanpa Bola',
+    fr: 'Formation sans ballon',
+  ),
+  'tactics.separateOopToggle': (
+    en: 'Different shape out of possession',
+    id: 'Bentuk berbeda saat bertahan',
+    fr: 'Dispositif différent sans ballon',
+  ),
+  'tactics.oopSyncedHint': (
+    en: 'Following main formation ({formation})',
+    id: 'Mengikuti formasi utama ({formation})',
+    fr: 'Suit la formation principale ({formation})',
+  ),
+  'tactics.resetOopMapping': (
+    en: 'Reset OOP mapping',
+    id: 'Reset Pemetaan OOP',
+    fr: 'Réinitialiser le placement',
+  ),
+  'tactics.onBallWon': (
+    en: 'On winning the ball',
+    id: 'Saat Merebut Bola',
+    fr: 'À la récupération',
+  ),
+  'tactics.onBallLost': (
+    en: 'On losing the ball',
+    id: 'Saat Kehilangan Bola',
+    fr: 'À la perte du ballon',
+  ),
+  'tactics.ipTrans.holdShape': (
+    en: 'Hold Shape',
+    id: 'Atur Bentuk',
+    fr: 'Garder la forme',
+  ),
+  'tactics.ipTrans.counterAttack': (
+    en: 'Counter-Attack',
+    id: 'Serangan Balik',
+    fr: 'Contre-attaque',
+  ),
+  'tactics.ipTransDesc.holdShape': (
+    en: 'After winning the ball, organise shape and build calmly.',
+    id:
+        'Setelah merebut bola, tim menata posisi dan membangun serangan dengan tenang.',
+    fr: 'Après la récupération, l\'équipe se réorganise et construit calmement.',
+  ),
+  'tactics.ipTransDesc.counterAttack': (
+    en: 'After winning the ball, push forward quickly into open space.',
+    id:
+        'Setelah merebut bola, tim langsung mendorong bola cepat ke depan memanfaatkan ruang kosong.',
+    fr: 'Après la récupération, l\'équipe se projette vite vers l\'avant.',
+  ),
+  'tactics.oopTrans.regroup': (
+    en: 'Regroup',
+    id: 'Mundur Rapi',
+    fr: 'Repli',
+  ),
+  'tactics.oopTrans.counterPress': (
+    en: 'Counter-Press',
+    id: 'Pressing Balik',
+    fr: 'Contre-pressing',
+  ),
+  'tactics.oopTransDesc.regroup': (
+    en: 'After losing the ball, drop back quickly into a compact block.',
+    id:
+        'Setelah kehilangan bola, pemain segera kembali membentuk blok bertahan.',
+    fr: 'À la perte du ballon, l\'équipe se replie rapidement en bloc.',
+  ),
+  'tactics.oopTransDesc.counterPress': (
+    en: 'After losing the ball, nearby players press immediately to recover it.',
+    id:
+        'Setelah kehilangan bola, pemain terdekat langsung menekan untuk merebut bola secepatnya.',
+    fr: 'À la perte du ballon, les joueurs proches pressent immédiatement.',
+  ),
+  'tactics.ipInstr.balanced': (
+    en: 'Balanced',
+    id: 'Seimbang',
+    fr: 'Équilibré',
+  ),
+  'tactics.ipInstr.holdPosition': (
+    en: 'Hold Position',
+    id: 'Jaga Posisi',
+    fr: 'Garder sa position',
+  ),
+  'tactics.ipInstr.getForward': (
+    en: 'Get Forward',
+    id: 'Ikut Maju',
+    fr: 'Monter',
+  ),
+  'tactics.ipInstr.cutInside': (
+    en: 'Cut Inside',
+    id: 'Masuk Tengah',
+    fr: 'Repiquer dans l\'axe',
+  ),
+  'tactics.ipInstr.stayWide': (
+    en: 'Stay Wide',
+    id: 'Tetap Lebar',
+    fr: 'Rester large',
+  ),
+  'tactics.ipInstr.playmaker': (
+    en: 'Playmaker',
+    id: 'Pengatur Laga',
+    fr: 'Meneur de jeu',
+  ),
+  'tactics.ipInstrDesc.balanced': (
+    en: 'Follow the standard formation shape.',
+    id: 'Ikuti bentuk formasi standar.',
+    fr: 'Suit la forme standard.',
+  ),
+  'tactics.ipInstrDesc.holdPosition': (
+    en: 'Stay deeper to protect rest-defence.',
+    id: 'Tetap lebih dalam menjaga rest-defense.',
+    fr: 'Reste plus bas en couverture.',
+  ),
+  'tactics.ipInstrDesc.getForward': (
+    en: 'Push higher to support attacks or overlap.',
+    id: 'Naik lebih tinggi membantu serangan / overlap.',
+    fr: 'Monte soutenir l\'attaque.',
+  ),
+  'tactics.ipInstrDesc.cutInside': (
+    en: 'Move inside into the half-space or centre.',
+    id: 'Bergerak masuk ke half-space / tengah.',
+    fr: 'Rentre dans le demi-espace ou l\'axe.',
+  ),
+  'tactics.ipInstrDesc.stayWide': (
+    en: 'Hug the touchline to open space.',
+    id: 'Menempel garis tepi membuka ruang.',
+    fr: 'Colle la ligne de touche pour ouvrir l\'espace.',
+  ),
+  'tactics.ipInstrDesc.playmaker': (
+    en: 'Act as the team\'s central distribution hub.',
+    id: 'Jadi pusat distribusi bola tim.',
+    fr: 'Centre de distribution de l\'équipe.',
+  ),
+  'tactics.oopInstr.balanced': (
+    en: 'Balanced',
+    id: 'Seimbang',
+    fr: 'Équilibré',
+  ),
+  'tactics.oopInstr.holdBlock': (
+    en: 'Hold Block',
+    id: 'Jaga Blok',
+    fr: 'Tenir le bloc',
+  ),
+  'tactics.oopInstr.pressMore': (
+    en: 'Press More',
+    id: 'Tekan Agresif',
+    fr: 'Presser davantage',
+  ),
+  'tactics.oopInstr.markTighter': (
+    en: 'Mark Tighter',
+    id: 'Tempel Ketat',
+    fr: 'Marquage serré',
+  ),
+  'tactics.oopInstr.stayForward': (
+    en: 'Stay Forward',
+    id: 'Tetap di Depan',
+    fr: 'Rester haut',
+  ),
+  'tactics.oopInstrDesc.balanced': (
+    en: 'Follow the formation defensive block.',
+    id: 'Ikuti blok bertahan formasi.',
+    fr: 'Suit le bloc défensif.',
+  ),
+  'tactics.oopInstrDesc.holdBlock': (
+    en: 'Focus on closing gaps and holding the line.',
+    id: 'Fokus menutup celah & garis pertahanan.',
+    fr: 'Ferme les espaces et tient la ligne.',
+  ),
+  'tactics.oopInstrDesc.pressMore': (
+    en: 'Close down the opponent ball carrier aggressively.',
+    id: 'Cepat mengejar pembawa bola lawan.',
+    fr: 'Presse agressivement le porteur du ballon.',
+  ),
+  'tactics.oopInstrDesc.markTighter': (
+    en: 'Mark opponents tightly in this zone.',
+    id: 'Menjaga ketat lawan di zonanya.',
+    fr: 'Marque l\'adversaire de près dans sa zone.',
+  ),
+  'tactics.oopInstrDesc.stayForward': (
+    en: 'Stay higher when defending, ready to counter.',
+    id: 'Tidak turun penuh saat bertahan, siap serangan balik.',
+    fr: 'Reste haut sans ballon, prêt à contrer.',
+  ),
+  'tactics.pitchHint': (
+    en: 'Tap a player on the pitch to set instructions, or tap below to swap.',
+    id:
+        'Ketuk pemain di lapangan untuk atur instruksi, atau ketuk di daftar bawah untuk tukar.',
+    fr:
+        'Touchez un joueur sur le terrain pour ses consignes, ou dans la liste pour échanger.',
+  ),
+  'tactics.oopSwapHint': (
+    en: 'Swapping outfield players here only changes their Out-of-Possession roles.',
+    id:
+        'Menukar pemain lapangan di tab ini hanya mengubah peran Out of Possession.',
+    fr:
+        'Échanger des joueurs de champ ici ne change que leur rôle sans ballon.',
+  ),
+  'tactics.gkLockedOop': (
+    en: 'The goalkeeper is locked to GK in Out of Possession.',
+    id: 'Kiper terkunci di posisi GK saat Out of Possession.',
+    fr: 'Le gardien reste fixé en GK sans ballon.',
+  ),
+  'tactics.playerInstructions': (
+    en: 'Player Instructions',
+    id: 'Instruksi Pemain',
+    fr: 'Consignes individuelles',
+  ),
+  'tactics.inPossessionLabel': (
+    en: 'In Possession (IP)',
+    id: 'Saat Dalam Bola (IP)',
+    fr: 'En possession (IP)',
+  ),
+  'tactics.outOfPossessionLabel': (
+    en: 'Out of Possession (OOP)',
+    id: 'Saat Tanpa Bola (OOP)',
+    fr: 'Sans ballon (OOP)',
+  ),
+  'tactics.slotMapping': (
+    en: 'IP: {ip} → OOP: {oop}',
+    id: 'IP: {ip} → OOP: {oop}',
+    fr: 'IP : {ip} → OOP : {oop}',
+  ),
+  'tactics.transitionModerate': (
+    en: 'High work-rate needed',
+    id: 'Perlu daya jelajah tinggi',
+    fr: 'Gros volume de jeu requis',
+  ),
+  'tactics.transitionExtreme': (
+    en: 'Transition distance too far',
+    id: 'Jarak transisi terlalu jauh',
+    fr: 'Distance de transition trop grande',
+  ),
+  'tactics.instructionTooltip': (
+    en: 'Player instructions',
+    id: 'Atur instruksi pemain',
+    fr: 'Consignes du joueur',
+  ),
   'search.title': (
     en: 'Player Search',
     id: 'Cari Pemain',

@@ -197,4 +197,49 @@ const Map<String, Tr> screensBStrings = {
     id: 'Ganti pemain',
     fr: 'Effectuer le changement',
   ),
+  'match.tacticsButton': (en: 'Tactics', id: 'Taktik', fr: 'Tactique'),
+  'match.tacticsTitle': (
+    en: 'Match Tactics',
+    id: 'Taktik Laga',
+    fr: 'Tactique du match',
+  ),
+  'match.subsShort': (
+    en: 'Subs {subs}/{maxSubs}',
+    id: 'Ganti {subs}/{maxSubs}',
+    fr: 'Remp. {subs}/{maxSubs}',
+  ),
+  'match.windowsShort': (
+    en: 'Win {windows}/{maxWindows}',
+    id: 'Jend {windows}/{maxWindows}',
+    fr: 'Fen {windows}/{maxWindows}',
+  ),
+  'match.tabCommentary': (
+    en: 'Commentary',
+    id: 'Komentar',
+    fr: 'Commentaires',
+  ),
+  'match.tabStats': (en: 'Stats', id: 'Statistik', fr: 'Stats'),
+  'match.live': (en: 'LIVE', id: 'LIVE', fr: 'DIRECT'),
+  'match.halfTimeShort': (en: 'HT', id: 'HT', fr: 'MT'),
+  'match.fullTimeShort': (en: 'FT', id: 'FT', fr: 'FIN'),
+  'match.yellowCards': (
+    en: 'Yellow cards',
+    id: 'Kartu kuning',
+    fr: 'Cartons jaunes',
+  ),
+  'match.redCards': (
+    en: 'Red cards',
+    id: 'Kartu merah',
+    fr: 'Cartons rouges',
+  ),
+  'match.sentOff': (en: 'Sent off', id: 'Kartu merah', fr: 'Expulsé'),
+  'match.liveTacticsHint': (
+    en:
+        'Changes apply immediately to this match. Tap a player on the pitch for instructions, or tap below to swap positions.',
+    id:
+        'Perubahan langsung berlaku di laga ini. Ketuk pemain di lapangan untuk instruksi, atau ketuk daftar di bawah untuk tukar posisi.',
+    fr:
+        'Les changements s\'appliquent immédiatement. Touchez un joueur sur le terrain pour ses consignes, ou ci-dessous pour échanger.',
+  ),
+  'match.done': (en: 'Done', id: 'Selesai', fr: 'Terminer'),
 };

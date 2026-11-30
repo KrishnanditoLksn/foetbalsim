@@ -14,6 +14,11 @@ const Map<String, Tr> engineStrings = {
     id: '{team} mengubah mentalitas menjadi {mentality}.',
     fr: '{team} passe en mentalité {mentality}.',
   ),
+  'ev.tacticsChanged': (
+    en: '{team} adjust tactics ({shape}).',
+    id: '{team} mengubah taktik ({shape}).',
+    fr: '{team} ajuste sa tactique ({shape}).',
+  ),
   'ev.substitution': (
     en: '{team} substitution: {in} on, {out} off.',
     id: 'Pergantian {team}: masuk {in}, keluar {out}.',

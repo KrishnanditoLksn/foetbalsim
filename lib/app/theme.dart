@@ -228,6 +228,7 @@ abstract final class Chalk {
 abstract final class Fonts {
   static const body = 'Barlow';
   static const condensed = 'BarlowCondensed';
+  static const nav = 'Poppins';
 }
 
 /// Alias lama: komponen lama memakai nama-nama ini.
@@ -369,12 +370,16 @@ abstract final class AppTheme {
           ),
         ),
         labelTextStyle: WidgetStateProperty.resolveWith(
+          // Poppins ber-x-height lebih tinggi dari Barlow: 11 pt setara
+          // 12 pt Barlow dan tetap muat untuk 5 tab di layar 360 dp.
           (s) => TextStyle(
-            fontFamily: Fonts.body,
-            fontSize: 12,
+            fontFamily: Fonts.nav,
+            fontSize: 11,
+            height: 1.2,
+            letterSpacing: 0.1,
             fontWeight:
                 s.contains(WidgetState.selected)
-                    ? FontWeight.w700
+                    ? FontWeight.w600
                     : FontWeight.w500,
             color: s.contains(WidgetState.selected) ? Chalk.white : Chalk.dim,
           ),
