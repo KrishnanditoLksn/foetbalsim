@@ -123,6 +123,16 @@ void main() {
     final first = AppDatabase(NativeDatabase(File(dbPath)));
     await WorldRepository(first).saveWorld(world, state);
     await first.customStatement('DROP TABLE negotiation_sessions');
+    await first.customStatement('DROP TABLE club_tactics');
+    await first.customStatement('''
+      CREATE TABLE club_tactics (
+        club_id TEXT NOT NULL PRIMARY KEY,
+        formation TEXT NOT NULL,
+        mentality TEXT NOT NULL,
+        starter_ids TEXT NOT NULL DEFAULT '',
+        sub_ids TEXT NOT NULL DEFAULT ''
+      )
+    ''');
     await first.customStatement('PRAGMA user_version = 4');
     await first.close();
 
