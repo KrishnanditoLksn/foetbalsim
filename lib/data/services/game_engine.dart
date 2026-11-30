@@ -394,13 +394,36 @@ class GameEngine {
         useSavedTactics
             ? LineupBuilder.resolve(squad, saved)
             : LineupBuilder.auto(squad, Formation.f442);
+    final ipFormation = saved?.formation ?? Formation.f442;
+    final oopFormation = saved?.outOfPossessionFormation;
     return MatchTeamSetup(
       clubId: clubId,
       name: club?.name ?? clubId,
-      formation: saved?.formation ?? Formation.f442,
+      formation: ipFormation,
       mentality: saved?.mentality ?? Mentality.balanced,
       starters: lineup.starters,
       bench: lineup.bench,
+      outOfPossessionFormation: oopFormation,
+      oopSlotOrder: TacticsHelper.resolveOopSlotOrder(
+        saved?.oopSlotOrder ?? TacticsHelper.identitySlotOrder,
+        ipFormation,
+        oopFormation,
+      ),
+      ipTransition: saved?.ipTransition ?? IpTransition.holdShape,
+      oopTransition: saved?.oopTransition ?? OopTransition.regroup,
+      ipInstructions: TacticsHelper.normalizeIpInstructions(
+        saved?.ipInstructions ?? TacticsHelper.defaultIpInstructions,
+        ipFormation,
+      ),
+      oopInstructions: TacticsHelper.normalizeOopInstructions(
+        saved?.oopInstructions ?? TacticsHelper.defaultOopInstructions,
+        oopFormation ?? ipFormation,
+        TacticsHelper.resolveOopSlotOrder(
+          saved?.oopSlotOrder ?? TacticsHelper.identitySlotOrder,
+          ipFormation,
+          oopFormation,
+        ),
+      ),
     );
   }
 

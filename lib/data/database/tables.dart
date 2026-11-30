@@ -167,7 +167,8 @@ class InboxMessages extends Table {
   TextColumn get choice => text().nullable()();
 }
 
-/// Taktik per klub (v3). Daftar id disimpan sebagai teks "1,2,3".
+/// Taktik per klub (v3, diperluas v6 dengan fase In/Out of Possession).
+/// Daftar id, permutasi slot, dan instruksi disimpan sebagai teks dipisah koma.
 @DataClassName('ClubTacticRow')
 class ClubTactics extends Table {
   TextColumn get clubId => text()();
@@ -175,6 +176,16 @@ class ClubTactics extends Table {
   TextColumn get mentality => textEnum<Mentality>()();
   TextColumn get starterIds => text().withDefault(const Constant(''))();
   TextColumn get subIds => text().withDefault(const Constant(''))();
+  TextColumn get oopFormation => textEnum<Formation>().nullable()(); // v6
+  TextColumn get oopSlotOrder => text().withDefault(const Constant(''))(); // v6
+  TextColumn get ipTransition =>
+      text().withDefault(const Constant('holdShape'))(); // v6
+  TextColumn get oopTransition =>
+      text().withDefault(const Constant('regroup'))(); // v6
+  TextColumn get ipInstructions =>
+      text().withDefault(const Constant(''))(); // v6
+  TextColumn get oopInstructions =>
+      text().withDefault(const Constant(''))(); // v6
 
   @override
   Set<Column> get primaryKey => {clubId};

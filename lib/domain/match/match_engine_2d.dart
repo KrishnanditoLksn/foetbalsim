@@ -20,6 +20,12 @@ class MatchTeamSetup {
     required this.mentality,
     required this.starters,
     required this.bench,
+    this.outOfPossessionFormation,
+    this.oopSlotOrder = TacticsHelper.identitySlotOrder,
+    this.ipTransition = IpTransition.holdShape,
+    this.oopTransition = OopTransition.regroup,
+    this.ipInstructions = TacticsHelper.defaultIpInstructions,
+    this.oopInstructions = TacticsHelper.defaultOopInstructions,
   });
 
   final String clubId;
@@ -28,6 +34,12 @@ class MatchTeamSetup {
   final Mentality mentality;
   final List<Player> starters; // 11, urut slot formasi
   final List<Player> bench;
+  final Formation? outOfPossessionFormation;
+  final List<int> oopSlotOrder;
+  final IpTransition ipTransition;
+  final OopTransition oopTransition;
+  final List<PlayerIpInstruction> ipInstructions;
+  final List<PlayerOopInstruction> oopInstructions;
 }
 
 /// Simulasi laga 2D yang berjalan menit demi menit. Deterministik untuk
@@ -42,7 +54,47 @@ class MatchSession {
     required this.home,
     required this.away,
   }) : _rng = SeededRandom(QuickMatchSimulator.matchSeed(seed, fixtureId)),
-       _mentality = [home.mentality, away.mentality] {
+       _mentality = [home.mentality, away.mentality],
+       _ipFormation = [home.formation, away.formation],
+       _oopFormation = [
+         home.outOfPossessionFormation,
+         away.outOfPossessionFormation,
+       ],
+       _ipTransition = [home.ipTransition, away.ipTransition],
+       _oopTransition = [home.oopTransition, away.oopTransition] {
+    final homeOopOrder = TacticsHelper.resolveOopSlotOrder(
+      home.oopSlotOrder,
+      home.formation,
+      home.outOfPossessionFormation,
+    );
+    final awayOopOrder = TacticsHelper.resolveOopSlotOrder(
+      away.oopSlotOrder,
+      away.formation,
+      away.outOfPossessionFormation,
+    );
+    _oopSlotOrder = [homeOopOrder, awayOopOrder];
+    _ipInstructions = [
+      TacticsHelper.normalizeIpInstructions(
+        home.ipInstructions,
+        home.formation,
+      ),
+      TacticsHelper.normalizeIpInstructions(
+        away.ipInstructions,
+        away.formation,
+      ),
+    ];
+    _oopInstructions = [
+      TacticsHelper.normalizeOopInstructions(
+        home.oopInstructions,
+        home.outOfPossessionFormation ?? home.formation,
+        homeOopOrder,
+      ),
+      TacticsHelper.normalizeOopInstructions(
+        away.oopInstructions,
+        away.outOfPossessionFormation ?? away.formation,
+        awayOopOrder,
+      ),
+    ];
     for (var i = 0; i < 11; i++) {
       _pitch.add(_Slot.fromPlayer(home.starters[i], true, i, home.formation));
     }
@@ -67,6 +119,13 @@ class MatchSession {
   final MatchTeamSetup away;
   final SeededRandom _rng;
   final List<Mentality> _mentality; // [home, away]
+  final List<Formation> _ipFormation; // [home, away]
+  final List<Formation?> _oopFormation; // [home, away]
+  late final List<List<int>> _oopSlotOrder; // [home, away]
+  final List<IpTransition> _ipTransition; // [home, away]
+  final List<OopTransition> _oopTransition; // [home, away]
+  late final List<List<PlayerIpInstruction>> _ipInstructions; // [home, away]
+  late final List<List<PlayerOopInstruction>> _oopInstructions; // [home, away]
   final List<_Slot> _pitch = [];
   late final List<List<int>> _benchLeft;
   final List<int> _subsUsed = [0, 0];
@@ -136,6 +195,29 @@ class MatchSession {
   int subsUsed(bool isHome) => _subsUsed[isHome ? 0 : 1];
   int subsLeft(bool isHome) => maxSubs - subsUsed(isHome);
   Mentality mentality(bool isHome) => _mentality[isHome ? 0 : 1];
+  Formation ipFormation(bool isHome) => _ipFormation[isHome ? 0 : 1];
+  Formation? oopFormation(bool isHome) => _oopFormation[isHome ? 0 : 1];
+  Formation effectiveOopFormation(bool isHome) =>
+      _oopFormation[isHome ? 0 : 1] ?? _ipFormation[isHome ? 0 : 1];
+  List<int> oopSlotOrder(bool isHome) =>
+      List.unmodifiable(_oopSlotOrder[isHome ? 0 : 1]);
+  IpTransition ipTransition(bool isHome) => _ipTransition[isHome ? 0 : 1];
+  OopTransition oopTransition(bool isHome) => _oopTransition[isHome ? 0 : 1];
+  List<PlayerIpInstruction> ipInstructions(bool isHome) =>
+      List.unmodifiable(_ipInstructions[isHome ? 0 : 1]);
+  List<PlayerOopInstruction> oopInstructions(bool isHome) =>
+      List.unmodifiable(_oopInstructions[isHome ? 0 : 1]);
+
+  /// Susunan 11 slot formasi terkini (diurutkan berdasarkan `slotIndex` 0..10),
+  /// termasuk status `active` (false bila terkena kartu merah).
+  List<({Player player, int slotIndex, bool active})> lineupSlots(bool isHome) {
+    final slots = [
+      for (final s in _pitch)
+        if (s.isHome == isHome)
+          (player: s.player, slotIndex: s.slotIndex, active: s.active),
+    ]..sort((a, b) => a.slotIndex.compareTo(b.slotIndex));
+    return slots;
+  }
 
   /// Pemain yang sedang di lapangan (tanpa yang diusir).
   List<Player> onPitch(bool isHome) => [
@@ -175,7 +257,9 @@ class MatchSession {
   // --- Intervensi pemain -----------------------------------------------------
 
   void setMentality(bool isHome, Mentality value) {
-    _mentality[isHome ? 0 : 1] = value;
+    final side = isHome ? 0 : 1;
+    if (_mentality[side] == value) return;
+    _mentality[side] = value;
     _emit(
       MatchEventType.mentality,
       tr('ev.mentality', {
@@ -184,6 +268,116 @@ class MatchSession {
       }),
       isHome: isHome,
     );
+  }
+
+  /// Memperbarui taktik dua fase (In Possession & Out of Possession) secara
+  /// langsung selama pertandingan.
+  void updateTactics(
+    bool isHome, {
+    Mentality? mentality,
+    Formation? ipFormation,
+    Formation? oopFormation,
+    bool clearOopFormation = false,
+    List<int>? oopSlotOrder,
+    IpTransition? ipTransition,
+    OopTransition? oopTransition,
+    List<PlayerIpInstruction>? ipInstructions,
+    List<PlayerOopInstruction>? oopInstructions,
+    bool emitEvent = true,
+  }) {
+    if (finished) return;
+    final side = isHome ? 0 : 1;
+
+    final prevMentality = _mentality[side];
+    final prevIp = _ipFormation[side];
+    final prevOop = _oopFormation[side];
+
+    final nextMentality = mentality ?? prevMentality;
+    final nextIp = ipFormation ?? prevIp;
+    final nextOop = clearOopFormation ? null : (oopFormation ?? prevOop);
+    final nextOrder = TacticsHelper.resolveOopSlotOrder(
+      oopSlotOrder ??
+          ((nextIp != prevIp || nextOop != prevOop)
+              ? (nextOop == null
+                  ? TacticsHelper.identitySlotOrder
+                  : TacticsHelper.computeOopSlotOrder(nextIp, nextOop))
+              : _oopSlotOrder[side]),
+      nextIp,
+      nextOop,
+    );
+    final nextIpTrans = ipTransition ?? _ipTransition[side];
+    final nextOopTrans = oopTransition ?? _oopTransition[side];
+    final nextIpInstr = TacticsHelper.normalizeIpInstructions(
+      ipInstructions ?? _ipInstructions[side],
+      nextIp,
+    );
+    final nextOopInstr = TacticsHelper.normalizeOopInstructions(
+      oopInstructions ?? _oopInstructions[side],
+      nextOop ?? nextIp,
+      nextOrder,
+    );
+
+    _mentality[side] = nextMentality;
+    _ipFormation[side] = nextIp;
+    _oopFormation[side] = nextOop;
+    _oopSlotOrder[side] = nextOrder;
+    _ipTransition[side] = nextIpTrans;
+    _oopTransition[side] = nextOopTrans;
+    _ipInstructions[side] = nextIpInstr;
+    _oopInstructions[side] = nextOopInstr;
+
+    _syncSlotBases(isHome);
+
+    if (!emitEvent) return;
+    final teamName = isHome ? home.name : away.name;
+    if (nextIp != prevIp || nextOop != prevOop) {
+      final shape =
+          nextOop == null
+              ? nextIp.label
+              : '${nextIp.label} / ${nextOop.label}';
+      _emit(
+        MatchEventType.mentality,
+        tr('ev.tacticsChanged', {'team': teamName, 'shape': shape}),
+        isHome: isHome,
+      );
+    } else if (nextMentality != prevMentality) {
+      _emit(
+        MatchEventType.mentality,
+        tr('ev.mentality', {
+          'team': teamName,
+          'mentality': nextMentality.label,
+        }),
+        isHome: isHome,
+      );
+    }
+  }
+
+  /// Menukar posisi slot lapangan dua pemain dari tim yang sama tanpa memakai
+  /// kuota pergantian.
+  void swapPitchSlots(bool isHome, int slotA, int slotB) {
+    if (finished || slotA == slotB) return;
+    final idxA = _pitch.indexWhere(
+      (s) => s.isHome == isHome && s.slotIndex == slotA,
+    );
+    final idxB = _pitch.indexWhere(
+      (s) => s.isHome == isHome && s.slotIndex == slotB,
+    );
+    if (idxA < 0 || idxB < 0) return;
+    _pitch[idxA].slotIndex = slotB;
+    _pitch[idxB].slotIndex = slotA;
+    _syncSlotBases(isHome);
+  }
+
+  void _syncSlotBases(bool isHome) {
+    final side = isHome ? 0 : 1;
+    final formation = _ipFormation[side];
+    for (final s in _pitch) {
+      if (s.isHome != isHome) continue;
+      final slot = formation.slots[s.slotIndex];
+      s.baseX = isHome ? slot.depth : 1 - slot.depth;
+      s.baseY = isHome ? slot.lateral : 1 - slot.lateral;
+      s.slotFit = LineupBuilder.slotFit(s.player.position.group, slot.role);
+    }
   }
 
   /// Membuka kesempatan berhenti untuk pergantian. Setiap tim punya
@@ -234,7 +428,7 @@ class MatchSession {
             incoming,
             isHome,
             out.slotIndex,
-            isHome ? home.formation : away.formation,
+            _ipFormation[side],
           )
           ..x = out.x
           ..y = out.y
@@ -442,7 +636,10 @@ class MatchSession {
     final inFinal = dist <= 0.34;
     final pressure = _pressure(c);
 
-    final bias = _mentality[home ? 0 : 1].attackBias;
+    final side = home ? 0 : 1;
+    final transBoost =
+        _ipTransition[side] == IpTransition.counterAttack ? 1.08 : 1.0;
+    final bias = _mentality[side].attackBias * transBoost;
     if (inBox && _rng.chance(0.65 * bias)) {
       _shot(c);
       return;
@@ -476,10 +673,16 @@ class MatchSession {
       return;
     }
     final s = _pitch[c];
+    final side = s.isHome ? 0 : 1;
     final dir = s.isHome ? 1.0 : -1.0;
     final weights = [
       for (final j in mates)
-        math.max(0.05, 0.6 + (_pitch[j].x - s.x) * dir * 4) * (0.5 + _skill(j)),
+        math.max(0.05, 0.6 + (_pitch[j].x - s.x) * dir * 4) *
+            (0.5 + _skill(j)) *
+            (_ipInstructions[side][_pitch[j].slotIndex] ==
+                    PlayerIpInstruction.playmaker
+                ? 1.22
+                : 1.0),
     ];
     final j = _weightedPick(mates, weights);
 
@@ -988,12 +1191,54 @@ class MatchSession {
       final side = s.isHome ? 0 : 1;
       final dir = s.isHome ? 1.0 : -1.0;
       final mentality = _mentality[side];
-      final wideness = (s.baseY - 0.5).abs();
+      final hasBall = carrierHome == s.isHome;
+      final base = _activeBasePos(s, hasBall);
+      final wideness = (base.y - 0.5).abs();
       final lateralShare = math.min(1.0, math.max(0.4, 1 - wideness * 1.2));
 
       // Bentuk dasar: garis tim ikut fase serangan dan sedikit ke sisi bola.
-      var tx = s.baseX + dir * _phase[side] * (0.04 + mentality.pushShift);
-      var ty = s.baseY + (_ballY - 0.5) * 0.3 * lateralShare;
+      var tx = base.x + dir * _phase[side] * (0.04 + mentality.pushShift);
+      var ty = base.y + (_ballY - 0.5) * 0.3 * lateralShare;
+
+      // Terapkan instruksi pemain & transisi sesuai fase (IP / OOP).
+      if (hasBall) {
+        if (_ipTransition[side] == IpTransition.counterAttack) {
+          tx += dir * 0.035;
+        }
+        switch (_ipInstructions[side][s.slotIndex]) {
+          case PlayerIpInstruction.balanced:
+            break;
+          case PlayerIpInstruction.holdPosition:
+            tx -= dir * 0.045;
+          case PlayerIpInstruction.getForward:
+            tx += dir * 0.06;
+          case PlayerIpInstruction.cutInside:
+            ty += (0.5 - ty) * 0.28;
+          case PlayerIpInstruction.stayWide:
+            ty += ((ty < 0.5 ? 0.08 : 0.92) - ty) * 0.30;
+          case PlayerIpInstruction.playmaker:
+            ty += (0.5 - ty) * 0.14;
+        }
+      } else {
+        if (_oopTransition[side] == OopTransition.counterPress) {
+          tx += dir * 0.04;
+        }
+        switch (_oopInstructions[side][s.slotIndex]) {
+          case PlayerOopInstruction.balanced:
+            break;
+          case PlayerOopInstruction.holdBlock:
+            tx -= dir * 0.035;
+            ty += (0.5 - ty) * 0.12;
+          case PlayerOopInstruction.pressMore:
+            tx += dir * 0.045;
+          case PlayerOopInstruction.markTighter:
+            tx += (_ballX - tx) * 0.08;
+            ty += (_ballY - ty) * 0.08;
+          case PlayerOopInstruction.stayForward:
+            tx += dir * 0.11;
+        }
+      }
+
       // Variasi kecil deterministik agar formasi tidak terlihat kaku.
       tx += math.sin(i * 12.9898) * 0.006;
       ty += math.cos(i * 78.233) * 0.006;
@@ -1159,10 +1404,23 @@ class MatchSession {
     }
   }
 
+  ({double x, double y}) _activeBasePos(_Slot s, bool hasBall) {
+    final side = s.isHome ? 0 : 1;
+    final oop = _oopFormation[side];
+    if (hasBall || oop == null) {
+      return (x: s.baseX, y: s.baseY);
+    }
+    final oopSlot = oop.slots[_oopSlotOrder[side][s.slotIndex]];
+    return (
+      x: s.isHome ? oopSlot.depth : 1 - oopSlot.depth,
+      y: s.isHome ? oopSlot.lateral : 1 - oopSlot.lateral,
+    );
+  }
+
   bool _isKeeper(int j) => _roleOf(j) == SlotRole.gk;
 
   SlotRole _roleOf(int j) {
-    final formation = (j < 11 ? home : away).formation;
+    final formation = _ipFormation[j < 11 ? 0 : 1];
     return formation.slots[_pitch[j].slotIndex].role;
   }
 
@@ -1238,8 +1496,19 @@ class MatchSession {
     if (near.isEmpty) return 0.5;
     var total = 0.0;
     for (final j in near) {
+      final defSide = _pitch[j].isHome ? 0 : 1;
+      final oopInstr = _oopInstructions[defSide][_pitch[j].slotIndex];
+      final instrBoost =
+          (oopInstr == PlayerOopInstruction.pressMore ||
+                  oopInstr == PlayerOopInstruction.markTighter)
+              ? 1.08
+              : 1.0;
+      final pressBoost =
+          _oopTransition[defSide] == OopTransition.counterPress ? 1.06 : 1.0;
       total +=
           _skill(j) *
+          instrBoost *
+          pressBoost *
           (0.6 +
               0.4 *
                   _norm(
@@ -1379,11 +1648,11 @@ class _Slot {
 
   final Player player;
   final bool isHome;
-  final int slotIndex;
+  int slotIndex;
   final int shirt;
-  final double baseX;
-  final double baseY;
-  final double slotFit;
+  double baseX;
+  double baseY;
+  double slotFit;
   double x;
   double y;
   int since;

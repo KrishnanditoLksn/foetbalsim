@@ -269,6 +269,8 @@ class PlayerListCard extends StatelessWidget {
     required this.player,
     this.onTap,
     this.leading,
+    this.footer,
+    this.trailing,
     this.selected = false,
   });
 
@@ -277,6 +279,12 @@ class PlayerListCard extends StatelessWidget {
 
   /// Widget tambahan sebelum [PositionBadge] (mis. label slot formasi).
   final Widget? leading;
+
+  /// Widget tambahan di bawah baris usia/kondisi (mis. chip instruksi taktik).
+  final Widget? footer;
+
+  /// Widget tambahan di sisi kanan setelah rating & nilai pasar (mis. tombol ⚙).
+  final Widget? trailing;
   final bool selected;
 
   @override
@@ -350,6 +358,10 @@ class PlayerListCard extends StatelessWidget {
                         ConditionBar(p.condition, width: 40),
                       ],
                     ),
+                    if (footer != null) ...[
+                      const SizedBox(height: 6),
+                      footer!,
+                    ],
                   ],
                 ),
               ),
@@ -369,6 +381,10 @@ class PlayerListCard extends StatelessWidget {
                   ),
                 ],
               ),
+              if (trailing != null) ...[
+                const SizedBox(width: 4),
+                trailing!,
+              ],
             ],
           ),
         ),

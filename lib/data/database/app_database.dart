@@ -18,6 +18,7 @@ part 'app_database.g.dart';
 /// v3: ClubTactics, TransferOffers, TransferHistory, Shortlist, dan kolom
 ///     Players.isTransferListed (Fase 3). Save v1/v2 dimigrasi otomatis.
 /// v5: NegotiationSessions (Ruang Negosiasi).
+/// v6: Taktik dua fase (In/Out of Possession) pada ClubTactics.
 @DriftDatabase(
   tables: [
     Nations,
@@ -46,7 +47,7 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase(super.executor);
 
   @override
-  int get schemaVersion => 5;
+  int get schemaVersion => 6;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -100,6 +101,14 @@ class AppDatabase extends _$AppDatabase {
       }
       if (from < 5) {
         await m.createTable(negotiationSessions);
+      }
+      if (from < 6 && from >= 3) {
+        await m.addColumn(clubTactics, clubTactics.oopFormation);
+        await m.addColumn(clubTactics, clubTactics.oopSlotOrder);
+        await m.addColumn(clubTactics, clubTactics.ipTransition);
+        await m.addColumn(clubTactics, clubTactics.oopTransition);
+        await m.addColumn(clubTactics, clubTactics.ipInstructions);
+        await m.addColumn(clubTactics, clubTactics.oopInstructions);
       }
     },
   );
