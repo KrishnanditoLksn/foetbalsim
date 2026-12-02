@@ -229,6 +229,9 @@ abstract final class Fonts {
   static const body = 'Barlow';
   static const condensed = 'BarlowCondensed';
   static const nav = 'Poppins';
+
+  /// Inbox dan berita: Poppins tebal (700) untuk judul, biasa (400) untuk isi.
+  static const news = 'Poppins';
 }
 
 /// Alias lama: komponen lama memakai nama-nama ini.
