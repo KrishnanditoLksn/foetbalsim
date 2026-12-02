@@ -178,6 +178,16 @@ class _TableTab extends ConsumerWidget {
       return const Center(child: CircularProgressIndicator());
     }
     final table = ref.watch(leagueTableProvider(leagueId));
+    final leagues = ref.watch(leaguesProvider).valueOrNull;
+    League? league;
+    if (leagues != null) {
+      for (final l in leagues) {
+        if (l.id == leagueId) {
+          league = l;
+          break;
+        }
+      }
+    }
     return table.when(
       skipLoadingOnReload: true,
       loading: () => const Center(child: CircularProgressIndicator()),
@@ -186,7 +196,7 @@ class _TableTab extends ConsumerWidget {
               Center(child: Text(tr('fixtures.loadFailed', {'error': '$e'}))),
       data: (rows) {
         final teams = rows.length;
-        final tier = leagueId == 'laliga' ? 1 : 2;
+        final tier = league?.tier ?? (leagueId == 'laliga' ? 1 : 2);
         return Column(
           children: [
             const _TableHeader(),
@@ -201,7 +211,14 @@ class _TableTab extends ConsumerWidget {
                     row: rows[i],
                     club: clubs[rows[i].clubId],
                     ours: rows[i].clubId == clubId,
-                    zone: zoneColor(i + 1, teams, tier),
+                    zone: zoneColor(
+                      i + 1,
+                      teams,
+                      tier,
+                      slotPromosi: league?.slotPromosi,
+                      slotPlayoff: league?.slotPlayoff,
+                      slotDegradasi: league?.slotDegradasi,
+                    ),
                   );
                 },
               ),
@@ -212,18 +229,31 @@ class _TableTab extends ConsumerWidget {
     );
   }
 
-  /// Zona warna: LaLiga (1–4 UCL cyan, 5–6 Eropa amber, 3 terbawah merah);
-  /// Hypermotion (1–2 promosi hijau, 3–6 playoff hijau pudar, 4 terbawah
-  /// merah).
-  static Color? zoneColor(int pos, int teams, int tier) {
+  /// Zona warna: divisi puncak (1–4 UCL cyan, 5 Liga Eropa amber, 6 Liga
+  /// Konferensi hijau, degradasi merah);
+  /// divisi bawah (promosi hijau, playoff hijau pudar, degradasi merah).
+  static Color? zoneColor(
+    int pos,
+    int teams,
+    int tier, {
+    int? slotPromosi,
+    int? slotPlayoff,
+    int? slotDegradasi,
+  }) {
     if (tier == 1) {
+      final down = slotDegradasi ?? 3;
       if (pos <= 4) return FutbolColors.cyan;
-      if (pos <= 6) return FutbolColors.amber;
-      if (pos > teams - 3) return FutbolColors.coral;
+      if (pos <= 5) return FutbolColors.amber;
+      if (pos <= 6) return FutbolColors.emerald;
+      if (pos > teams - down) return FutbolColors.coral;
     } else {
-      if (pos <= 2) return FutbolColors.emerald;
-      if (pos <= 6) return FutbolColors.emerald.withValues(alpha: 0.5);
-      if (pos > teams - 4) return FutbolColors.coral;
+      final up = slotPromosi ?? 2;
+      final playoff = slotPlayoff ?? 4;
+      final down = slotDegradasi ?? 4;
+      if (pos <= up) return FutbolColors.emerald;
+      if (pos <= up + playoff)
+        return FutbolColors.emerald.withValues(alpha: 0.5);
+      if (pos > teams - down) return FutbolColors.coral;
     }
     return null;
   }
@@ -393,6 +423,7 @@ class _ZoneLegend extends StatelessWidget {
             ? [
               (FutbolColors.cyan, tr('fixtures.ucl')),
               (FutbolColors.amber, tr('fixtures.uel')),
+              (FutbolColors.emerald, tr('fixtures.uecl')),
               (FutbolColors.coral, tr('fixtures.relegation')),
             ]
             : [
@@ -608,3 +639,20 @@ class SmallClubBadge extends StatelessWidget {
   @override
   Widget build(BuildContext context) => ClubBadge(club: club, size: 28);
 }
+
+/// Warna zona klasemen untuk posisi [pos] (dipakai juga oleh Beranda).
+Color? leagueZoneColor(
+  int pos,
+  int teams,
+  int tier, {
+  int? slotPromosi,
+  int? slotPlayoff,
+  int? slotDegradasi,
+}) => _TableTab.zoneColor(
+  pos,
+  teams,
+  tier,
+  slotPromosi: slotPromosi,
+  slotPlayoff: slotPlayoff,
+  slotDegradasi: slotDegradasi,
+);

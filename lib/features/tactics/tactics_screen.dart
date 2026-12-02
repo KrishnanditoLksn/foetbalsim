@@ -1,5 +1,3 @@
-import 'dart:ui' show lerpDouble;
-
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -71,6 +69,7 @@ class _TacticsViewState extends ConsumerState<TacticsView> {
           oopFormation,
         );
         final mentality = tactic?.mentality ?? Mentality.balanced;
+        final mentality0 = mentality;
         final ipTransition = tactic?.ipTransition ?? IpTransition.holdShape;
         final oopTransition = tactic?.oopTransition ?? OopTransition.regroup;
         final ipInstructions = TacticsHelper.normalizeIpInstructions(
@@ -97,217 +96,131 @@ class _TacticsViewState extends ConsumerState<TacticsView> {
           club: club,
         );
 
+        // Simpan dengan nilai sekarang, hanya mengganti yang diberikan.
+        Future<void> saveWith({
+          Mentality? mentality,
+          IpTransition? ipT,
+          OopTransition? oopT,
+        }) => _saveFull(
+          formation: ipFormation,
+          oopFormation: oopFormation,
+          oopSlotOrder: oopSlotOrder,
+          mentality: mentality ?? mentality0,
+          ipTransition: ipT ?? ipTransition,
+          oopTransition: oopT ?? oopTransition,
+          ipInstructions: ipInstructions,
+          oopInstructions: oopInstructions,
+          starters: l.starters,
+          bench: l.bench,
+        );
+
+        final shownFormation = isIp ? ipFormation : effectiveOop;
+
         return ListView(
-          padding: const EdgeInsets.only(top: 14, bottom: 24),
+          padding: const EdgeInsets.only(top: 16, bottom: 24),
           children: [
             Padding(
               padding: pad,
-              child: _TopBar(
-                mentality: mentality,
-                onMentality:
-                    (m) => _saveFull(
-                      formation: ipFormation,
-                      oopFormation: oopFormation,
-                      oopSlotOrder: oopSlotOrder,
-                      mentality: m,
-                      ipTransition: ipTransition,
-                      oopTransition: oopTransition,
-                      ipInstructions: ipInstructions,
-                      oopInstructions: oopInstructions,
-                      starters: l.starters,
-                      bench: l.bench,
-                    ),
-                onAuto:
-                    () => _auto(
-                      formation: ipFormation,
-                      oopFormation: oopFormation,
-                      mentality: mentality,
-                      ipTransition: ipTransition,
-                      oopTransition: oopTransition,
-                      ipInstructions: ipInstructions,
-                      oopInstructions: oopInstructions,
-                    ),
-              ),
-            ),
-            const SizedBox(height: 14),
-            Padding(
-              padding: pad,
-              child: SegmentedButton<TacticsPhase>(
+              child: _ChalkSegmented<TacticsPhase>(
                 key: const Key('tactics_phase_switcher'),
-                segments: [
-                  ButtonSegment(
-                    value: TacticsPhase.inPossession,
-                    label: Text(tr('tactics.tabIp')),
-                  ),
-                  ButtonSegment(
-                    value: TacticsPhase.outOfPossession,
-                    label: Text(tr('tactics.tabOop')),
-                  ),
-                ],
-                selected: {_phase},
-                onSelectionChanged: (s) {
-                  setState(() {
-                    _phase = s.first;
-                    _selected = null;
-                  });
-                },
-                showSelectedIcon: false,
+                values: TacticsPhase.values,
+                selected: _phase,
+                label:
+                    (p) =>
+                        p == TacticsPhase.inPossession
+                            ? tr('tactics.tabIp')
+                            : tr('tactics.tabOop'),
+                onSelected:
+                    (p) => setState(() {
+                      _phase = p;
+                      _selected = null;
+                    }),
               ),
             ),
             const SizedBox(height: 14),
             Padding(
               padding: pad,
-              child:
-                  isIp
-                      ? _IpPhaseControls(
-                        formation: ipFormation,
-                        transition: ipTransition,
-                        onFormation:
-                            (f) => _changeIpFormation(
-                              newIp: f,
-                              oopFormation: oopFormation,
-                              mentality: mentality,
-                              ipTransition: ipTransition,
-                              oopTransition: oopTransition,
-                              ipInstructions: ipInstructions,
-                              oopInstructions: oopInstructions,
-                            ),
-                        onTransition:
-                            (t) => _saveFull(
-                              formation: ipFormation,
-                              oopFormation: oopFormation,
-                              oopSlotOrder: oopSlotOrder,
-                              mentality: mentality,
-                              ipTransition: t,
-                              oopTransition: oopTransition,
-                              ipInstructions: ipInstructions,
-                              oopInstructions: oopInstructions,
-                              starters: l.starters,
-                              bench: l.bench,
-                            ),
-                      )
-                      : _OopPhaseControls(
-                        ipFormation: ipFormation,
-                        oopFormation: oopFormation,
-                        transition: oopTransition,
-                        onToggleSeparate: (enabled) {
-                          if (enabled) {
-                            final defaultOop =
-                                ipFormation == Formation.f442
-                                    ? Formation.f451
-                                    : Formation.f442;
-                            final newOrder = TacticsHelper.computeOopSlotOrder(
-                              ipFormation,
-                              defaultOop,
-                            );
-                            final normOop =
-                                TacticsHelper.normalizeOopInstructions(
-                                  oopInstructions,
-                                  defaultOop,
-                                  newOrder,
-                                );
-                            _saveFull(
-                              formation: ipFormation,
-                              oopFormation: defaultOop,
-                              oopSlotOrder: newOrder,
-                              mentality: mentality,
-                              ipTransition: ipTransition,
-                              oopTransition: oopTransition,
-                              ipInstructions: ipInstructions,
-                              oopInstructions: normOop,
-                              starters: l.starters,
-                              bench: l.bench,
-                            );
-                          } else {
-                            final normOop =
-                                TacticsHelper.normalizeOopInstructions(
-                                  oopInstructions,
-                                  ipFormation,
-                                  TacticsHelper.identitySlotOrder,
-                                );
-                            _saveFull(
-                              formation: ipFormation,
-                              oopFormation: null,
-                              oopSlotOrder: TacticsHelper.identitySlotOrder,
-                              mentality: mentality,
-                              ipTransition: ipTransition,
-                              oopTransition: oopTransition,
-                              ipInstructions: ipInstructions,
-                              oopInstructions: normOop,
-                              starters: l.starters,
-                              bench: l.bench,
-                            );
-                          }
-                        },
-                        onOopFormation: (newOop) {
-                          final newOrder = TacticsHelper.computeOopSlotOrder(
-                            ipFormation,
-                            newOop,
-                          );
-                          final normOop =
-                              TacticsHelper.normalizeOopInstructions(
-                                oopInstructions,
-                                newOop,
-                                newOrder,
-                              );
-                          _saveFull(
-                            formation: ipFormation,
-                            oopFormation: newOop,
-                            oopSlotOrder: newOrder,
-                            mentality: mentality,
-                            ipTransition: ipTransition,
-                            oopTransition: oopTransition,
-                            ipInstructions: ipInstructions,
-                            oopInstructions: normOop,
-                            starters: l.starters,
-                            bench: l.bench,
-                          );
-                        },
-                        onResetMapping: () {
-                          if (oopFormation == null) return;
-                          final newOrder = TacticsHelper.computeOopSlotOrder(
-                            ipFormation,
-                            oopFormation,
-                          );
-                          final normOop =
-                              TacticsHelper.normalizeOopInstructions(
-                                oopInstructions,
-                                oopFormation,
-                                newOrder,
-                              );
-                          _saveFull(
-                            formation: ipFormation,
-                            oopFormation: oopFormation,
-                            oopSlotOrder: newOrder,
-                            mentality: mentality,
-                            ipTransition: ipTransition,
-                            oopTransition: oopTransition,
-                            ipInstructions: ipInstructions,
-                            oopInstructions: normOop,
-                            starters: l.starters,
-                            bench: l.bench,
-                          );
-                        },
-                        onTransition:
-                            (t) => _saveFull(
-                              formation: ipFormation,
-                              oopFormation: oopFormation,
-                              oopSlotOrder: oopSlotOrder,
-                              mentality: mentality,
-                              ipTransition: ipTransition,
-                              oopTransition: t,
-                              ipInstructions: ipInstructions,
-                              oopInstructions: oopInstructions,
-                              starters: l.starters,
-                              bench: l.bench,
-                            ),
-                      ),
+              child: _FormationRow(
+                formation: shownFormation,
+                // Fase tanpa bola yang masih mengikuti formasi utama tidak
+                // punya formasi sendiri untuk diganti.
+                actionKey:
+                    isIp
+                        ? const Key('tactics_ip_formation_dropdown')
+                        : hasSeparateOop
+                        ? const Key('tactics_oop_formation_dropdown')
+                        : null,
+                note:
+                    !isIp && !hasSeparateOop
+                        ? tr('tactics.oopSyncedHint', {
+                          'formation': ipFormation.label,
+                        })
+                        : null,
+                onChange: () async {
+                  final f = await _pickFormation(shownFormation);
+                  if (f == null) return;
+                  if (isIp) {
+                    await _changeIpFormation(
+                      newIp: f,
+                      oopFormation: oopFormation,
+                      mentality: mentality0,
+                      ipTransition: ipTransition,
+                      oopTransition: oopTransition,
+                      ipInstructions: ipInstructions,
+                      oopInstructions: oopInstructions,
+                    );
+                  } else {
+                    _setOopFormation(
+                      newOop: f,
+                      ipFormation: ipFormation,
+                      mentality: mentality0,
+                      ipTransition: ipTransition,
+                      oopTransition: oopTransition,
+                      ipInstructions: ipInstructions,
+                      oopInstructions: oopInstructions,
+                      lineup: l,
+                    );
+                  }
+                },
+              ),
             ),
-            const SizedBox(height: 14),
+            if (!isIp)
+              Padding(
+                padding: const EdgeInsets.fromLTRB(20, 6, 8, 0),
+                child: _SeparateOopRow(
+                  separate: hasSeparateOop,
+                  onToggle:
+                      (enabled) => _toggleSeparateOop(
+                        enabled: enabled,
+                        ipFormation: ipFormation,
+                        mentality: mentality0,
+                        ipTransition: ipTransition,
+                        oopTransition: oopTransition,
+                        ipInstructions: ipInstructions,
+                        oopInstructions: oopInstructions,
+                        lineup: l,
+                      ),
+                  onReset:
+                      oopFormation == null
+                          ? null
+                          : () => _setOopFormation(
+                            newOop: oopFormation,
+                            ipFormation: ipFormation,
+                            mentality: mentality0,
+                            ipTransition: ipTransition,
+                            oopTransition: oopTransition,
+                            ipInstructions: ipInstructions,
+                            oopInstructions: oopInstructions,
+                            lineup: l,
+                          ),
+                ),
+              ),
+            const SizedBox(height: 12),
             Padding(
               padding: pad,
-              child: _AnimatedTacticsPitch(
+              child: _ChalkPitch(
                 dots: dots,
+                selected: _selected,
                 onTapDot:
                     (idx) => _openInstructionSheet(
                       index: idx,
@@ -315,7 +228,7 @@ class _TacticsViewState extends ConsumerState<TacticsView> {
                       ipFormation: ipFormation,
                       oopFormation: oopFormation,
                       oopSlotOrder: oopSlotOrder,
-                      mentality: mentality,
+                      mentality: mentality0,
                       ipTransition: ipTransition,
                       oopTransition: oopTransition,
                       ipInstructions: ipInstructions,
@@ -325,7 +238,7 @@ class _TacticsViewState extends ConsumerState<TacticsView> {
                     ),
               ),
             ),
-            const SizedBox(height: 12),
+            const SizedBox(height: 10),
             Padding(
               padding: pad,
               child: _SwapHint(
@@ -339,9 +252,58 @@ class _TacticsViewState extends ConsumerState<TacticsView> {
                 onCancel: () => setState(() => _selected = null),
               ),
             ),
+            const SizedBox(height: 18),
             Padding(
               padding: pad,
-              child: SectionHeader(tr('tactics.startingXI')),
+              child: _MentalityScale(
+                value: mentality0,
+                onChanged: (m) => saveWith(mentality: m),
+              ),
+            ),
+            const SizedBox(height: 22),
+            Padding(
+              padding: pad,
+              child:
+                  isIp
+                      ? _TransitionBlock<IpTransition>(
+                        title: tr('tactics.onBallWon'),
+                        values: IpTransition.values,
+                        selected: ipTransition,
+                        label: (t) => t.label,
+                        description: ipTransition.description,
+                        onSelected: (t) => saveWith(ipT: t),
+                      )
+                      : _TransitionBlock<OopTransition>(
+                        title: tr('tactics.onBallLost'),
+                        values: OopTransition.values,
+                        selected: oopTransition,
+                        label: (t) => t.label,
+                        description: oopTransition.description,
+                        onSelected: (t) => saveWith(oopT: t),
+                      ),
+            ),
+            Padding(
+              padding: pad,
+              child: SectionHeader(
+                tr('tactics.startingXI'),
+                trailing: TextButton(
+                  onPressed:
+                      () => _auto(
+                        formation: ipFormation,
+                        oopFormation: oopFormation,
+                        mentality: mentality0,
+                        ipTransition: ipTransition,
+                        oopTransition: oopTransition,
+                        ipInstructions: ipInstructions,
+                        oopInstructions: oopInstructions,
+                      ),
+                  style: TextButton.styleFrom(
+                    visualDensity: VisualDensity.compact,
+                    padding: EdgeInsets.zero,
+                  ),
+                  child: Text(tr('tactics.auto')),
+                ),
+              ),
             ),
             for (var i = 0; i < l.starters.length; i++)
               _buildStarterCard(
@@ -872,6 +834,144 @@ class _TacticsViewState extends ConsumerState<TacticsView> {
     );
   }
 
+  /// Lembar pilihan formasi. Mengembalikan formasi baru, atau null bila batal.
+  Future<Formation?> _pickFormation(Formation current) {
+    final accent = Theme.of(context).colorScheme.primary;
+    return showModalBottomSheet<Formation>(
+      context: context,
+      backgroundColor: Chalk.boardRaised,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(14)),
+      ),
+      builder:
+          (ctx) => SafeArea(
+            child: ListView(
+              shrinkWrap: true,
+              padding: const EdgeInsets.fromLTRB(20, 18, 20, 12),
+              children: [
+                Text(
+                  tr('tactics.pickFormation'),
+                  style: TextStyle(
+                    fontFamily: Fonts.condensed,
+                    fontSize: 21,
+                    fontWeight: FontWeight.w600,
+                    color: Chalk.white,
+                  ),
+                ),
+                const SizedBox(height: 6),
+                for (final f in Formation.values)
+                  InkWell(
+                    key: Key('formation_option_${f.name}'),
+                    onTap: () => Navigator.of(ctx).pop(f),
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(vertical: 10),
+                      decoration: BoxDecoration(
+                        border: Border(bottom: BorderSide(color: Chalk.line)),
+                      ),
+                      child: Row(
+                        crossAxisAlignment: CrossAxisAlignment.baseline,
+                        textBaseline: TextBaseline.alphabetic,
+                        children: [
+                          SizedBox(
+                            width: 84,
+                            child: Text(
+                              f.label,
+                              style: scoreStyle(
+                                size: 26,
+                                color: f == current ? accent : Chalk.white,
+                              ),
+                            ),
+                          ),
+                          Expanded(
+                            child: Text(
+                              tr('tactics.formDesc.${f.name}'),
+                              style: TextStyle(color: Chalk.dim),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+              ],
+            ),
+          ),
+    );
+  }
+
+  /// Memasang formasi tanpa bola [newOop] dan memetakan ulang slotnya.
+  /// Dipakai juga untuk "reset pemetaan" dengan formasi yang sama.
+  void _setOopFormation({
+    required Formation newOop,
+    required Formation ipFormation,
+    required Mentality mentality,
+    required IpTransition ipTransition,
+    required OopTransition oopTransition,
+    required List<PlayerIpInstruction> ipInstructions,
+    required List<PlayerOopInstruction> oopInstructions,
+    required ({List<Player> starters, List<Player> bench}) lineup,
+  }) {
+    final newOrder = TacticsHelper.computeOopSlotOrder(ipFormation, newOop);
+    _saveFull(
+      formation: ipFormation,
+      oopFormation: newOop,
+      oopSlotOrder: newOrder,
+      mentality: mentality,
+      ipTransition: ipTransition,
+      oopTransition: oopTransition,
+      ipInstructions: ipInstructions,
+      oopInstructions: TacticsHelper.normalizeOopInstructions(
+        oopInstructions,
+        newOop,
+        newOrder,
+      ),
+      starters: lineup.starters,
+      bench: lineup.bench,
+    );
+  }
+
+  /// Menyalakan/mematikan bentuk berbeda saat tanpa bola.
+  void _toggleSeparateOop({
+    required bool enabled,
+    required Formation ipFormation,
+    required Mentality mentality,
+    required IpTransition ipTransition,
+    required OopTransition oopTransition,
+    required List<PlayerIpInstruction> ipInstructions,
+    required List<PlayerOopInstruction> oopInstructions,
+    required ({List<Player> starters, List<Player> bench}) lineup,
+  }) {
+    if (enabled) {
+      _setOopFormation(
+        newOop:
+            ipFormation == Formation.f442 ? Formation.f451 : Formation.f442,
+        ipFormation: ipFormation,
+        mentality: mentality,
+        ipTransition: ipTransition,
+        oopTransition: oopTransition,
+        ipInstructions: ipInstructions,
+        oopInstructions: oopInstructions,
+        lineup: lineup,
+      );
+      return;
+    }
+    _saveFull(
+      formation: ipFormation,
+      oopFormation: null,
+      oopSlotOrder: TacticsHelper.identitySlotOrder,
+      mentality: mentality,
+      ipTransition: ipTransition,
+      oopTransition: oopTransition,
+      ipInstructions: ipInstructions,
+      oopInstructions: TacticsHelper.normalizeOopInstructions(
+        oopInstructions,
+        ipFormation,
+        TacticsHelper.identitySlotOrder,
+      ),
+      starters: lineup.starters,
+      bench: lineup.bench,
+    );
+  }
+
   Future<void> _saveFull({
     required Formation formation,
     required Formation? oopFormation,
@@ -908,337 +1008,539 @@ class _TacticsViewState extends ConsumerState<TacticsView> {
   }
 }
 
-/// Kontrol bagian atas: Mentalitas & tombol Auto XI.
-class _TopBar extends StatelessWidget {
-  const _TopBar({
-    required this.mentality,
-    required this.onMentality,
-    required this.onAuto,
+/// Pilihan bersebelahan dengan bingkai kapur. Yang aktif diisi papan
+/// terangkat dan bingkainya lebih jelas.
+class _ChalkSegmented<T> extends StatelessWidget {
+  const _ChalkSegmented({
+    super.key,
+    required this.values,
+    required this.selected,
+    required this.label,
+    required this.onSelected,
+    this.fontSize = 14,
   });
 
-  final Mentality mentality;
-  final ValueChanged<Mentality> onMentality;
-  final VoidCallback onAuto;
+  final List<T> values;
+  final T selected;
+  final String Function(T) label;
+  final ValueChanged<T> onSelected;
+  final double fontSize;
 
   @override
   Widget build(BuildContext context) {
-    final label = TextStyle(color: Chalk.dim, fontSize: 13);
+    return Row(
+      children: [
+        for (var i = 0; i < values.length; i++) ...[
+          if (i > 0) const SizedBox(width: 8),
+          Expanded(child: _segment(values[i])),
+        ],
+      ],
+    );
+  }
+
+  Widget _segment(T v) {
+    final on = v == selected;
+    return Material(
+      color: on ? Chalk.boardRaised : Colors.transparent,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(6),
+        side: BorderSide(color: on ? Chalk.dim : Chalk.line),
+      ),
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: on ? null : () => onSelected(v),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(vertical: 9, horizontal: 6),
+          child: Text(
+            label(v),
+            textAlign: TextAlign.center,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: TextStyle(
+              fontSize: fontSize,
+              fontWeight: on ? FontWeight.w600 : FontWeight.w400,
+              color: on ? Chalk.white : Chalk.dim,
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Formasi ditulis besar seperti di papan, diikuti watak singkatnya dan
+/// tombol "Ganti".
+class _FormationRow extends StatelessWidget {
+  const _FormationRow({
+    required this.formation,
+    required this.onChange,
+    this.actionKey,
+    this.note,
+  });
+
+  final Formation formation;
+  final VoidCallback onChange;
+
+  /// Null = formasi tidak bisa diganti dari sini (mengikuti formasi utama).
+  final Key? actionKey;
+
+  /// Pengganti watak formasi, mis. "Mengikuti formasi utama (4-3-3)".
+  final String? note;
+
+  @override
+  Widget build(BuildContext context) {
+    final locked = actionKey == null;
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.baseline,
+      textBaseline: TextBaseline.alphabetic,
+      children: [
+        Text(
+          formation.label,
+          style: scoreStyle(
+            size: 40,
+            color: locked ? Chalk.dim : Chalk.white,
+          ),
+        ),
+        const SizedBox(width: 10),
+        Expanded(
+          child: Text(
+            note ?? tr('tactics.formDesc.${formation.name}'),
+            maxLines: 2,
+            overflow: TextOverflow.ellipsis,
+            style: TextStyle(color: Chalk.dim),
+          ),
+        ),
+        if (!locked)
+          TextButton(
+            key: actionKey,
+            onPressed: onChange,
+            style: TextButton.styleFrom(
+              visualDensity: VisualDensity.compact,
+              padding: const EdgeInsets.only(left: 8),
+              minimumSize: const Size(0, 36),
+            ),
+            child: Text(tr('tactics.change')),
+          ),
+      ],
+    );
+  }
+}
+
+/// Saklar "Bentuk berbeda saat bertahan" dan tombol reset pemetaan.
+class _SeparateOopRow extends StatelessWidget {
+  const _SeparateOopRow({
+    required this.separate,
+    required this.onToggle,
+    required this.onReset,
+  });
+
+  final bool separate;
+  final ValueChanged<bool> onToggle;
+  final VoidCallback? onReset;
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      children: [
+        Expanded(
+          child: Text(
+            tr('tactics.separateOopToggle'),
+            style: TextStyle(
+              color: Chalk.white,
+              fontWeight: FontWeight.w600,
+              fontSize: 14,
+            ),
+          ),
+        ),
+        if (onReset != null)
+          TextButton(
+            key: const Key('tactics_reset_oop_btn'),
+            onPressed: onReset,
+            style: TextButton.styleFrom(visualDensity: VisualDensity.compact),
+            child: Text(tr('tactics.resetOopMapping')),
+          ),
+        Switch(
+          key: const Key('tactics_separate_oop_switch'),
+          value: separate,
+          onChanged: onToggle,
+        ),
+      ],
+    );
+  }
+}
+
+/// Papan taktik tegak: garis lapangan kapur di papan gelap, gawang kita di
+/// bawah. Pemain = lingkaran warna aksen bernomor (kiper kuning) dengan nama
+/// di bawahnya; berpindah halus saat formasi atau fase berganti.
+class _ChalkPitch extends StatelessWidget {
+  const _ChalkPitch({
+    required this.dots,
+    required this.selected,
+    required this.onTapDot,
+  });
+
+  final List<PitchDot> dots;
+  final int? selected;
+  final ValueChanged<int> onTapDot;
+
+  static const _inset = 12.0;
+
+  // Ruang ekstra agar lingkaran dan nama kiper/penyerang tidak terpotong.
+  static const _padTop = 30.0;
+  static const _padBottom = 50.0;
+  static const _dot = 30.0;
+  static const _labelW = 84.0;
+
+  @override
+  Widget build(BuildContext context) {
+    final accent = Theme.of(context).colorScheme.primary;
+    return LayoutBuilder(
+      builder: (context, c) {
+        final w = c.maxWidth;
+        final h = w * 1.25;
+        Offset centre(PitchDot d) => Offset(
+          _inset + d.y * (w - 2 * _inset),
+          _padTop + (1 - d.x) * (h - _padTop - _padBottom),
+        );
+        return ClipRRect(
+          borderRadius: BorderRadius.circular(6),
+          child: SizedBox(
+            width: w,
+            height: h,
+            child: Stack(
+              children: [
+                Positioned.fill(
+                  child: ColoredBox(
+                    color: Chalk.boardDeep,
+                    child: CustomPaint(
+                      painter: _ChalkPitchPainter(
+                        Chalk.white.withValues(alpha: 0.28),
+                      ),
+                    ),
+                  ),
+                ),
+                for (var i = 0; i < dots.length; i++)
+                  AnimatedPositioned(
+                    key: ValueKey('chalk_dot_$i'),
+                    duration: const Duration(milliseconds: 280),
+                    curve: Curves.easeInOutCubic,
+                    left: centre(dots[i]).dx - _labelW / 2,
+                    top: centre(dots[i]).dy - _dot / 2,
+                    width: _labelW,
+                    child: _ChalkPlayer(
+                      dot: dots[i],
+                      goalkeeper: i == 0,
+                      selected: selected == i,
+                      accent: accent,
+                      onTap: () => onTapDot(i),
+                    ),
+                  ),
+              ],
+            ),
+          ),
+        );
+      },
+    );
+  }
+}
+
+class _ChalkPlayer extends StatelessWidget {
+  const _ChalkPlayer({
+    required this.dot,
+    required this.goalkeeper,
+    required this.selected,
+    required this.accent,
+    required this.onTap,
+  });
+
+  final PitchDot dot;
+  final bool goalkeeper;
+  final bool selected;
+  final Color accent;
+  final VoidCallback onTap;
+
+  bool get _runsForward =>
+      dot.indicator == PitchDotIndicator.getForward ||
+      dot.indicator == PitchDotIndicator.stayForward;
+
+  @override
+  Widget build(BuildContext context) {
+    final fill = goalkeeper ? Chalk.yellow : accent;
+    final ring = goalkeeper ? Chalk.white : Chalk.yellow;
+    return GestureDetector(
+      behavior: HitTestBehavior.opaque,
+      onTap: onTap,
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          SizedBox(
+            width: _ChalkPitch._dot,
+            height: _ChalkPitch._dot,
+            child: Stack(
+              clipBehavior: Clip.none,
+              children: [
+                Container(
+                  decoration: BoxDecoration(
+                    color: fill,
+                    shape: BoxShape.circle,
+                    border:
+                        selected ? Border.all(color: ring, width: 2.5) : null,
+                  ),
+                  alignment: Alignment.center,
+                  child: Text(
+                    dot.label,
+                    style: scoreStyle(size: 15, color: AppTheme.onColor(fill)),
+                  ),
+                ),
+                // Instruksi lari ke depan: panah kapur putus-putus.
+                if (_runsForward)
+                  Positioned(
+                    left: 26,
+                    top: -16,
+                    child: CustomPaint(
+                      size: const Size(26, 18),
+                      painter: _RunArrowPainter(
+                        Chalk.white.withValues(alpha: 0.6),
+                      ),
+                    ),
+                  )
+                // Instruksi lain: titik kapur kuning di bahu lingkaran.
+                else if (dot.indicator != PitchDotIndicator.none)
+                  Positioned(
+                    right: -2,
+                    top: -2,
+                    child: Container(
+                      width: 9,
+                      height: 9,
+                      decoration: BoxDecoration(
+                        color: Chalk.yellow,
+                        shape: BoxShape.circle,
+                        border: Border.all(color: Chalk.boardDeep, width: 1.5),
+                      ),
+                    ),
+                  ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 3),
+          if (dot.name != null)
+            // Latar papan tipis agar nama tidak tertimpa garis lapangan.
+            DecoratedBox(
+              decoration: BoxDecoration(
+                color: Chalk.boardDeep.withValues(alpha: 0.85),
+                borderRadius: BorderRadius.circular(3),
+              ),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 3),
+                child: Text(
+                  dot.name!,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    fontSize: 12,
+                    height: 1.3,
+                    fontWeight: FontWeight.w500,
+                    color: Chalk.white,
+                  ),
+                ),
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Garis lapangan tegak: batas, garis tengah, lingkaran tengah, kotak
+/// penalti, dan kotak gawang di atas dan bawah.
+class _ChalkPitchPainter extends CustomPainter {
+  _ChalkPitchPainter(this.color);
+
+  final Color color;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final p =
+        Paint()
+          ..color = color
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 1.5;
+    final s = size.width / 320; // skala terhadap papan desain 320 × 400
+    const i = _ChalkPitch._inset;
+    final w = size.width, h = size.height;
+    canvas.drawRect(Rect.fromLTRB(i, i, w - i, h - i), p);
+    canvas.drawLine(Offset(i, h / 2), Offset(w - i, h / 2), p);
+    canvas.drawCircle(Offset(w / 2, h / 2), 40 * s, p);
+    final boxW = 160 * s, boxH = 62 * s, sixW = 72 * s, sixH = 24 * s;
+    canvas.drawRect(Rect.fromLTWH((w - boxW) / 2, i, boxW, boxH), p);
+    canvas.drawRect(Rect.fromLTWH((w - boxW) / 2, h - i - boxH, boxW, boxH), p);
+    canvas.drawRect(Rect.fromLTWH((w - sixW) / 2, i, sixW, sixH), p);
+    canvas.drawRect(Rect.fromLTWH((w - sixW) / 2, h - i - sixH, sixW, sixH), p);
+  }
+
+  @override
+  bool shouldRepaint(_ChalkPitchPainter old) => old.color != color;
+}
+
+/// Panah lari putus-putus ke kanan atas.
+class _RunArrowPainter extends CustomPainter {
+  _RunArrowPainter(this.color);
+
+  final Color color;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final p =
+        Paint()
+          ..color = color
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 1.5
+          ..strokeCap = StrokeCap.round;
+    final path =
+        Path()
+          ..moveTo(1, size.height - 1)
+          ..quadraticBezierTo(
+            size.width * 0.45,
+            size.height * 0.75,
+            size.width - 3,
+            3,
+          );
+    for (final m in path.computeMetrics()) {
+      for (var d = 0.0; d < m.length; d += 7) {
+        canvas.drawPath(m.extractPath(d, (d + 3.5).clamp(0, m.length)), p);
+      }
+    }
+    final tip = Offset(size.width - 3, 3);
+    canvas.drawLine(tip, tip + const Offset(-7, 0), p);
+    canvas.drawLine(tip, tip + const Offset(-1, 7), p);
+  }
+
+  @override
+  bool shouldRepaint(_RunArrowPainter old) => old.color != color;
+}
+
+/// Skala mentalitas: deretan coretan dari bertahan ke menyerang, terisi
+/// sampai pilihan sekarang. Ketuk salah satu coretan untuk memilih.
+class _MentalityScale extends StatelessWidget {
+  const _MentalityScale({required this.value, required this.onChanged});
+
+  final Mentality value;
+  final ValueChanged<Mentality> onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    final accent = Theme.of(context).colorScheme.primary;
+    const steps = Mentality.values;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Row(
+          crossAxisAlignment: CrossAxisAlignment.baseline,
+          textBaseline: TextBaseline.alphabetic,
           children: [
-            Expanded(child: Text(tr('tactics.mentality'), style: label)),
-            OutlinedButton(onPressed: onAuto, child: Text(tr('tactics.auto'))),
-          ],
-        ),
-        const SizedBox(height: 6),
-        SegmentedButton<Mentality>(
-          segments: [
-            for (final m in Mentality.values)
-              ButtonSegment(value: m, label: Text(m.label)),
-          ],
-          selected: {mentality},
-          onSelectionChanged: (s) => onMentality(s.first),
-          showSelectedIcon: false,
-        ),
-      ],
-    );
-  }
-}
-
-/// Kontrol khusus tab In Possession: Formasi IP & Transisi Merebut Bola.
-class _IpPhaseControls extends StatelessWidget {
-  const _IpPhaseControls({
-    required this.formation,
-    required this.transition,
-    required this.onFormation,
-    required this.onTransition,
-  });
-
-  final Formation formation;
-  final IpTransition transition;
-  final ValueChanged<Formation> onFormation;
-  final ValueChanged<IpTransition> onTransition;
-
-  @override
-  Widget build(BuildContext context) {
-    final label = TextStyle(color: Chalk.dim, fontSize: 13);
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        Text(tr('tactics.ipFormation'), style: label),
-        DropdownButton<Formation>(
-          key: const Key('tactics_ip_formation_dropdown'),
-          value: formation,
-          isExpanded: true,
-          underline: Divider(color: Chalk.dim),
-          style: TextStyle(
-            fontFamily: Fonts.condensed,
-            fontSize: 32,
-            fontWeight: FontWeight.w700,
-            color: Chalk.white,
-            fontFeatures: tabular,
-          ),
-          items: [
-            for (final f in Formation.values)
-              DropdownMenuItem(value: f, child: Text(f.label)),
-          ],
-          onChanged: (f) {
-            if (f != null) onFormation(f);
-          },
-        ),
-        const SizedBox(height: 10),
-        Text(tr('tactics.onBallWon'), style: label),
-        const SizedBox(height: 6),
-        SegmentedButton<IpTransition>(
-          segments: [
-            for (final t in IpTransition.values)
-              ButtonSegment(value: t, label: Text(t.label)),
-          ],
-          selected: {transition},
-          onSelectionChanged: (s) => onTransition(s.first),
-          showSelectedIcon: false,
-        ),
-        const SizedBox(height: 4),
-        Text(
-          transition.description,
-          style: TextStyle(color: Chalk.dim, fontSize: 12),
-        ),
-      ],
-    );
-  }
-}
-
-/// Kontrol khusus tab Out of Possession: Toggle formasi terpisah, Formasi OOP,
-/// Reset pemetaan, dan Transisi Kehilangan Bola.
-class _OopPhaseControls extends StatelessWidget {
-  const _OopPhaseControls({
-    required this.ipFormation,
-    required this.oopFormation,
-    required this.transition,
-    required this.onToggleSeparate,
-    required this.onOopFormation,
-    required this.onResetMapping,
-    required this.onTransition,
-  });
-
-  final Formation ipFormation;
-  final Formation? oopFormation;
-  final OopTransition transition;
-  final ValueChanged<bool> onToggleSeparate;
-  final ValueChanged<Formation> onOopFormation;
-  final VoidCallback onResetMapping;
-  final ValueChanged<OopTransition> onTransition;
-
-  @override
-  Widget build(BuildContext context) {
-    final label = TextStyle(color: Chalk.dim, fontSize: 13);
-    final isSeparate = oopFormation != null;
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        SwitchListTile(
-          key: const Key('tactics_separate_oop_switch'),
-          contentPadding: EdgeInsets.zero,
-          dense: true,
-          title: Text(
-            tr('tactics.separateOopToggle'),
-            style: TextStyle(
-              color: Chalk.white,
-              fontSize: 14,
-              fontWeight: FontWeight.w600,
-            ),
-          ),
-          value: isSeparate,
-          onChanged: onToggleSeparate,
-        ),
-        if (isSeparate) ...[
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.end,
-            children: [
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(tr('tactics.oopFormation'), style: label),
-                    DropdownButton<Formation>(
-                      key: const Key('tactics_oop_formation_dropdown'),
-                      value: oopFormation,
-                      isExpanded: true,
-                      underline: Divider(color: Chalk.dim),
-                      style: TextStyle(
-                        fontFamily: Fonts.condensed,
-                        fontSize: 32,
-                        fontWeight: FontWeight.w700,
-                        color: Chalk.white,
-                        fontFeatures: tabular,
-                      ),
-                      items: [
-                        for (final f in Formation.values)
-                          DropdownMenuItem(value: f, child: Text(f.label)),
-                      ],
-                      onChanged: (f) {
-                        if (f != null) onOopFormation(f);
-                      },
-                    ),
-                  ],
+            Expanded(
+              child: Text(
+                tr('tactics.mentality'),
+                style: TextStyle(
+                  fontWeight: FontWeight.w600,
+                  color: Chalk.white,
                 ),
               ),
-              const SizedBox(width: 12),
-              TextButton.icon(
-                key: const Key('tactics_reset_oop_btn'),
-                onPressed: onResetMapping,
-                icon: const Icon(Icons.refresh, size: 16),
-                label: Text(tr('tactics.resetOopMapping')),
+            ),
+            Text(value.label, style: scoreStyle(size: 18, color: accent)),
+          ],
+        ),
+        const SizedBox(height: 10),
+        Row(
+          children: [
+            for (var i = 0; i < steps.length; i++) ...[
+              if (i > 0) const SizedBox(width: 6),
+              Expanded(
+                child: Semantics(
+                  button: true,
+                  selected: steps[i] == value,
+                  label: steps[i].label,
+                  child: GestureDetector(
+                    key: Key('mentality_${steps[i].name}'),
+                    behavior: HitTestBehavior.opaque,
+                    onTap: () => onChanged(steps[i]),
+                    // Area ketuk 28 dp, coretannya sendiri 6 dp.
+                    child: SizedBox(
+                      height: 28,
+                      child: Center(
+                        child: AnimatedContainer(
+                          duration: const Duration(milliseconds: 180),
+                          height: 6,
+                          decoration: BoxDecoration(
+                            color: i <= value.index ? accent : Chalk.line,
+                            borderRadius: BorderRadius.circular(3),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
               ),
             ],
-          ),
-        ] else ...[
-          Padding(
-            padding: const EdgeInsets.only(bottom: 4),
-            child: Text(
-              tr('tactics.oopSyncedHint', {'formation': ipFormation.label}),
-              style: TextStyle(color: Chalk.dim, fontSize: 13),
-            ),
-          ),
-        ],
-        const SizedBox(height: 10),
-        Text(tr('tactics.onBallLost'), style: label),
-        const SizedBox(height: 6),
-        SegmentedButton<OopTransition>(
-          segments: [
-            for (final t in OopTransition.values)
-              ButtonSegment(value: t, label: Text(t.label)),
           ],
-          selected: {transition},
-          onSelectionChanged: (s) => onTransition(s.first),
-          showSelectedIcon: false,
         ),
-        const SizedBox(height: 4),
-        Text(
-          transition.description,
-          style: TextStyle(color: Chalk.dim, fontSize: 12),
+        Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            Text(
+              steps.first.label,
+              style: TextStyle(fontSize: 12, color: Chalk.dim),
+            ),
+            Text(
+              steps.last.label,
+              style: TextStyle(fontSize: 12, color: Chalk.dim),
+            ),
+          ],
         ),
       ],
     );
   }
 }
 
-/// Lapangan 2D dengan animasi pergeseran halus (280 ms) untuk 11 pemain saat
-/// berpindah tab IP ↔ OOP atau mengganti formasi, plus deteksi ketukan dot.
-class _AnimatedTacticsPitch extends StatefulWidget {
-  const _AnimatedTacticsPitch({required this.dots, required this.onTapDot});
+/// Perilaku transisi satu fase: judul, pilihan berbingkai kapur, dan
+/// penjelasan singkat pilihan yang aktif.
+class _TransitionBlock<T> extends StatelessWidget {
+  const _TransitionBlock({
+    required this.title,
+    required this.values,
+    required this.selected,
+    required this.label,
+    required this.description,
+    required this.onSelected,
+  });
 
-  final List<PitchDot> dots;
-  final ValueChanged<int> onTapDot;
-
-  @override
-  State<_AnimatedTacticsPitch> createState() => _AnimatedTacticsPitchState();
-}
-
-class _AnimatedTacticsPitchState extends State<_AnimatedTacticsPitch>
-    with SingleTickerProviderStateMixin {
-  late final AnimationController _controller;
-  late final Animation<double> _curve;
-  late List<PitchDot> _from;
-  late List<PitchDot> _to;
-
-  @override
-  void initState() {
-    super.initState();
-    _from = widget.dots;
-    _to = widget.dots;
-    _controller = AnimationController(
-      vsync: this,
-      duration: const Duration(milliseconds: 280),
-      value: 1.0,
-    );
-    _curve = CurvedAnimation(parent: _controller, curve: Curves.easeInOutCubic);
-  }
-
-  @override
-  void didUpdateWidget(covariant _AnimatedTacticsPitch oldWidget) {
-    super.didUpdateWidget(oldWidget);
-    final moved = _positionsChanged(_to, widget.dots);
-    if (moved) {
-      _from = _currentDots(_curve.value);
-      _to = widget.dots;
-      _controller
-        ..reset()
-        ..forward();
-    } else {
-      // Hanya warna/label/indikator yang berubah: perbarui langsung tanpa animasi ulang.
-      _from = widget.dots;
-      _to = widget.dots;
-    }
-  }
-
-  static bool _positionsChanged(List<PitchDot> a, List<PitchDot> b) {
-    if (a.length != b.length) return true;
-    for (var i = 0; i < a.length; i++) {
-      if ((a[i].x - b[i].x).abs() > 1e-4 || (a[i].y - b[i].y).abs() > 1e-4) {
-        return true;
-      }
-    }
-    return false;
-  }
-
-  List<PitchDot> _currentDots(double t) {
-    if (_from.length != _to.length || t >= 1.0) return _to;
-    return [
-      for (var i = 0; i < _to.length; i++)
-        PitchDot(
-          x: lerpDouble(_from[i].x, _to[i].x, t)!,
-          y: lerpDouble(_from[i].y, _to[i].y, t)!,
-          fill: _to[i].fill,
-          stroke: _to[i].stroke,
-          label: _to[i].label,
-          name: _to[i].name,
-          indicator: _to[i].indicator,
-        ),
-    ];
-  }
-
-  @override
-  void dispose() {
-    _controller.dispose();
-    super.dispose();
-  }
+  final String title;
+  final List<T> values;
+  final T selected;
+  final String Function(T) label;
+  final String description;
+  final ValueChanged<T> onSelected;
 
   @override
   Widget build(BuildContext context) {
-    return ClipRRect(
-      borderRadius: BorderRadius.circular(6),
-      child: AspectRatio(
-        aspectRatio: 105 / 68,
-        child: LayoutBuilder(
-          builder: (context, constraints) {
-            final size = Size(constraints.maxWidth, constraints.maxHeight);
-            return GestureDetector(
-              behavior: HitTestBehavior.opaque,
-              onTapUp: (details) {
-                final current = _currentDots(_curve.value);
-                final hit = Pitch2DPainter.hitTestDot(
-                  details.localPosition,
-                  size,
-                  current,
-                );
-                if (hit != null) widget.onTapDot(hit);
-              },
-              child: AnimatedBuilder(
-                animation: _curve,
-                builder:
-                    (context, _) => CustomPaint(
-                      painter: Pitch2DPainter(
-                        dots: _currentDots(_curve.value),
-                      ),
-                    ),
-              ),
-            );
-          },
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Text(
+          title,
+          style: TextStyle(fontWeight: FontWeight.w600, color: Chalk.white),
         ),
-      ),
+        const SizedBox(height: 10),
+        _ChalkSegmented<T>(
+          values: values,
+          selected: selected,
+          label: label,
+          onSelected: onSelected,
+          fontSize: 13,
+        ),
+        const SizedBox(height: 8),
+        Text(description, style: TextStyle(fontSize: 13, color: Chalk.dim)),
+      ],
     );
   }
 }

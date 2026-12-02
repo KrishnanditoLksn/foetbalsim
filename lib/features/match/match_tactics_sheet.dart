@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import '../../app/theme.dart';
 import '../../core/utils/format_utils.dart';
 import '../../core/widgets/futbol_ui.dart';
+import '../../core/widgets/nation_flag.dart';
 import '../../domain/enums/tactics.dart';
 import '../../domain/match/match_engine_2d.dart';
 import '../../domain/models/game_models.dart';
@@ -526,6 +527,8 @@ class _MatchTacticsSheetState extends State<MatchTacticsSheet> {
                 children: [
                   Row(
                     children: [
+                      NationFlag(entry.player.nationality, height: 11),
+                      const SizedBox(width: 6),
                       Flexible(
                         child: Text(
                           entry.player.fullName,

@@ -10,6 +10,7 @@ import '../../app/theme.dart';
 import '../../core/utils/format_utils.dart';
 import '../../core/widgets/club_badge.dart';
 import '../../core/widgets/futbol_ui.dart';
+import '../../core/widgets/nation_flag.dart';
 import '../../data/services/game_engine.dart';
 import '../../domain/enums/tactics.dart';
 import '../../domain/match/match_engine_2d.dart';
@@ -1339,7 +1340,19 @@ class _SubsSheetState extends State<_SubsSheet> {
                         dense: true,
                         value: p.id,
                         groupValue: _out,
-                        title: Text(p.fullName),
+                        title: Row(
+                          children: [
+                            NationFlag(p.nationality, height: 11),
+                            const SizedBox(width: 6),
+                            Expanded(
+                              child: Text(
+                                p.fullName,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                              ),
+                            ),
+                          ],
+                        ),
                         subtitle: Text(
                           '${p.position.label} · CA ${p.currentAbility}',
                         ),
@@ -1352,7 +1365,19 @@ class _SubsSheetState extends State<_SubsSheet> {
                         dense: true,
                         value: p.id,
                         groupValue: _in,
-                        title: Text(p.fullName),
+                        title: Row(
+                          children: [
+                            NationFlag(p.nationality, height: 11),
+                            const SizedBox(width: 6),
+                            Expanded(
+                              child: Text(
+                                p.fullName,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                              ),
+                            ),
+                          ],
+                        ),
                         subtitle: Text(
                           '${p.position.label} · CA ${p.currentAbility}',
                         ),

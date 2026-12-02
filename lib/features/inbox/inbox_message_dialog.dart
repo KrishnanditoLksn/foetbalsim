@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../app/providers.dart';
 import '../../app/theme.dart';
 import '../../core/widgets/futbol_ui.dart';
+import '../../core/widgets/nation_flag.dart';
 import '../../core/widgets/player_avatar.dart';
 import '../../domain/enums/inbox.dart';
 import '../../domain/models/season_models.dart';
@@ -56,9 +57,9 @@ class InboxMessageDialog extends ConsumerWidget {
         Text(
           trText(m.title),
           style: TextStyle(
-            fontFamily: Fonts.condensed,
-            fontSize: 25,
-            height: 1.1,
+            fontFamily: Fonts.news,
+            fontSize: 21,
+            height: 1.25,
             fontWeight: FontWeight.w700,
             color: Chalk.white,
           ),
@@ -86,6 +87,8 @@ class InboxMessageDialog extends ConsumerWidget {
                       children: [
                         PositionBadge(detail.player.position, width: 38),
                         const SizedBox(width: 8),
+                        NationFlag(detail.player.nationality, height: 13),
+                        const SizedBox(width: 6),
                         Flexible(
                           child: Text(
                             tr('player.ageNation', {

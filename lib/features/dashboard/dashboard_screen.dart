@@ -15,7 +15,9 @@ import '../../domain/models/season_models.dart';
 import '../../domain/season/season_calendar.dart';
 import '../../l10n/l10n.dart';
 import '../match/match_screen.dart';
+import '../news/news_article_screen.dart';
 import '../shell/main_shell_screen.dart';
+import 'home_sections.dart';
 
 /// Beranda: kepala berwarna klub, angka penting, laga berikutnya, kabar
 /// terbaru, dan satu tombol aksi di bawah.
@@ -49,14 +51,16 @@ class DashboardScreen extends ConsumerWidget {
             children: [
               _ClubHeader(club: club, date: s.date),
               Padding(
-                padding: const EdgeInsets.fromLTRB(20, 18, 20, 24),
+                padding: const EdgeInsets.fromLTRB(20, 8, 20, 28),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    if (club != null) _Numbers(club: club),
-                    const _DayNotes(),
                     _NextMatch(status: s, clubId: clubId),
                     const _LatestNews(),
+                    const _DayNotes(),
+                    if (club != null) StandingSection(club: club),
+                    if (club != null) NewsSection(club: club),
+                    EuropeRaceSection(ourClubId: clubId),
                   ],
                 ),
               ),
@@ -69,21 +73,24 @@ class DashboardScreen extends ConsumerWidget {
   }
 }
 
-/// Kepala Beranda dalam warna utama klub, dengan garis warna kedua di
-/// bawahnya seperti kerah kaus.
-class _ClubHeader extends StatelessWidget {
+/// Kepala Beranda dalam warna utama klub. Bagian bawahnya adalah pita tujuh
+/// hari (kemarin sampai lima hari ke depan) yang duduk di atas garis warna
+/// kedua seperti kerah kaus; hari ini ditandai lidah warna kedua yang naik
+/// dari garis itu.
+class _ClubHeader extends ConsumerWidget {
   const _ClubHeader({required this.club, required this.date});
 
   final Club? club;
   final DateTime date;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final primary =
         club == null ? Chalk.boardRaised : colorFromHex(club!.primaryColor);
     final secondary =
         club == null ? Chalk.line : colorFromHex(club!.secondaryColor);
     final ink = AppTheme.onColor(primary);
+    final soft = ink.withValues(alpha: 0.72);
     final top = MediaQuery.paddingOf(context).top;
 
     // Ikon status bar mengikuti terang/gelapnya warna klub.
@@ -94,54 +101,85 @@ class _ClubHeader extends StatelessWidget {
               : SystemUiOverlayStyle.dark,
       child: Column(
         children: [
-          Container(
+          ColoredBox(
             color: primary,
-            padding: EdgeInsets.fromLTRB(20, top + 8, 8, 18),
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
+                Padding(
+                  padding: EdgeInsets.fromLTRB(20, top + 4, 4, 0),
+                  child: Row(
                     children: [
-                      Text(
-                        '${tr('weekday.${date.weekday}')}, ${formatDate(date)}',
-                        style: TextStyle(
-                          color: ink.withValues(alpha: 0.8),
-                          fontWeight: FontWeight.w500,
-                        ),
-                      ),
-                      const SizedBox(height: 6),
-                      Text(
-                        club?.name ?? tr('dash.career'),
-                        style: TextStyle(
-                          fontFamily: Fonts.condensed,
-                          fontSize: 40,
-                          height: 1,
-                          fontWeight: FontWeight.w700,
-                          color: ink,
-                        ),
-                      ),
-                      const SizedBox(height: 4),
-                      Text(
-                        tr('dash.season', {
-                          'season': SeasonCalendar.label(
-                            SeasonCalendar.firstSeasonYear,
+                      Expanded(
+                        child: Text(
+                          tr('dash.season', {
+                            'season': SeasonCalendar.label(
+                              SeasonCalendar.firstSeasonYear,
+                            ),
+                          }),
+                          style: TextStyle(
+                            color: soft,
+                            fontWeight: FontWeight.w500,
                           ),
-                        }),
-                        style: TextStyle(color: ink.withValues(alpha: 0.8)),
+                        ),
+                      ),
+                      IconButton(
+                        tooltip: tr('dash.toMenu'),
+                        color: soft,
+                        icon: const Icon(Icons.logout_rounded, size: 22),
+                        onPressed:
+                            () => Navigator.of(context).pushNamedAndRemoveUntil(
+                              AppRoutes.start,
+                              (_) => false,
+                            ),
                       ),
                     ],
                   ),
                 ),
-                IconButton(
-                  tooltip: tr('dash.toMenu'),
-                  color: ink,
-                  icon: const Icon(Icons.logout_rounded),
-                  onPressed:
-                      () => Navigator.of(
-                        context,
-                      ).pushNamedAndRemoveUntil(AppRoutes.start, (_) => false),
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(20, 0, 20, 0),
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.end,
+                    children: [
+                      Expanded(
+                        child: Text(
+                          club?.name ?? tr('dash.career'),
+                          maxLines: 2,
+                          style: TextStyle(
+                            fontFamily: Fonts.condensed,
+                            fontSize: 44,
+                            height: 0.95,
+                            fontWeight: FontWeight.w700,
+                            color: ink,
+                          ),
+                        ),
+                      ),
+                      if (club != null) ...[
+                        const SizedBox(width: 12),
+                        Column(
+                          crossAxisAlignment: CrossAxisAlignment.end,
+                          children: [
+                            Text(
+                              tr('dash.balance'),
+                              style: TextStyle(color: soft, fontSize: 13),
+                            ),
+                            const SizedBox(height: 2),
+                            Text(
+                              formatMoney(club!.balance),
+                              style: scoreStyle(size: 22, color: ink),
+                            ),
+                          ],
+                        ),
+                      ],
+                    ],
+                  ),
+                ),
+                const SizedBox(height: 18),
+                _WeekStrip(
+                  clubId: club?.id,
+                  date: date,
+                  ink: ink,
+                  accent: secondary,
                 ),
               ],
             ),
@@ -153,35 +191,158 @@ class _ClubHeader extends StatelessWidget {
   }
 }
 
-/// Posisi liga, saldo, dan lima hasil terakhir.
-class _Numbers extends ConsumerWidget {
-  const _Numbers({required this.club});
+bool _sameDay(DateTime a, DateTime b) =>
+    a.year == b.year && a.month == b.month && a.day == b.day;
 
-  final Club club;
+/// Pita kemarin..lima hari lagi. Hari laga memuat kode lawan (kandang
+/// ditulis tegak di kotak tinta, tandang hanya garis tepi); laga kemarin
+/// memuat skornya.
+class _WeekStrip extends ConsumerWidget {
+  const _WeekStrip({
+    required this.clubId,
+    required this.date,
+    required this.ink,
+    required this.accent,
+  });
+
+  final String? clubId;
+  final DateTime date;
+  final Color ink;
+  final Color accent;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final table = ref.watch(leagueTableProvider(club.leagueId)).valueOrNull;
-    final idx = table?.indexWhere((r) => r.clubId == club.id) ?? -1;
-    final row = idx < 0 ? null : table![idx];
-    final started = (row?.played ?? 0) > 0;
+    final id = clubId;
+    final fixtures =
+        id == null
+            ? const <Fixture>[]
+            : ref.watch(clubFixturesProvider(id)).valueOrNull ?? const [];
+    final clubs = ref.watch(allClubsMapProvider).valueOrNull ?? const {};
 
-    return StatStrip(
+    final days = [for (var i = -1; i <= 5; i++) date.add(Duration(days: i))];
+
+    return Semantics(
+      label: tr('dash.week'),
+      container: true,
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.end,
+        children: [
+          const SizedBox(width: 8),
+          for (final d in days)
+            Expanded(
+              child: _DayCell(
+                day: d,
+                isToday: _sameDay(d, date),
+                isPast: d.isBefore(date) && !_sameDay(d, date),
+                fixture: fixtures.where((f) => _sameDay(f.date, d)).firstOrNull,
+                clubId: id,
+                clubs: clubs,
+                ink: ink,
+                accent: accent,
+              ),
+            ),
+          const SizedBox(width: 8),
+        ],
+      ),
+    );
+  }
+}
+
+class _DayCell extends StatelessWidget {
+  const _DayCell({
+    required this.day,
+    required this.isToday,
+    required this.isPast,
+    required this.fixture,
+    required this.clubId,
+    required this.clubs,
+    required this.ink,
+    required this.accent,
+  });
+
+  final DateTime day;
+  final bool isToday;
+  final bool isPast;
+  final Fixture? fixture;
+  final String? clubId;
+  final Map<String, Club> clubs;
+  final Color ink;
+  final Color accent;
+
+  @override
+  Widget build(BuildContext context) {
+    final fade = isPast ? 0.45 : (isToday ? 1.0 : 0.78);
+    final weekday = tr('weekday.${day.weekday}');
+    final abbr = weekday.length > 3 ? weekday.substring(0, 3) : weekday;
+    final f = fixture;
+
+    Widget? tag;
+    if (f != null) {
+      final home = f.homeClubId == clubId;
+      final opp = clubs[home ? f.awayClubId : f.homeClubId];
+      final code = opp?.shortName ?? '';
+      if (f.played) {
+        // Skor dari sisi kita lebih dulu.
+        final us = home ? f.homeGoals : f.awayGoals;
+        final them = home ? f.awayGoals : f.homeGoals;
+        tag = Text(
+          '$us–$them',
+          style: scoreStyle(size: 14, color: ink.withValues(alpha: 0.8)),
+        );
+      } else {
+        tag = Container(
+          padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 2),
+          decoration: BoxDecoration(
+            color: home ? ink : null,
+            border: Border.all(color: ink, width: 1.4),
+            borderRadius: BorderRadius.circular(3),
+          ),
+          child: Text(
+            code,
+            style: scoreStyle(
+              size: 13,
+              color: home ? AppTheme.onColor(ink) : ink,
+            ),
+          ),
+        );
+      }
+    }
+
+    return Column(
+      mainAxisSize: MainAxisSize.min,
       children: [
-        StatFigure(
-          label:
-              table == null
-                  ? tr('dash.leaguePos')
-                  : tr('dash.ofTeams', {'n': table.length}),
-          value: started ? '${idx + 1}' : '–',
-          color: Theme.of(context).colorScheme.primary,
+        Text(
+          abbr,
+          style: TextStyle(
+            fontSize: 12,
+            fontWeight: isToday ? FontWeight.w700 : FontWeight.w500,
+            color: ink.withValues(alpha: fade),
+          ),
         ),
-        StatFigure(label: tr('dash.balance'), value: formatMoney(club.balance)),
-        StatFigure(
-          label: tr('dash.last5'),
-          child: FittedBox(
-            fit: BoxFit.scaleDown,
-            child: FormDots(row?.form ?? const [], showEmpty: 5),
+        const SizedBox(height: 2),
+        Text(
+          '${day.day}',
+          style: scoreStyle(
+            size: isToday ? 26 : 22,
+            weight: isToday ? FontWeight.w700 : FontWeight.w500,
+            color: ink.withValues(alpha: fade),
+          ),
+        ),
+        const SizedBox(height: 6),
+        SizedBox(
+          height: 22,
+          child: Center(
+            child: FittedBox(fit: BoxFit.scaleDown, child: tag),
+          ),
+        ),
+        const SizedBox(height: 8),
+        // Lidah hari ini menyatu dengan garis kerah di bawah kepala.
+        Container(
+          height: 6,
+          margin: const EdgeInsets.symmetric(horizontal: 6),
+          decoration: BoxDecoration(
+            color: isToday ? accent : null,
+            borderRadius: const BorderRadius.vertical(top: Radius.circular(3)),
           ),
         ),
       ],
@@ -262,83 +423,86 @@ class _NextMatch extends ConsumerWidget {
             ? tr('dash.tomorrow')
             : tr('dash.inDays', {'n': days});
 
+    final hot = isToday ? Chalk.yellow : Chalk.white;
+
+    // Poster laga, bukan kartu: tidak ada kotak, hanya tulisan besar di papan.
+    // Hari laga mendapat garis kapur kuning tebal di atasnya.
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        SectionHeader(isToday ? tr('dash.matchToday') : tr('dash.nextMatch')),
-        const SizedBox(height: 6),
-        Container(
-          decoration: BoxDecoration(
-            color: Chalk.boardRaised,
-            borderRadius: BorderRadius.circular(8),
-            border: Border(
-              left: BorderSide(
-                color: isToday ? Chalk.yellow : Chalk.line,
-                width: 4,
+        const SizedBox(height: 18),
+        if (isToday) ...[
+          Container(height: 3, color: Chalk.yellow),
+          const SizedBox(height: 12),
+        ],
+        Row(
+          crossAxisAlignment: CrossAxisAlignment.baseline,
+          textBaseline: TextBaseline.alphabetic,
+          children: [
+            Expanded(
+              child: Text(
+                isToday ? tr('dash.matchToday') : tr('dash.nextMatch'),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(
+                  fontWeight: FontWeight.w600,
+                  color: isToday ? Chalk.yellow : Chalk.dim,
+                ),
               ),
             ),
-          ),
-          padding: const EdgeInsets.fromLTRB(14, 14, 14, 14),
-          child: Row(
-            children: [
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    _TeamLine(
-                      club: clubs[f.homeClubId],
-                      fallback: f.homeClubId,
-                      ours: f.homeClubId == clubId,
-                      note: tr('dash.home'),
-                    ),
-                    const SizedBox(height: 10),
-                    _TeamLine(
-                      club: clubs[f.awayClubId],
-                      fallback: f.awayClubId,
-                      ours: f.awayClubId == clubId,
-                      note: tr('dash.away'),
-                    ),
-                  ],
-                ),
-              ),
-              const SizedBox(width: 12),
-              // Kolom kanan dibatasi agar nama klub tetap punya ruang.
-              ConstrainedBox(
-                constraints: const BoxConstraints(maxWidth: 104),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.end,
-                  children: [
-                    FittedBox(
-                      fit: BoxFit.scaleDown,
-                      child: Text(
-                        when,
-                        style: scoreStyle(
-                          size: 24,
-                          color: isToday ? Chalk.yellow : Chalk.white,
-                        ),
-                      ),
-                    ),
-                    const SizedBox(height: 6),
-                    Text(
-                      formatDateWithDay(f.date),
-                      textAlign: TextAlign.right,
-                      style: TextStyle(color: Chalk.dim, fontSize: 13),
-                    ),
-                    Text(
-                      tr('common.round', {'n': f.round}),
-                      style: TextStyle(color: Chalk.dim, fontSize: 13),
-                    ),
-                  ],
-                ),
-              ),
-            ],
+            const SizedBox(width: 12),
+            Text(
+              tr('common.round', {'n': f.round}),
+              style: TextStyle(color: Chalk.dim, fontSize: 13),
+            ),
+          ],
+        ),
+        const SizedBox(height: 14),
+        _TeamLine(
+          club: clubs[f.homeClubId],
+          fallback: f.homeClubId,
+          ours: f.homeClubId == clubId,
+          note: tr('dash.home'),
+        ),
+        Padding(
+          padding: const EdgeInsets.only(left: 52, top: 2, bottom: 2),
+          child: Text(
+            tr('dash.vs'),
+            style: TextStyle(
+              fontFamily: Fonts.condensed,
+              fontSize: 16,
+              fontWeight: FontWeight.w500,
+              color: Chalk.dim,
+            ),
           ),
         ),
+        _TeamLine(
+          club: clubs[f.awayClubId],
+          fallback: f.awayClubId,
+          ours: f.awayClubId == clubId,
+          note: tr('dash.away'),
+        ),
+        const SizedBox(height: 16),
+        Row(
+          crossAxisAlignment: CrossAxisAlignment.baseline,
+          textBaseline: TextBaseline.alphabetic,
+          children: [
+            Expanded(
+              child: Text(
+                formatDateWithDay(f.date),
+                style: TextStyle(color: Chalk.dim),
+              ),
+            ),
+            Text(when, style: scoreStyle(size: 30, color: hot)),
+          ],
+        ),
+        const MatchComparisonPanel(),
       ],
     );
   }
 }
 
+/// Satu baris tim di poster: tim kita besar dan tegas, lawan lebih redup.
 class _TeamLine extends StatelessWidget {
   const _TeamLine({
     required this.club,
@@ -355,12 +519,19 @@ class _TeamLine extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Row(
+      crossAxisAlignment: CrossAxisAlignment.center,
       children: [
-        if (club != null)
-          ClubBadge(club: club!, size: 30)
-        else
-          const SizedBox(width: 26),
-        const SizedBox(width: 10),
+        SizedBox(
+          width: 40,
+          child:
+              club == null
+                  ? null
+                  : Align(
+                    alignment: Alignment.centerLeft,
+                    child: ClubBadge(club: club!, size: ours ? 40 : 34),
+                  ),
+        ),
+        const SizedBox(width: 12),
         Flexible(
           child: Text(
             club?.name ?? fallback,
@@ -368,15 +539,15 @@ class _TeamLine extends StatelessWidget {
             overflow: TextOverflow.ellipsis,
             style: TextStyle(
               fontFamily: Fonts.condensed,
-              fontSize: 24,
-              height: 1,
+              fontSize: ours ? 38 : 32,
+              height: 1.05,
               fontWeight: ours ? FontWeight.w700 : FontWeight.w500,
               color: ours ? Chalk.white : Chalk.dim,
             ),
           ),
         ),
         if (ours) ...[
-          const SizedBox(width: 8),
+          const SizedBox(width: 10),
           Text(note, style: TextStyle(color: Chalk.dim, fontSize: 13)),
         ],
       ],
@@ -404,7 +575,7 @@ class _LatestNews extends ConsumerWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         SectionHeader(
-          tr('dash.latestNews'),
+          tr('dash.inbox'),
           trailing: TextButton(
             onPressed: openInbox,
             style: TextButton.styleFrom(
@@ -445,8 +616,11 @@ class _NewsRow extends StatelessWidget {
                 children: [
                   Text(
                     trText(m.title),
-                    style: TextStyle(
-                      fontWeight: m.isRead ? FontWeight.w400 : FontWeight.w700,
+                    style: newsText(
+                      size: 14,
+                      bold: !m.isRead,
+                      color: Chalk.white,
+                      height: 1.4,
                     ),
                   ),
                   const SizedBox(height: 2),
@@ -454,11 +628,10 @@ class _NewsRow extends StatelessWidget {
                     m.needsAction
                         ? tr('dash.awaitingDecision')
                         : '${m.category.label}, ${formatDate(m.date)}',
-                    style: TextStyle(
-                      fontSize: 13,
+                    style: newsText(
+                      size: 12,
+                      bold: m.needsAction,
                       color: m.needsAction ? Chalk.red : Chalk.dim,
-                      fontWeight:
-                          m.needsAction ? FontWeight.w600 : FontWeight.w400,
                     ),
                   ),
                 ],
@@ -531,7 +704,20 @@ class _ActionBar extends ConsumerWidget {
                   height: 18,
                   child: CircularProgressIndicator(strokeWidth: 2),
                 )
-                : Text(tr('dash.continue')),
+                : Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(
+                      tr('dash.continueTo', {
+                        'day': tr(
+                          'weekday.${status.date.add(const Duration(days: 1)).weekday}',
+                        ),
+                      }),
+                    ),
+                    const SizedBox(width: 10),
+                    const Icon(Icons.arrow_forward_rounded, size: 20),
+                  ],
+                ),
       );
     }
 

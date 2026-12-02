@@ -7,6 +7,7 @@ import '../../app/theme.dart';
 import '../../core/utils/format_utils.dart';
 import '../../core/widgets/club_badge.dart';
 import '../../core/widgets/futbol_ui.dart';
+import '../../core/widgets/nation_flag.dart';
 import '../../data/database/app_database.dart' show NegotiationSessionRow;
 import '../../data/repositories/player_repository.dart';
 import '../../data/services/transfer_service.dart' show TransferQuote;
@@ -126,11 +127,18 @@ class _Identity extends StatelessWidget {
                   crossAxisAlignment: WrapCrossAlignment.center,
                   children: [
                     PositionBadge(p.position),
-                    Text(
-                      tr('player.ageNation', {
-                        'age': p.age,
-                        'nation': p.nationality,
-                      }),
+                    Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        NationFlag(p.nationality, height: 14),
+                        const SizedBox(width: 6),
+                        Text(
+                          tr('player.ageNation', {
+                            'age': p.age,
+                            'nation': p.nationality,
+                          }),
+                        ),
+                      ],
                     ),
                     if (p.isTransferListed)
                       StatusBadge(tr('player.forSale'), color: Chalk.yellow),

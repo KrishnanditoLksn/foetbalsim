@@ -5,6 +5,7 @@ import '../../app/providers.dart';
 import '../../app/theme.dart';
 import '../../core/widgets/club_badge.dart';
 import '../../core/widgets/futbol_ui.dart';
+import '../../core/widgets/nation_flag.dart';
 import '../../core/utils/format_utils.dart';
 import '../../core/widgets/player_avatar.dart';
 import '../../data/services/transfer_service.dart';
@@ -272,9 +273,9 @@ class _PlayerHeader extends StatelessWidget {
                 maxLines: 2,
                 overflow: TextOverflow.ellipsis,
                 style: TextStyle(
-                  fontFamily: Fonts.condensed,
-                  fontSize: 25,
-                  height: 1.05,
+                  fontFamily: Fonts.news,
+                  fontSize: 20,
+                  height: 1.2,
                   fontWeight: FontWeight.w700,
                   color: Chalk.white,
                 ),
@@ -290,6 +291,8 @@ class _PlayerHeader extends StatelessWidget {
                   children: [
                     PositionBadge(p.position, width: 38),
                     const SizedBox(width: 8),
+                    NationFlag(p.nationality, height: 13),
+                    const SizedBox(width: 6),
                     Flexible(
                       child: Text(
                         tr('player.ageNation', {
@@ -356,9 +359,9 @@ class _ClubMove extends StatelessWidget {
             maxLines: 2,
             overflow: TextOverflow.ellipsis,
             style: TextStyle(
-              fontFamily: Fonts.condensed,
-              fontSize: 17,
-              fontWeight: FontWeight.w600,
+              fontFamily: Fonts.news,
+              fontSize: 14,
+              fontWeight: FontWeight.w700,
               color: Chalk.white,
             ),
           ),
@@ -471,7 +474,7 @@ class _DetailRow extends StatelessWidget {
                   value,
                   textAlign: TextAlign.end,
                   style: TextStyle(
-                    fontWeight: FontWeight.w600,
+                    fontWeight: FontWeight.w700,
                     color: Chalk.white,
                   ),
                 ),

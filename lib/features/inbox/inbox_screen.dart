@@ -11,6 +11,8 @@ import '../../domain/models/season_models.dart';
 import '../../domain/models/transfer_models.dart';
 import '../../domain/models/transfer_news_payload.dart';
 import '../../l10n/l10n.dart';
+import '../news/news_article.dart';
+import '../news/news_article_screen.dart';
 import '../transfer/transfer_flow.dart';
 import 'inbox_message_dialog.dart';
 import 'transfer_news_detail_dialog.dart';
@@ -30,8 +32,24 @@ class _InboxScreenState extends ConsumerState<InboxScreen> {
   @override
   Widget build(BuildContext context) {
     final inbox = ref.watch(inboxProvider);
+    final theme = Theme.of(context);
+    // Seluruh Inbox (termasuk dialog dan chip) memakai Poppins.
+    return Theme(
+      data: theme.copyWith(
+        textTheme: theme.textTheme.apply(fontFamily: Fonts.news),
+      ),
+      child: _scaffold(context, inbox),
+    );
+  }
+
+  Widget _scaffold(BuildContext context, AsyncValue<List<InboxMessage>> inbox) {
     return Scaffold(
-      appBar: AppBar(title: Text(tr('nav.inbox'))),
+      appBar: AppBar(
+        title: Text(
+          tr('nav.inbox'),
+          style: newsText(size: 20, bold: true, color: Chalk.white),
+        ),
+      ),
       body: inbox.when(
         skipLoadingOnReload: true,
         loading: () => const Center(child: CircularProgressIndicator()),
@@ -52,7 +70,14 @@ class _InboxScreenState extends ConsumerState<InboxScreen> {
           Widget chip(_InboxFilter f, String label, {Color? color}) => Padding(
             padding: const EdgeInsets.only(right: 6),
             child: ChoiceChip(
-              label: Text(label),
+              label: Text(
+                label,
+                style: newsText(
+                  size: 13,
+                  bold: _filter == f,
+                  color: _filter == f ? Chalk.white : Chalk.dim,
+                ),
+              ),
               selected: _filter == f,
               showCheckmark: false,
               selectedColor: color?.withValues(alpha: 0.22),
@@ -137,10 +162,20 @@ class _InboxScreenState extends ConsumerState<InboxScreen> {
           onPressed: () => Navigator.pop(ctx),
           child: Text(tr('common.close')),
         );
+        // Berita transfer selalu bisa dibuka sebagai halaman berita penuh.
+        final readFull =
+            news == null
+                ? null
+                : TextButton(
+                  key: const Key('inbox_read_full'),
+                  onPressed: () => go(const _Next.article()),
+                  child: Text(tr('news.readFull')),
+                );
         final List<Widget> actions;
         if (!m.needsAction) {
           final playerId = TransferNewsPayload.playerIdOf(m.payload);
           actions = [
+            if (readFull != null) readFull,
             if (playerId != null)
               TextButton(
                 onPressed: () => go(_Next.player(playerId)),
@@ -170,6 +205,7 @@ class _InboxScreenState extends ConsumerState<InboxScreen> {
               ];
             case InboxActionType.incomingTransferOffer:
               actions = [
+                if (readFull != null) readFull,
                 TextButton(
                   onPressed: () => choose('reject'),
                   child: Text(tr('inbox.reject')),
@@ -215,6 +251,10 @@ class _InboxScreenState extends ConsumerState<InboxScreen> {
     if (next == null || !context.mounted) return;
 
     switch (next.kind) {
+      case _NextKind.article:
+        if (news != null) {
+          await openNewsArticle(context, NewsArticle.fromInbox(m, news));
+        }
       case _NextKind.choice:
         await TransferFlow.run(context, () => submit(next.choice!));
       case _NextKind.player:
@@ -302,9 +342,11 @@ class _MessageCard extends StatelessWidget {
                   const SizedBox(height: 3),
                   Text(
                     trText(m.title),
-                    style: TextStyle(
-                      fontSize: 16,
-                      fontWeight: m.isRead ? FontWeight.w400 : FontWeight.w700,
+                    style: newsText(
+                      size: 15,
+                      bold: !m.isRead,
+                      color: Chalk.white,
+                      height: 1.35,
                     ),
                   ),
                   if (news != null) ...[
@@ -315,11 +357,7 @@ class _MessageCard extends StatelessWidget {
                     const SizedBox(height: 4),
                     Text(
                       tr('dash.awaitingDecision'),
-                      style: TextStyle(
-                        color: Chalk.red,
-                        fontSize: 13,
-                        fontWeight: FontWeight.w600,
-                      ),
+                      style: newsText(size: 13, bold: true, color: Chalk.red),
                     ),
                   ],
                 ],
@@ -346,16 +384,16 @@ class _MessageCard extends StatelessWidget {
       children: [
         TextSpan(
           text: m.category.label,
-          style: TextStyle(color: color, fontWeight: FontWeight.w600),
+          style: newsText(size: 13, bold: true, color: color),
         ),
         TextSpan(text: ', ${formatDate(m.date)}'),
       ],
     ),
-    style: TextStyle(fontSize: 13, color: Chalk.dim),
+    style: newsText(size: 13, color: Chalk.dim),
   );
 }
 
-enum _NextKind { choice, player, room }
+enum _NextKind { choice, player, room, article }
 
 /// Langkah setelah dialog pesan ditutup.
 class _Next {
@@ -366,6 +404,10 @@ class _Next {
     : kind = _NextKind.player,
       choice = null;
   const _Next.room() : kind = _NextKind.room, choice = null, playerId = null;
+  const _Next.article()
+    : kind = _NextKind.article,
+      choice = null,
+      playerId = null;
 
   final _NextKind kind;
   final String? choice;

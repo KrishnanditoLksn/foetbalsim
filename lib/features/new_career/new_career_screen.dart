@@ -5,6 +5,7 @@ import '../../app/providers.dart';
 import '../../app/router.dart';
 import '../../app/save_session.dart';
 import '../../core/widgets/club_badge.dart';
+import '../../core/widgets/nation_flag.dart';
 import '../../data/database/save_storage.dart';
 import '../../data/repositories/world_repository.dart';
 import '../../domain/models/game_models.dart';
@@ -193,28 +194,45 @@ class _NewCareerScreenState extends ConsumerState<NewCareerScreen> {
               Expanded(
                 child: ListView(
                   children: [
-                    for (final league in seed.leagues)
-                      Card(
-                        child: ListTile(
-                          title: Text(league.name),
-                          subtitle: Text(
-                            tr('newCareer.leagueInfo', {
-                                  'tier': league.tier,
-                                  'teams': league.jumlahTim,
-                                  'down': league.slotDegradasi,
-                                }) +
-                                (league.slotPromosi > 0
-                                    ? ' · ${tr('newCareer.promotion', {'n': league.slotPromosi})}'
-                                    : ''),
-                          ),
-                          trailing: const Icon(Icons.chevron_right),
-                          onTap:
-                              () => setState(() {
-                                _league = league;
-                                _step = 2;
-                              }),
+                    for (final nation in seed.nations) ...[
+                      Padding(
+                        padding: const EdgeInsets.fromLTRB(4, 12, 4, 6),
+                        child: Row(
+                          children: [
+                            NationFlag(nation.code, height: 16),
+                            const SizedBox(width: 8),
+                            Text(
+                              nation.name,
+                              style: Theme.of(context).textTheme.titleMedium,
+                            ),
+                          ],
                         ),
                       ),
+                      for (final league in seed.leagues.where(
+                        (l) => l.nationId == nation.id,
+                      ))
+                        Card(
+                          child: ListTile(
+                            title: Text(league.name),
+                            subtitle: Text(
+                              tr('newCareer.leagueInfo', {
+                                    'tier': league.tier,
+                                    'teams': league.jumlahTim,
+                                    'down': league.slotDegradasi,
+                                  }) +
+                                  (league.slotPromosi > 0
+                                      ? ' · ${tr('newCareer.promotion', {'n': league.slotPromosi})}'
+                                      : ''),
+                            ),
+                            trailing: const Icon(Icons.chevron_right),
+                            onTap:
+                                () => setState(() {
+                                  _league = league;
+                                  _step = 2;
+                                }),
+                          ),
+                        ),
+                    ],
                   ],
                 ),
               ),

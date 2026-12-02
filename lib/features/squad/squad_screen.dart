@@ -5,6 +5,7 @@ import '../../app/providers.dart';
 import '../../app/router.dart';
 import '../../app/theme.dart';
 import '../../core/widgets/futbol_ui.dart';
+import '../../core/widgets/nation_flag.dart';
 import '../../domain/enums/position.dart';
 import '../../domain/models/game_models.dart';
 import '../../l10n/l10n.dart';
@@ -22,18 +23,128 @@ class SquadScreen extends StatelessWidget {
     return DefaultTabController(
       length: 2,
       initialIndex: initialTab,
-      child: Scaffold(
-        appBar: AppBar(
-          title: Text(tr('nav.squad')),
-          bottom: TabBar(
-            tabs: [
-              Tab(text: tr('squad.tabList')),
-              Tab(text: tr('squad.tabTactics')),
+      child: const Scaffold(
+        body: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            _SquadHeader(),
+            Expanded(
+              child: TabBarView(children: [SquadListView(), TacticsView()]),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Kepala Skuad di papan: judul besar, ringkasan skuad, dan dua sub-tab
+/// bergaris kapur warna aksen.
+class _SquadHeader extends ConsumerWidget {
+  const _SquadHeader();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final clubId = ref.watch(gameStateProvider).valueOrNull?.clubId;
+    final squad =
+        clubId == null
+            ? null
+            : ref.watch(squadProvider(clubId)).valueOrNull;
+    final avg =
+        squad == null || squad.isEmpty
+            ? null
+            : (squad.fold<int>(0, (s, p) => s + p.currentAbility) /
+                    squad.length)
+                .round();
+    final top = MediaQuery.paddingOf(context).top;
+
+    return Container(
+      decoration: BoxDecoration(
+        border: Border(bottom: BorderSide(color: Chalk.line)),
+      ),
+      padding: EdgeInsets.only(top: top + 12),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 20),
+            child: Text(
+              tr('nav.squad'),
+              style: TextStyle(
+                fontFamily: Fonts.condensed,
+                fontSize: 34,
+                height: 1.05,
+                fontWeight: FontWeight.w700,
+                color: Chalk.white,
+              ),
+            ),
+          ),
+          if (avg != null)
+            Padding(
+              padding: const EdgeInsets.fromLTRB(20, 2, 20, 0),
+              child: Text(
+                tr('squad.summary', {'n': squad!.length, 'ca': avg}),
+                style: TextStyle(fontSize: 13, color: Chalk.dim),
+              ),
+            ),
+          const SizedBox(height: 16),
+          const _ChalkTabs(),
+        ],
+      ),
+    );
+  }
+}
+
+/// Sub-tab teks dengan coretan aksen 28 × 3 di bawah yang aktif. Mengikuti
+/// [DefaultTabController], termasuk saat halaman digeser.
+class _ChalkTabs extends StatelessWidget {
+  const _ChalkTabs();
+
+  @override
+  Widget build(BuildContext context) {
+    final controller = DefaultTabController.of(context);
+    final accent = Theme.of(context).colorScheme.primary;
+    final labels = [tr('squad.tabList'), tr('squad.tabTactics')];
+
+    return AnimatedBuilder(
+      animation: controller.animation!,
+      builder: (context, _) {
+        final active = controller.animation!.value.round();
+        return Padding(
+          padding: const EdgeInsets.only(left: 8),
+          child: Row(
+            children: [
+              for (var i = 0; i < labels.length; i++)
+                InkWell(
+                  onTap: () => controller.animateTo(i),
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 12),
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Text(
+                          labels[i],
+                          style: TextStyle(
+                            fontSize: 15,
+                            fontWeight: FontWeight.w600,
+                            color: i == active ? Chalk.white : Chalk.dim,
+                          ),
+                        ),
+                        const SizedBox(height: 8),
+                        AnimatedContainer(
+                          duration: const Duration(milliseconds: 180),
+                          width: 28,
+                          height: 3,
+                          color: i == active ? accent : Colors.transparent,
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
             ],
           ),
-        ),
-        body: const TabBarView(children: [SquadListView(), TacticsView()]),
-      ),
+        );
+      },
     );
   }
 }
@@ -348,6 +459,16 @@ class PlayerListCard extends StatelessWidget {
                       runSpacing: 2,
                       crossAxisAlignment: WrapCrossAlignment.center,
                       children: [
+                        NationFlag(
+                          p.nationality,
+                          height: 12,
+                          showCode: true,
+                          codeStyle: TextStyle(
+                            color: Chalk.dim,
+                            fontSize: 12,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
                         Text(
                           tr('common.age', {'n': p.age}),
                           style: TextStyle(

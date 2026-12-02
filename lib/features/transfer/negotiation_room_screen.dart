@@ -7,6 +7,7 @@ import '../../app/providers.dart';
 import '../../app/theme.dart';
 import '../../core/utils/format_utils.dart';
 import '../../core/widgets/futbol_ui.dart';
+import '../../core/widgets/nation_flag.dart';
 import '../../data/services/transfer_service.dart';
 import '../../domain/enums/squad_status.dart';
 import '../../domain/finance/money_label.dart';
@@ -488,18 +489,31 @@ class _PlayerLine extends ConsumerWidget {
               ],
             ),
             const SizedBox(height: 4),
-            Text.rich(
-              TextSpan(
-                children: [
-                  TextSpan(text: '${tr('common.years', {'n': p.age})}, '),
-                  TextSpan(
-                    text: 'CA ${p.currentAbility}',
-                    style: TextStyle(color: ratingColor(p.currentAbility)),
+            Row(
+              children: [
+                NationFlag(p.nationality, height: 12),
+                const SizedBox(width: 6),
+                Expanded(
+                  child: Text.rich(
+                    TextSpan(
+                      children: [
+                        TextSpan(text: '${p.nationality}, '),
+                        TextSpan(text: '${tr('common.years', {'n': p.age})}, '),
+                        TextSpan(
+                          text: 'CA ${p.currentAbility}',
+                          style: TextStyle(
+                            color: ratingColor(p.currentAbility),
+                          ),
+                        ),
+                        TextSpan(text: '. $subject'),
+                      ],
+                    ),
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(color: Chalk.dim, fontSize: 13),
                   ),
-                  TextSpan(text: '. $subject'),
-                ],
-              ),
-              style: TextStyle(color: Chalk.dim, fontSize: 13),
+                ),
+              ],
             ),
           ],
         ),
@@ -533,6 +547,7 @@ class _PlayerLine extends ConsumerWidget {
             crossAxisAlignment: WrapCrossAlignment.center,
             children: [
               PositionBadge(p.position),
+              NationFlag(p.nationality, height: 14, showCode: true),
               Text(tr('common.years', {'n': p.age})),
               Text(
                 'CA ${p.currentAbility}',

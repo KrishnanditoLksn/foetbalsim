@@ -410,7 +410,15 @@ class TransferRepository {
             .get();
     return [
       for (final r in rows)
-        TransferNewsItem(date: r.date.toUtc(), kind: r.kind, body: r.body),
+        TransferNewsItem(
+          date: r.date.toUtc(),
+          kind: r.kind,
+          body: r.body,
+          clubIds: [
+            for (final id in r.clubIds.split(','))
+              if (id.trim().isNotEmpty) id.trim(),
+          ],
+        ),
     ];
   }
 

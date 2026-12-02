@@ -54,11 +54,15 @@ class TransferNewsItem {
     required this.date,
     required this.kind,
     required this.body,
+    this.clubIds = const [],
   });
 
   final DateTime date;
   final String kind; // rumour / deal / offer / deadline
   final String body;
+
+  /// Klub yang terlibat (mis. penjual lalu pembeli), urut seperti disimpan.
+  final List<String> clubIds;
 }
 
 /// Klub yang berminat pada seorang pemain (README_FASE3 B.10.6).
