@@ -41,6 +41,11 @@ const Map<String, Tr> screensBStrings = {
     fr: 'Ligue des champions',
   ),
   'fixtures.uel': (en: 'Europa League', id: 'Liga Eropa', fr: 'Ligue Europa'),
+  'fixtures.uecl': (
+    en: 'Conference League',
+    id: 'Liga Konferensi',
+    fr: 'Ligue Conférence',
+  ),
   'fixtures.relegation': (en: 'Relegation', id: 'Degradasi', fr: 'Relégation'),
   'fixtures.promotion': (en: 'Promotion', id: 'Promosi', fr: 'Promotion'),
   'fixtures.playoff': (en: 'Play-off', id: 'Playoff', fr: 'Barrages'),
@@ -213,11 +218,7 @@ const Map<String, Tr> screensBStrings = {
     id: 'Jend {windows}/{maxWindows}',
     fr: 'Fen {windows}/{maxWindows}',
   ),
-  'match.tabCommentary': (
-    en: 'Commentary',
-    id: 'Komentar',
-    fr: 'Commentaires',
-  ),
+  'match.tabCommentary': (en: 'Commentary', id: 'Komentar', fr: 'Commentaires'),
   'match.tabStats': (en: 'Stats', id: 'Statistik', fr: 'Stats'),
   'match.live': (en: 'LIVE', id: 'LIVE', fr: 'DIRECT'),
   'match.halfTimeShort': (en: 'HT', id: 'HT', fr: 'MT'),
@@ -227,11 +228,7 @@ const Map<String, Tr> screensBStrings = {
     id: 'Kartu kuning',
     fr: 'Cartons jaunes',
   ),
-  'match.redCards': (
-    en: 'Red cards',
-    id: 'Kartu merah',
-    fr: 'Cartons rouges',
-  ),
+  'match.redCards': (en: 'Red cards', id: 'Kartu merah', fr: 'Cartons rouges'),
   'match.sentOff': (en: 'Sent off', id: 'Kartu merah', fr: 'Expulsé'),
   'match.liveTacticsHint': (
     en:

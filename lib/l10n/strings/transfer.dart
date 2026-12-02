@@ -82,7 +82,11 @@ const Map<String, Tr> transferStrings = {
     id: 'Kontrak saat ini',
     fr: 'Contrat actuel',
   ),
-  'txDetail.until': (en: 'Until {date}', id: 'Hingga {date}', fr: "Jusqu'au {date}"),
+  'txDetail.until': (
+    en: 'Until {date}',
+    id: 'Hingga {date}',
+    fr: "Jusqu'au {date}",
+  ),
   'txDetail.annualWage': (
     en: 'Annual wage',
     id: 'Gaji tahunan',

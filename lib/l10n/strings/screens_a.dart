@@ -302,6 +302,17 @@ const Map<String, Tr> screensAStrings = {
     id: 'Lanjutkan ke hari berikutnya',
     fr: 'Passer au jour suivant',
   ),
+  'dash.continueTo': (
+    en: 'Continue to {day}',
+    id: 'Lanjutkan ke {day}',
+    fr: 'Passer à {day}',
+  ),
+  'dash.week': (
+    en: 'Your week',
+    id: 'Minggu Anda',
+    fr: 'Votre semaine',
+  ),
+  'dash.vs': (en: 'v', id: 'v', fr: 'c.'),
   'dash.stopDecision': (
     en: 'There is a decision you need to make.',
     id: 'Ada keputusan yang perlu Anda ambil.',
@@ -328,6 +339,179 @@ const Map<String, Tr> screensAStrings = {
     id: 'Kembali ke Beranda',
     fr: 'Retour à l\'accueil',
   ),
+
+  // --- Beranda: perbandingan laga ---
+  'dash.cmp.position': (en: 'Position', id: 'Posisi', fr: 'Position'),
+  'dash.cmp.points': (en: 'Points', id: 'Poin', fr: 'Points'),
+  'dash.cmp.scored': (
+    en: 'Goals scored',
+    id: 'Gol dicetak',
+    fr: 'Buts marqués',
+  ),
+  'dash.cmp.conceded': (
+    en: 'Goals conceded',
+    id: 'Kebobolan',
+    fr: 'Buts encaissés',
+  ),
+  'dash.cmp.strength': (
+    en: 'Best XI rating',
+    id: 'Kekuatan 11 terbaik',
+    fr: 'Niveau du meilleur XI',
+  ),
+  'dash.cmp.form': (en: 'Form', id: 'Performa', fr: 'Forme'),
+  'dash.cmp.favourite': (
+    en: 'On paper, {club} are favourites.',
+    id: 'Di atas kertas, {club} diunggulkan.',
+    fr: 'Sur le papier, {club} part favori.',
+  ),
+  'dash.cmp.even': (
+    en: 'On paper, there is little between them.',
+    id: 'Di atas kertas, kedua tim seimbang.',
+    fr: 'Sur le papier, les deux équipes se valent.',
+  ),
+  'dash.cmp.lastMeeting': (
+    en: 'Earlier this season: {home} {score} {away}',
+    id: 'Pertemuan musim ini: {home} {score} {away}',
+    fr: 'Plus tôt cette saison : {home} {score} {away}',
+  ),
+  'dash.cmp.firstMeeting': (
+    en: 'First meeting this season.',
+    id: 'Pertemuan pertama musim ini.',
+    fr: 'Première confrontation de la saison.',
+  ),
+
+  // --- Beranda: posisi klub ---
+  'dash.standing': (
+    en: 'Where we stand',
+    id: 'Posisi klub sekarang',
+    fr: 'Notre classement',
+  ),
+  'dash.fullTable': (
+    en: 'Full table',
+    id: 'Klasemen lengkap',
+    fr: 'Classement complet',
+  ),
+  'dash.target': (
+    en: 'Board target: {n, ordinal}',
+    id: 'Target dewan: posisi {n}',
+    fr: 'Objectif du club : {n, ordinal}e',
+  ),
+  'dash.zone.ucl': (
+    en: 'Champions League',
+    id: 'Liga Champions',
+    fr: 'Ligue des champions',
+  ),
+  'dash.zone.europe': (en: 'European', id: 'Eropa', fr: 'européenne'),
+  'dash.zone.promotion': (
+    en: 'automatic promotion',
+    id: 'promosi langsung',
+    fr: 'promotion directe',
+  ),
+  'dash.gap.in': (
+    en:
+        'Inside the {zone} places, {n, plural, one{# point} other{# points}} clear.',
+    id: 'Di zona {zone}, unggul {n} poin.',
+    fr: 'En zone {zone}, {n, plural, one{# point} other{# points}} d\'avance.',
+  ),
+  'dash.gap.inLevel': (
+    en: 'Inside the {zone} places, ahead only on goal difference.',
+    id: 'Di zona {zone}, unggul selisih gol saja.',
+    fr: 'En zone {zone}, devant à la différence de buts.',
+  ),
+  'dash.gap.out': (
+    en: '{n, plural, one{# point} other{# points}} off the {zone} places.',
+    id: 'Tertinggal {n} poin dari zona {zone}.',
+    fr: 'À {n, plural, one{# point} other{# points}} de la zone {zone}.',
+  ),
+  'dash.gap.outLevel': (
+    en: 'Level on points with the {zone} places.',
+    id: 'Sama poin dengan batas zona {zone}.',
+    fr: 'À égalité de points avec la zone {zone}.',
+  ),
+  'dash.gap.drop': (
+    en:
+        'In the relegation zone, {n, plural, one{# point} other{# points}} from safety.',
+    id: 'Di zona degradasi, {n} poin dari posisi aman.',
+    fr:
+        'En zone de relégation, à {n, plural, one{# point} other{# points}} du maintien.',
+  ),
+  'dash.gap.dropLevel': (
+    en: 'In the relegation zone, level on points with safety.',
+    id: 'Di zona degradasi, sama poin dengan posisi aman.',
+    fr: 'En zone de relégation, à égalité de points avec le maintien.',
+  ),
+  'dash.gap.notStarted': (
+    en: 'The table takes shape after the first matchday.',
+    id: 'Klasemen mulai terbentuk setelah pekan pertama.',
+    fr: 'Le classement prendra forme après la première journée.',
+  ),
+
+  // --- Beranda: berita ---
+  'dash.news': (en: 'News', id: 'Berita', fr: 'Actualités'),
+  'dash.news.league': (en: 'League', id: 'Liga', fr: 'Championnat'),
+  'dash.news.transfer': (en: 'Transfers', id: 'Bursa', fr: 'Mercato'),
+  'dash.news.leader': (
+    en: '{club} top {league} on {n, plural, one{# point} other{# points}}.',
+    id: '{club} memimpin {league} dengan {n} poin.',
+    fr: '{club} mène {league} avec {n, plural, one{# point} other{# points}}.',
+  ),
+  'dash.news.bigWin': (
+    en: 'Biggest win of matchday {round}: {home} {score} {away}.',
+    id: 'Kemenangan terbesar pekan {round}: {home} {score} {away}.',
+    fr: 'Plus large victoire de la journée {round} : {home} {score} {away}.',
+  ),
+  'dash.news.goals': (
+    en:
+        'Matchday {round}: {n, plural, one{# goal} other{# goals}} in {m, plural, one{# match} other{# matches}}.',
+    id: 'Pekan {round}: {n} gol dari {m} laga.',
+    fr:
+        'Journée {round} : {n, plural, one{# but} other{# buts}} en {m, plural, one{# match} other{# matchs}}.',
+  ),
+  'dash.news.winStreak': (
+    en: '{club} have won {n} in a row.',
+    id: '{club} menang {n} laga beruntun.',
+    fr: '{club} enchaîne {n} victoires.',
+  ),
+  'dash.news.loseStreak': (
+    en: '{club} have lost {n} in a row.',
+    id: '{club} kalah {n} laga beruntun.',
+    fr: '{club} reste sur {n} défaites.',
+  ),
+  'dash.news.empty': (
+    en: 'No news yet. The season starts soon.',
+    id: 'Belum ada berita. Musim segera dimulai.',
+    fr: 'Pas encore d\'actualités. La saison commence bientôt.',
+  ),
+  'dash.inbox': (en: 'Inbox', id: 'Kotak masuk', fr: 'Messages'),
+
+  // --- Beranda: tiket Eropa ---
+  'dash.europe': (
+    en: 'Race for Europe',
+    id: 'Perburuan tiket Eropa',
+    fr: 'Course à l\'Europe',
+  ),
+  'dash.europe.preseason': (
+    en: 'No matches yet, so clubs are ranked by reputation.',
+    id: 'Belum ada laga, jadi klub diurutkan menurut reputasi.',
+    fr: 'Aucun match joué : clubs classés selon leur réputation.',
+  ),
+  'dash.europe.chaser': (
+    en:
+        '{club} are next in line, {n, plural, one{# point} other{# points}} off the last European place.',
+    id: '{club} membayangi, tertinggal {n} poin dari tiket Eropa terakhir.',
+    fr:
+        '{club} est en embuscade, à {n, plural, one{# point} other{# points}} de la dernière place européenne.',
+  ),
+  'dash.europe.chaserLevel': (
+    en: '{club} are level on points with the last European place.',
+    id: '{club} menempel ketat, sama poin dengan tiket Eropa terakhir.',
+    fr: '{club} est à égalité de points avec la dernière place européenne.',
+  ),
+  'dash.europe.none': (
+    en: 'No top-flight league in this save.',
+    id: 'Save ini tidak memuat liga divisi puncak.',
+    fr: 'Aucun championnat de première division dans cette partie.',
+  ),
   'common.error': (
     en: 'Error: {error}',
     id: 'Error: {error}',
@@ -340,7 +524,12 @@ const Map<String, Tr> screensAStrings = {
   ),
 
   // --- Skuad ---
-  'squad.tabList': (en: 'Squad List', id: 'Daftar Skuad', fr: 'Effectif'),
+  'squad.tabList': (en: 'List', id: 'Daftar', fr: 'Liste'),
+  'squad.summary': (
+    en: '{n, plural, one{# player} other{# players}}, average ability {ca}.',
+    id: '{n} pemain, rata-rata kemampuan {ca}.',
+    fr: '{n, plural, one{# joueur} other{# joueurs}}, niveau moyen {ca}.',
+  ),
   'squad.tabTactics': (en: 'Tactics', id: 'Taktik', fr: 'Tactique'),
   'squad.loadFailed': (
     en: 'Could not load the squad: {error}',
@@ -532,14 +721,55 @@ const Map<String, Tr> screensAStrings = {
     fr: 'Échange de {name}. Touchez le remplaçant.',
   ),
   'tactics.tabIp': (
-    en: 'In Possession',
-    id: 'In Possession',
-    fr: 'En possession',
+    en: 'In possession',
+    id: 'Saat menguasai bola',
+    fr: 'Avec ballon',
   ),
   'tactics.tabOop': (
-    en: 'Out of Possession',
-    id: 'Out of Possession',
+    en: 'Out of possession',
+    id: 'Saat tanpa bola',
     fr: 'Sans ballon',
+  ),
+  'tactics.change': (en: 'Change', id: 'Ganti', fr: 'Changer'),
+  'tactics.pickFormation': (
+    en: 'Choose a formation',
+    id: 'Pilih formasi',
+    fr: 'Choisir une formation',
+  ),
+  'tactics.formDesc.f442': (
+    en: 'two banks of four, compact and balanced',
+    id: 'dua garis empat, rapat dan seimbang',
+    fr: 'deux lignes de quatre, compact et équilibré',
+  ),
+  'tactics.formDesc.f433': (
+    en: 'attacks down the wings',
+    id: 'menyerang lewat sayap',
+    fr: 'attaque par les ailes',
+  ),
+  'tactics.formDesc.f4231': (
+    en: 'a playmaker behind the striker',
+    id: 'satu pengatur serangan di belakang striker',
+    fr: 'un meneur derrière l\'attaquant',
+  ),
+  'tactics.formDesc.f352': (
+    en: 'back three, wing-backs push on',
+    id: 'tiga bek, bek sayap ikut naik',
+    fr: 'trois défenseurs, pistons offensifs',
+  ),
+  'tactics.formDesc.f532': (
+    en: 'back five, sit deep and counter',
+    id: 'lima bek, menunggu lalu serang balik',
+    fr: 'cinq défenseurs, bloc bas et contre',
+  ),
+  'tactics.formDesc.f451': (
+    en: 'packed midfield, lone striker',
+    id: 'lini tengah padat, satu ujung tombak',
+    fr: 'milieu dense, un seul attaquant',
+  ),
+  'tactics.formDesc.f343': (
+    en: 'front three, press high',
+    id: 'tiga penyerang, menekan tinggi',
+    fr: 'trio offensif, pressing haut',
   ),
   'tactics.ipFormation': (
     en: 'In-possession formation',
@@ -568,12 +798,12 @@ const Map<String, Tr> screensAStrings = {
   ),
   'tactics.onBallWon': (
     en: 'On winning the ball',
-    id: 'Saat Merebut Bola',
+    id: 'Saat merebut bola',
     fr: 'À la récupération',
   ),
   'tactics.onBallLost': (
     en: 'On losing the ball',
-    id: 'Saat Kehilangan Bola',
+    id: 'Saat kehilangan bola',
     fr: 'À la perte du ballon',
   ),
   'tactics.ipTrans.holdShape': (
@@ -598,11 +828,7 @@ const Map<String, Tr> screensAStrings = {
         'Setelah merebut bola, tim langsung mendorong bola cepat ke depan memanfaatkan ruang kosong.',
     fr: 'Après la récupération, l\'équipe se projette vite vers l\'avant.',
   ),
-  'tactics.oopTrans.regroup': (
-    en: 'Regroup',
-    id: 'Mundur Rapi',
-    fr: 'Repli',
-  ),
+  'tactics.oopTrans.regroup': (en: 'Regroup', id: 'Mundur Rapi', fr: 'Repli'),
   'tactics.oopTrans.counterPress': (
     en: 'Counter-Press',
     id: 'Pressing Balik',
@@ -610,8 +836,7 @@ const Map<String, Tr> screensAStrings = {
   ),
   'tactics.oopTransDesc.regroup': (
     en: 'After losing the ball, drop back quickly into a compact block.',
-    id:
-        'Setelah kehilangan bola, pemain segera kembali membentuk blok bertahan.',
+    id: 'Setelah kehilangan bola, pemain segera kembali membentuk blok bertahan.',
     fr: 'À la perte du ballon, l\'équipe se replie rapidement en bloc.',
   ),
   'tactics.oopTransDesc.counterPress': (
@@ -620,11 +845,7 @@ const Map<String, Tr> screensAStrings = {
         'Setelah kehilangan bola, pemain terdekat langsung menekan untuk merebut bola secepatnya.',
     fr: 'À la perte du ballon, les joueurs proches pressent immédiatement.',
   ),
-  'tactics.ipInstr.balanced': (
-    en: 'Balanced',
-    id: 'Seimbang',
-    fr: 'Équilibré',
-  ),
+  'tactics.ipInstr.balanced': (en: 'Balanced', id: 'Seimbang', fr: 'Équilibré'),
   'tactics.ipInstr.holdPosition': (
     en: 'Hold Position',
     id: 'Jaga Posisi',
@@ -738,11 +959,11 @@ const Map<String, Tr> screensAStrings = {
         'Touchez un joueur sur le terrain pour ses consignes, ou dans la liste pour échanger.',
   ),
   'tactics.oopSwapHint': (
-    en: 'Swapping outfield players here only changes their Out-of-Possession roles.',
+    en:
+        'Swapping outfield players here only changes their Out-of-Possession roles.',
     id:
         'Menukar pemain lapangan di tab ini hanya mengubah peran Out of Possession.',
-    fr:
-        'Échanger des joueurs de champ ici ne change que leur rôle sans ballon.',
+    fr: 'Échanger des joueurs de champ ici ne change que leur rôle sans ballon.',
   ),
   'tactics.gkLockedOop': (
     en: 'The goalkeeper is locked to GK in Out of Possession.',
@@ -788,5 +1009,61 @@ const Map<String, Tr> screensAStrings = {
     en: 'Player Search',
     id: 'Cari Pemain',
     fr: 'Recherche de joueurs',
+  ),
+
+  // --- Halaman berita ---
+  'news.by': (en: 'By {name}', id: 'Oleh {name}', fr: 'Par {name}'),
+  'news.illustration': (
+    en: 'Illustration: {outlet}',
+    id: 'Ilustrasi: {outlet}',
+    fr: 'Illustration : {outlet}',
+  ),
+  'news.inStory': (
+    en: 'Player in this story',
+    id: 'Pemain dalam berita',
+    fr: 'Joueur concerné',
+  ),
+  'news.clubs': (
+    en: 'Clubs involved',
+    id: 'Klub terkait',
+    fr: 'Clubs concernés',
+  ),
+  'news.profile': (
+    en:
+        '{name}, {age}, plays as {pos}. Current ability {ca}, market value around {value}.',
+    id:
+        '{name}, {age} tahun, bermain sebagai {pos}. Kemampuannya saat ini {ca} dengan nilai pasar sekitar {value}.',
+    fr:
+        '{name}, {age} ans, joue au poste {pos}. Niveau actuel {ca}, valeur marchande d\'environ {value}.',
+  ),
+  'news.standfirst.deal': (
+    en: 'Both clubs have completed the paperwork for the move.',
+    id: 'Kedua klub sudah menyelesaikan administrasi transfer ini.',
+    fr: 'Les deux clubs ont finalisé les formalités du transfert.',
+  ),
+  'news.standfirst.rumour': (
+    en: 'Neither club has confirmed the report yet.',
+    id: 'Kabar ini belum dikonfirmasi oleh kedua klub.',
+    fr: 'Aucun des deux clubs n\'a encore confirmé l\'information.',
+  ),
+  'news.standfirst.offer': (
+    en: 'The selling club is open to negotiations.',
+    id: 'Klub pemilik pemain membuka pintu untuk negosiasi.',
+    fr: 'Le club vendeur est ouvert aux discussions.',
+  ),
+  'news.standfirst.deadline': (
+    en: 'Clubs must now make do with their squads until the next window.',
+    id: 'Klub kini harus mengandalkan skuad yang ada sampai bursa berikutnya.',
+    fr: 'Les clubs doivent faire avec leur effectif jusqu\'au prochain mercato.',
+  ),
+  'news.standfirst.league': (
+    en: 'The table can change quickly; the next matchday is another test.',
+    id: 'Klasemen bisa berubah cepat; pekan berikutnya jadi ujian lagi.',
+    fr: 'Le classement peut vite bouger ; la prochaine journée sera un nouveau test.',
+  ),
+  'news.readFull': (
+    en: 'Read the full story',
+    id: 'Baca berita lengkap',
+    fr: 'Lire l\'article',
   ),
 };
