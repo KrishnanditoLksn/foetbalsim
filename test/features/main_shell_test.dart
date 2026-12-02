@@ -94,12 +94,18 @@ void main() {
     );
 
     await goTab(tester, 'Skuad');
-    expect(find.text('Daftar Skuad'), findsOneWidget);
+    expect(find.text('Daftar'), findsOneWidget);
     expect(find.text('Semua (25)'), findsOneWidget);
     await tester.tap(find.text('Kiper (3)'));
     await settle(tester);
     await tester.tap(find.text('Taktik'));
     await settle(tester);
+    // Mentalitas ada di bawah papan lapangan: gulir dulu.
+    await tester.scrollUntilVisible(
+      find.text('Mentalitas'),
+      300,
+      scrollable: find.byType(Scrollable).last,
+    );
     expect(find.text('Mentalitas'), findsOneWidget);
 
     await goTab(tester, 'Jadwal');
@@ -132,7 +138,7 @@ void main() {
 
     // Kartu pemain pertama membuka detail: hero header + grid atribut.
     await goTab(tester, 'Skuad');
-    expect(find.text('Daftar Skuad'), findsOneWidget);
+    expect(find.text('Daftar'), findsOneWidget);
     await tester.tap(find.textContaining(' th').first);
     await settle(tester, rounds: 15);
     expect(find.text('Profil pemain'), findsOneWidget);

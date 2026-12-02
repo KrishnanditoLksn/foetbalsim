@@ -14,6 +14,7 @@ import 'package:futbol/domain/enums/tactics.dart';
 import 'package:futbol/domain/generators/world_generator.dart';
 import 'package:futbol/domain/models/game_models.dart';
 import 'package:futbol/features/tactics/tactics_screen.dart';
+import 'package:futbol/l10n/l10n.dart';
 
 const _us = 'real-sociedad';
 
@@ -66,7 +67,7 @@ void main() {
     expect(find.byKey(const Key('tactics_separate_oop_switch')), findsNothing);
 
     // 2) Pindah ke tab Out of Possession.
-    await tester.tap(find.text('Out of Possession'));
+    await tester.tap(find.text(tr('tactics.tabOop')));
     await settle(tester);
     expect(find.byKey(const Key('tactics_separate_oop_switch')), findsOneWidget);
     expect(find.byKey(const Key('tactics_oop_formation_dropdown')), findsNothing);
@@ -133,10 +134,12 @@ void main() {
     expect(afterInstr.oopInstructions[1], PlayerOopInstruction.pressMore);
 
     // 6) Matikan toggle formasi OOP terpisah -> kembali ke null (sinkron).
-    await tester.drag(find.byType(ListView), const Offset(0, 600));
-    await settle(tester, rounds: 4);
     final separateSwitch = find.byKey(const Key('tactics_separate_oop_switch'));
-    await tester.ensureVisible(separateSwitch);
+    await tester.scrollUntilVisible(
+      separateSwitch,
+      -300,
+      scrollable: find.byType(Scrollable).first,
+    );
     await settle(tester, rounds: 2);
     await tester.tap(separateSwitch);
     await settle(tester);
