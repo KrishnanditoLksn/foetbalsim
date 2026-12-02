@@ -1,0 +1,493 @@
+# Roster sumber Spanyol (nama ASLI, khusus pengembangan; TIDAK dibundel).
+# Jalankan `dart run tool/build_rosters.dart` untuk membuat aset plesetan.
+#
+# Target: musim 2026/27. Disusun dari pengetahuan penyusun sampai sekitar
+# pertengahan 2026; transfer bursa musim panas 2026 kemungkinan belum masuk.
+# Aturan: pinjaman 2025/26 kembali ke klub induk (dikeluarkan bila klub
+# induk tidak ada di game). Periksa ulang sebelum rilis.
+# Klub yang hanya berisi sebagian pemain, sisanya diisi generator.
+# Format: POS|Nama Lengkap|tahun lahir|negara|level (S/A/B/C/D)
+# ============================ LALIGA ============================
+
+@barcelona
+AML|Ansu Fati|2002|ESP|C
+DR|Héctor Fort|2006|ESP|C
+GK|Iñaki Peña|1999|ESP|C
+GK|Joan García|2001|ESP|A
+GK|Marc-André ter Stegen|1992|GER|A
+GK|Wojciech Szczęsny|1990|POL|B
+DR|Jules Koundé|1998|FRA|A
+DC|Pau Cubarsí|2007|ESP|A
+DC|Ronald Araújo|1999|URU|A
+DC|Eric García|2001|ESP|B
+DC|Andreas Christensen|1996|DEN|B
+DL|Alejandro Balde|2003|ESP|A
+DL|Gerard Martín|2002|ESP|C
+DMC|Marc Casadó|2003|ESP|B
+MC|Frenkie de Jong|1997|NED|A
+MC|Pedri|2002|ESP|S
+MC|Gavi|2004|ESP|A
+MC|Fermín López|2003|ESP|B
+AMC|Dani Olmo|1998|ESP|A
+DMC|Marc Bernal|2007|ESP|C
+AMR|Lamine Yamal|2007|ESP|S
+AML|Raphinha|1996|BRA|S
+ST|Robert Lewandowski|1988|POL|A
+ST|Ferran Torres|2000|ESP|B
+AMR|Roony Bardghji|2005|SWE|C
+
+@real-madrid
+GK|Thibaut Courtois|1992|BEL|S
+GK|Andriy Lunin|1999|UKR|B
+GK|Fran González|2005|ESP|D
+DR|Dani Carvajal|1992|ESP|A
+DR|Trent Alexander-Arnold|1998|ENG|A
+DC|Éder Militão|1998|BRA|A
+DC|Antonio Rüdiger|1993|GER|A
+DC|Dean Huijsen|2005|ESP|A
+DC|Raúl Asencio|2003|ESP|B
+DC|David Alaba|1992|AUT|B
+DL|Ferland Mendy|1995|FRA|B
+DL|Álvaro Carreras|2003|ESP|B
+DL|Fran García|1999|ESP|B
+DMC|Aurélien Tchouaméni|2000|FRA|A
+MC|Federico Valverde|1998|URU|S
+MC|Eduardo Camavinga|2002|FRA|A
+AMC|Jude Bellingham|2003|ENG|S
+AMC|Arda Güler|2005|TUR|A
+MC|Dani Ceballos|1996|ESP|B
+AMR|Franco Mastantuono|2007|ARG|B
+AML|Vinícius Júnior|2000|BRA|S
+ST|Kylian Mbappé|1998|FRA|S
+AMR|Rodrygo|2001|BRA|A
+AMR|Brahim Díaz|1999|MAR|B
+ST|Gonzalo García|2004|ESP|C
+
+@atletico-madrid
+MC|Thomas Lemar|1995|FRA|C
+GK|Jan Oblak|1993|SVN|A
+GK|Juan Musso|1994|ARG|C
+DR|Marcos Llorente|1995|ESP|A
+DR|Nahuel Molina|1998|ARG|B
+DC|José María Giménez|1995|URU|B
+DC|Robin Le Normand|1996|ESP|B
+DC|Dávid Hancko|1997|SVK|B
+DC|Clément Lenglet|1995|FRA|C
+DC|Marc Pubill|2003|ESP|C
+DL|Matteo Ruggeri|2002|ITA|B
+DL|Javi Galán|1994|ESP|C
+DMC|Koke|1992|ESP|B
+MC|Pablo Barrios|2003|ESP|B
+DMC|Johnny Cardoso|2001|USA|B
+MC|Conor Gallagher|2000|ENG|B
+AMC|Álex Baena|2001|ESP|A
+MR|Giuliano Simeone|2002|ARG|B
+ML|Thiago Almada|2001|ARG|B
+AML|Nico González|1998|ARG|B
+ST|Julián Álvarez|2000|ARG|S
+ST|Antoine Griezmann|1991|FRA|A
+ST|Alexander Sørloth|1995|NOR|B
+ST|Giacomo Raspadori|2000|ITA|B
+
+@athletic-club
+GK|Julen Agirrezabala|2000|ESP|C
+GK|Unai Simón|1997|ESP|A
+GK|Álex Padilla|2003|MEX|C
+DR|Andoni Gorosabel|1996|ESP|B
+DR|Jesús Areso|1999|ESP|C
+DC|Dani Vivian|1999|ESP|B
+DC|Aitor Paredes|2000|ESP|B
+DC|Yeray Álvarez|1995|ESP|C
+DL|Yuri Berchiche|1990|ESP|C
+DL|Adama Boiro|2002|ESP|C
+DMC|Mikel Vesga|1993|ESP|C
+MC|Mikel Jauregizar|2003|ESP|B
+MC|Iñigo Ruiz de Galarreta|1993|ESP|B
+MC|Beñat Prados|2001|ESP|C
+AMC|Oihan Sancet|2000|ESP|B
+AMC|Unai Gómez|2003|ESP|C
+AML|Nico Williams|2002|ESP|A
+AMR|Iñaki Williams|1994|GHA|B
+AMR|Álex Berenguer|1995|ESP|C
+AML|Robert Navarro|2002|ESP|C
+ST|Gorka Guruzeta|1996|ESP|B
+ST|Maroan Sannadi|2001|ESP|C
+
+@real-sociedad
+GK|Álex Remiro|1995|ESP|B
+GK|Unai Marrero|2001|ESP|D
+DR|Jon Aramburu|2002|VEN|C
+DR|Aritz Elustondo|1994|ESP|C
+DC|Igor Zubeldia|1997|ESP|B
+DC|Jon Martín|2006|ESP|C
+DC|Duje Ćaleta-Car|1996|CRO|C
+DL|Aihen Muñoz|1997|ESP|C
+DL|Sergio Gómez|2000|ESP|C
+DMC|Jon Gorrotxategi|2003|ESP|C
+MC|Brais Méndez|1997|ESP|B
+MC|Beñat Turrientes|2002|ESP|C
+MC|Carlos Soler|1997|ESP|B
+MC|Luka Sučić|2002|CRO|B
+MC|Yangel Herrera|1998|VEN|B
+AMC|Arsen Zakharyan|2003|RUS|C
+MC|Pablo Marín|2003|ESP|C
+AMR|Takefusa Kubo|2001|JPN|A
+AML|Ander Barrenetxea|2001|ESP|B
+ST|Mikel Oyarzabal|1997|ESP|A
+ST|Orri Óskarsson|2004|ISL|C
+ST|Gonçalo Guedes|1996|POR|B
+
+@villarreal
+GK|Luiz Júnior|2001|BRA|C
+GK|Diego Conde|1998|ESP|C
+GK|Arnau Tenas|2001|ESP|C
+DR|Juan Foyth|1998|ARG|B
+DR|Santiago Mouriño|2002|URU|C
+DC|Rafa Marín|2002|ESP|B
+DC|Renato Veiga|2003|POR|B
+DC|Logan Costa|2001|CPV|B
+DC|Willy Kambwala|2004|FRA|C
+DL|Sergi Cardona|1999|ESP|B
+DL|Alfonso Pedraza|1996|ESP|B
+DMC|Santi Comesaña|1996|ESP|B
+MC|Dani Parejo|1989|ESP|B
+MC|Pape Gueye|1999|SEN|B
+DMC|Thomas Partey|1993|GHA|B
+MR|Tajon Buchanan|1999|CAN|C
+ML|Alberto Moleiro|2003|ESP|B
+AMR|Nicolas Pépé|1995|CIV|B
+AMR|Ilias Akhomach|2004|MAR|C
+ST|Gerard Moreno|1992|ESP|B
+ST|Ayoze Pérez|1993|ESP|B
+ST|Georges Mikautadze|2000|GEO|B
+ST|Tani Oluwaseyi|2000|CAN|C
+
+@real-betis
+GK|Álvaro Vallés|1997|ESP|C
+GK|Pau López|1994|ESP|B
+GK|Adrián|1987|ESP|C
+DR|Héctor Bellerín|1995|ESP|B
+DR|Aitor Ruibal|1996|ESP|C
+DC|Diego Llorente|1993|ESP|B
+DC|Marc Bartra|1991|ESP|C
+DC|Natan|2001|BRA|B
+DC|Valentín Gómez|2003|ARG|C
+DL|Ricardo Rodríguez|1992|SUI|B
+DL|Junior Firpo|1996|DOM|C
+DMC|Marc Roca|1996|ESP|B
+MC|Giovani Lo Celso|1996|ARG|B
+MC|Pablo Fornals|1996|ESP|B
+AMC|Isco|1992|ESP|A
+MC|Sergi Altimira|2001|ESP|C
+MC|Nelson Deossa|2000|COL|C
+AMR|Antony|2000|BRA|B
+AML|Abde Ezzalzouli|2001|MAR|B
+AMR|Rodrigo Riquelme|2000|ESP|C
+ST|Cucho Hernández|1999|COL|B
+ST|Cédric Bakambu|1991|COD|C
+ST|Chimy Ávila|1994|ARG|C
+
+@sevilla
+ST|Rafa Mir|1997|ESP|C
+GK|Ørjan Nyland|1990|NOR|C
+GK|Odysseas Vlachodimos|1994|GRE|C
+DR|José Ángel Carmona|2002|ESP|C
+DC|Kike Salas|2002|ESP|C
+DC|Tanguy Nianzou|2002|FRA|C
+DC|Marcão|1996|BRA|C
+DC|Nemanja Gudelj|1991|SRB|C
+DC|Andrés Castrín|2004|ESP|D
+DL|Gabriel Suazo|1997|CHI|C
+DMC|Lucien Agoumé|2002|FRA|C
+MC|Djibril Sow|1997|SUI|C
+MC|Batista Mendy|2000|FRA|C
+MC|Joan Jordán|1994|ESP|C
+AMC|Alexis Sánchez|1988|CHI|C
+AMR|Rubén Vargas|1998|SUI|C
+AML|Chidera Ejuke|1998|NGA|C
+AML|Adnan Januzaj|1995|BEL|C
+ST|Isaac Romero|2000|ESP|C
+ST|Akor Adams|2000|NGA|C
+
+@valencia
+AMR|Fran Pérez|2002|ESP|C
+GK|Stole Dimitrievski|1993|MKD|C
+DR|Thierry Correia|1999|POR|C
+DC|Mouctar Diakhaby|1997|GUI|C
+DC|César Tárrega|2002|ESP|C
+DC|José Copete|1999|ESP|C
+DC|Eray Cömert|1998|SUI|C
+DL|José Gayà|1995|ESP|B
+DL|Jesús Vázquez|2003|ESP|C
+DMC|Pepelu|1998|ESP|C
+MC|Javi Guerra|2003|ESP|B
+MC|André Almeida|2000|POR|C
+MC|Baptiste Santamaria|1995|FRA|C
+MC|Filip Ugrinic|1999|SUI|C
+AMR|Luis Rioja|1993|ESP|C
+AML|Diego López|2002|ESP|C
+ST|Hugo Duro|1999|ESP|C
+ST|Arnaut Danjuma|1997|NED|C
+ST|Dani Raba|1995|ESP|C
+
+@girona
+GK|Paulo Gazzaniga|1992|ARG|C
+DR|Arnau Martínez|2003|ESP|C
+DR|Hugo Rincón|2003|ESP|C
+DC|Daley Blind|1990|NED|C
+DC|David López|1989|ESP|C
+DC|Alejandro Francés|2002|ESP|C
+DL|Miguel Gutiérrez|2001|ESP|B
+DMC|Iván Martín|1999|ESP|C
+MC|Donny van de Beek|1997|NED|C
+MC|Axel Witsel|1989|BEL|C
+AMR|Viktor Tsygankov|1997|UKR|B
+AML|Bryan Gil|2001|ESP|C
+AMR|Joel Roca|2005|ESP|C
+AML|Portu|1992|ESP|C
+ST|Abel Ruiz|2000|ESP|C
+ST|Cristhian Stuani|1986|URU|C
+ST|Vladyslav Vanat|2002|UKR|C
+
+@celta
+GK|Iván Villar|1997|ESP|C
+GK|Ionuț Radu|1997|ROU|C
+DR|Óscar Mingueza|1999|ESP|B
+DR|Javi Rodríguez|2003|ESP|C
+DC|Carl Starfelt|1995|SWE|C
+DC|Marcos Alonso|1990|ESP|C
+DC|Carlos Domínguez|2001|ESP|C
+DC|Joseph Aidoo|1995|GHA|C
+DL|Sergio Carreira|2000|ESP|C
+DMC|Ilaix Moriba|2003|GUI|C
+MC|Fran Beltrán|1999|ESP|C
+MC|Hugo Sotelo|2003|ESP|C
+MC|Matías Vecino|1991|URU|C
+AMC|Hugo Álvarez|2003|ESP|C
+AMR|Williot Swedberg|2004|SWE|C
+AML|Franco Cervi|1994|ARG|C
+ST|Iago Aspas|1987|ESP|B
+ST|Borja Iglesias|1993|ESP|B
+ST|Pablo Durán|2001|ESP|C
+ST|Ferran Jutglà|1999|ESP|C
+
+@osasuna
+GK|Sergio Herrera|1993|ESP|C
+GK|Aitor Fernández|1991|ESP|C
+DR|Valentin Rosier|1996|FRA|C
+DC|Alejandro Catena|1994|ESP|C
+DC|Jorge Herrando|2001|ESP|C
+DC|Enzo Boyomo|2001|CMR|C
+DL|Juan Cruz|1992|ESP|C
+DL|Abel Bretones|2000|ESP|C
+DMC|Lucas Torró|1994|ESP|C
+MC|Jon Moncayola|1998|ESP|C
+MC|Iker Muñoz|2002|ESP|C
+AMC|Aimar Oroz|2001|ESP|C
+AMR|Rubén García|1993|ESP|C
+AML|Moi Gómez|1994|ESP|C
+AML|Kike Barja|1997|ESP|C
+ST|Ante Budimir|1991|CRO|B
+ST|Raúl García de Haro|2000|ESP|C
+
+@mallorca
+GK|Leo Román|2000|ESP|C
+DR|Pablo Maffeo|1997|ARG|C
+DR|Mateu Morey|2000|ESP|C
+DC|Martin Valjent|1995|SVK|C
+DC|Antonio Raíllo|1991|ESP|C
+DL|Johan Mojica|1992|COL|C
+DL|Toni Lato|1997|ESP|C
+DMC|Samú Costa|2000|POR|C
+MC|Omar Mascarell|1993|ESP|C
+MC|Sergi Darder|1993|ESP|C
+MC|Manu Morlanes|1999|ESP|C
+MC|Antonio Sánchez|1997|ESP|C
+AMC|Pablo Torre|2003|ESP|C
+AMR|Takuma Asano|1994|JPN|C
+AML|Jan Virgili|2006|ESP|C
+ST|Vedat Muriqi|1994|KOS|B
+ST|Abdón Prats|1992|ESP|C
+
+@rayo-vallecano
+GK|Augusto Batalla|1996|ARG|C
+GK|Dani Cárdenas|1997|ESP|C
+DR|Iván Balliu|1992|ALB|C
+DR|Andrei Rațiu|1998|ROU|C
+DC|Florian Lejeune|1991|FRA|C
+DC|Abdul Mumin|1998|GHA|C
+DC|Luiz Felipe|1997|ITA|C
+DL|Pep Chavarría|1998|ESP|C
+DL|Alfonso Espino|1992|URU|C
+DMC|Óscar Valentín|1994|ESP|C
+DMC|Pathé Ciss|1994|SEN|C
+MC|Unai López|1995|ESP|C
+MC|Pedro Díaz|1998|ESP|C
+AMC|Óscar Trejo|1988|ARG|C
+AMR|Isi Palazón|1994|ESP|C
+AML|Jorge de Frutos|1997|ESP|C
+AML|Álvaro García|1992|ESP|C
+ST|Sergio Camello|2001|ESP|C
+ST|Alemão|1998|BRA|C
+ST|Randy Nteka|1997|ANG|C
+
+@espanyol
+GK|Marko Dmitrović|1992|SRB|C
+GK|Ángel Fortuño|2001|ESP|D
+DR|Omar El Hilali|2003|MAR|C
+DR|Rubén Sánchez|2001|ESP|C
+DC|Leandro Cabrera|1991|URU|C
+DC|Fernando Calero|1995|ESP|C
+DC|Clemens Riedel|2003|GER|C
+DC|Miguel Rubio|1998|ESP|C
+DL|Carlos Romero|2001|ESP|C
+DMC|Urko González|2001|ESP|C
+MC|Edu Expósito|1996|ESP|C
+MC|Pol Lozano|1999|ESP|C
+MC|Ramón Terrats|2000|ESP|C
+MC|Charles Pickel|1997|SUI|C
+AMR|Jofre Carreras|2001|ESP|C
+AML|Pere Milla|1992|ESP|C
+AMR|Tyrhys Dolan|2001|ENG|C
+ST|Javi Puado|1998|ESP|C
+ST|Roberto Fernández|2002|ESP|C
+ST|Kike García|1989|ESP|C
+
+@getafe
+GK|David Soria|1993|ESP|C
+GK|Jiří Letáček|1999|CZE|C
+DR|Juan Iglesias|1998|ESP|C
+DR|Kiko Femenía|1991|ESP|C
+DC|Djené|1991|TOG|C
+DC|Domingos Duarte|1995|POR|C
+DC|Abdel Abqar|1999|MAR|C
+DC|Allan Nyom|1988|CMR|C
+DL|Diego Rico|1993|ESP|C
+DMC|Mauro Arambarri|1995|URU|C
+MC|Luis Milla|1994|ESP|C
+MC|Mario Martín|2004|ESP|C
+AML|Adrián Liso|2005|ESP|C
+ST|Borja Mayoral|1997|ESP|C
+ST|Juanmi|1993|ESP|C
+
+@alaves
+GK|Antonio Sivera|1996|ESP|C
+GK|Raúl Fernández|1988|ESP|C
+DR|Jonny Otto|1994|ESP|C
+DC|Nahuel Tenaglia|1996|ARG|C
+DC|Víctor Parada|2002|ESP|C
+DC|Jon Pacheco|2001|ESP|C
+DC|Moussa Diarra|2000|MLI|C
+DL|Manu Sánchez|2000|ESP|C
+DMC|Antonio Blanco|2000|ESP|C
+MC|Ander Guevara|1997|ESP|C
+MC|Carlos Benavídez|1998|URU|C
+MC|Jon Guridi|1995|ESP|C
+MC|Denis Suárez|1994|ESP|C
+AMR|Carlos Vicente|1999|ESP|C
+AML|Abde Rebbach|1998|ALG|C
+AMR|Pablo Ibáñez|1998|ESP|C
+ST|Toni Martínez|1997|ESP|C
+ST|Lucas Boyé|1996|ARG|C
+ST|Mariano Díaz|1993|DOM|C
+
+@levante
+GK|Mathew Ryan|1992|AUS|C
+GK|Andrés Fernández|1986|ESP|C
+DR|Jeremy Toljan|1994|GER|C
+DR|Diego Pampín|2000|ESP|C
+DC|Unai Elgezabal|1993|ESP|C
+DC|Adrián de la Fuente|1999|ESP|C
+DMC|Oriol Rey|1998|ESP|C
+MC|Unai Vencedor|2000|ESP|C
+MC|Pablo Martínez|1998|ESP|C
+MC|Kervin Arriaga|1998|HON|C
+AMC|Carlos Álvarez|2003|ESP|C
+AMR|Iván Romero|2001|ESP|C
+ST|Roger Brugué|1996|ESP|C
+ST|Etta Eyong|2003|CMR|C
+ST|Goduine Koyalipou|2000|CAF|C
+
+@elche
+GK|Matías Dituro|1987|CHI|C
+DR|Álvaro Núñez|2000|ESP|C
+DC|Pedro Bigas|1990|ESP|C
+DC|David Affengruber|2001|AUT|C
+DC|Víctor Chust|2000|ESP|C
+DL|Adrià Pedrosa|1998|ESP|C
+DMC|Aleix Febas|1996|ESP|C
+MC|Marc Aguado|2000|ESP|C
+MC|Martim Neto|2003|POR|C
+MC|Federico Redondo|2003|ARG|C
+AMR|Josan|1989|ESP|C
+AML|Germán Valera|2002|ESP|C
+AMC|Grady Diangana|1998|COD|C
+ST|Álvaro Rodríguez|2004|URU|C
+
+@real-oviedo
+GK|Aarón Escandell|1995|ESP|C
+DR|Nacho Vidal|1995|ESP|C
+DC|David Costas|1995|ESP|C
+DC|Dani Calvo|1994|ESP|C
+DC|Eric Bailly|1994|CIV|C
+DMC|Kwasi Sibo|1998|GHA|C
+MC|Santi Cazorla|1984|ESP|C
+MC|Alberto Reina|1997|ESP|C
+MC|Luka Ilić|1999|SRB|C
+MC|Santiago Colombatto|1997|ARG|C
+AMR|Ilyas Chaira|2001|MAR|C
+AML|Haissem Hassan|2002|FRA|C
+ST|Federico Viñas|1998|URU|C
+ST|Alex Forés|2001|ESP|C
+
+# ======================= LALIGA HYPERMOTION =======================
+# Hanya pemain yang penyusun yakini; sisa skuad diisi generator.
+
+@deportivo
+DR|Ximo Navarro|1990|ESP|C
+AMC|Mario Soriano|2002|ESP|C
+AML|Yeremay Hernández|2002|ESP|C
+ST|Zakaria Eddahchouri|2000|NED|C
+
+@racing-santander
+AML|Andrés Martín|1999|ESP|C
+AMC|Íñigo Vicente|1998|ESP|C
+
+@sporting-gijon
+GK|Rubén Yáñez|1993|ESP|C
+MC|Nacho Martín|1998|ESP|C
+AML|Jonathan Dubasin|2000|BEL|C
+ST|Juan Otero|1995|COL|C
+
+@real-zaragoza
+MC|Francho Serrano|2001|ESP|C
+MC|Toni Moya|1998|ESP|C
+ST|Pau Sans|2004|ESP|C
+
+@malaga
+GK|Alfonso Herrero|1994|ESP|C
+DC|Einar Galilea|1994|ESP|C
+MC|Dani Lorenzo|2003|ESP|C
+AMR|David Larrubia|2002|ESP|C
+
+@las-palmas
+MC|Kirian Rodríguez|1996|ESP|C
+ST|Sandro Ramírez|1995|ESP|C
+
+@granada
+MC|Gonzalo Villar|1998|ESP|C
+
+@eibar
+MC|Sergio Álvarez|1992|ESP|C
+ST|Jon Bautista|1995|ESP|C
+
+@cadiz
+MC|Rubén Alcaraz|1991|ESP|C
+AML|Brian Ocampo|1999|URU|C
+
+@huesca
+DC|Jorge Pulido|1991|ESP|C
+
+@almeria
+AMC|Sergio Arribas|2001|ESP|C
+ST|Léo Baptistão|1992|BRA|C

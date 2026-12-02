@@ -1,0 +1,68 @@
+{
+  "version": 1,
+  "season": "2026/27",
+  "nations": [
+    { "id": "FRA", "name": "France", "code": "FRA" }
+  ],
+  "leagues": [
+    {
+      "id": "ligue-1",
+      "nationId": "FRA",
+      "name": "Ligue 1 McDonald's",
+      "tier": 1,
+      "jumlahTim": 18,
+      "slotPromosi": 0,
+      "slotDegradasi": 3,
+      "slotPlayoff": 0
+    },
+    {
+      "id": "ligue-2",
+      "nationId": "FRA",
+      "name": "Ligue 2 BKT",
+      "tier": 2,
+      "jumlahTim": 18,
+      "slotPromosi": 2,
+      "slotDegradasi": 3,
+      "slotPlayoff": 3
+    }
+  ],
+  "clubs": [
+    { "id": "paris-sg", "leagueId": "ligue-1", "name": "Paris Saint-Germain", "shortName": "PSG", "primaryColor": "#004170", "secondaryColor": "#DA291C", "reputation": 95, "stadiumName": "Parc des Princes", "capacity": 47929, "balance": 240000, "transferBudget": 120000, "wageBudget": 280000 },
+    { "id": "marseille", "leagueId": "ligue-1", "name": "Olympique de Marseille", "shortName": "MAR", "primaryColor": "#2FAEE0", "secondaryColor": "#FFFFFF", "reputation": 81, "stadiumName": "Stade Vélodrome", "capacity": 67394, "balance": 110000, "transferBudget": 50000, "wageBudget": 85000 },
+    { "id": "monaco", "leagueId": "ligue-1", "name": "AS Monaco", "shortName": "ASM", "primaryColor": "#E2001A", "secondaryColor": "#FFFFFF", "reputation": 80, "stadiumName": "Stade Louis-II", "capacity": 18523, "balance": 115000, "transferBudget": 55000, "wageBudget": 80000 },
+    { "id": "lille", "leagueId": "ligue-1", "name": "LOSC Lille", "shortName": "LOS", "primaryColor": "#E01E13", "secondaryColor": "#111B33", "reputation": 78, "stadiumName": "Stade Pierre-Mauroy", "capacity": 50186, "balance": 95000, "transferBudget": 42000, "wageBudget": 68000 },
+    { "id": "lyon", "leagueId": "ligue-1", "name": "Olympique Lyonnais", "shortName": "LYO", "primaryColor": "#FFFFFF", "secondaryColor": "#0047AB", "reputation": 77, "stadiumName": "Groupama Stadium", "capacity": 59186, "balance": 90000, "transferBudget": 38000, "wageBudget": 70000 },
+    { "id": "nice", "leagueId": "ligue-1", "name": "OGC Nice", "shortName": "NIC", "primaryColor": "#E30613", "secondaryColor": "#000000", "reputation": 72, "stadiumName": "Allianz Riviera", "capacity": 36178, "balance": 75000, "transferBudget": 32000, "wageBudget": 52000 },
+    { "id": "lens", "leagueId": "ligue-1", "name": "RC Lens", "shortName": "LEN", "primaryColor": "#F9D616", "secondaryColor": "#E30613", "reputation": 71, "stadiumName": "Stade Bollaert-Delelis", "capacity": 38223, "balance": 68000, "transferBudget": 28000, "wageBudget": 48000 },
+    { "id": "rennes", "leagueId": "ligue-1", "name": "Stade Rennais", "shortName": "REN", "primaryColor": "#E30613", "secondaryColor": "#111111", "reputation": 70, "stadiumName": "Roazhon Park", "capacity": 29778, "balance": 70000, "transferBudget": 30000, "wageBudget": 48000 },
+    { "id": "strasbourg", "leagueId": "ligue-1", "name": "RC Strasbourg", "shortName": "STR", "primaryColor": "#009FE3", "secondaryColor": "#FFFFFF", "reputation": 66, "stadiumName": "Stade de la Meinau", "capacity": 26109, "balance": 55000, "transferBudget": 24000, "wageBudget": 36000 },
+    { "id": "brest", "leagueId": "ligue-1", "name": "Stade Brestois", "shortName": "BRE", "primaryColor": "#E30613", "secondaryColor": "#FFFFFF", "reputation": 64, "stadiumName": "Stade Francis-Le Blé", "capacity": 15220, "balance": 45000, "transferBudget": 18000, "wageBudget": 28000 },
+    { "id": "toulouse", "leagueId": "ligue-1", "name": "Toulouse FC", "shortName": "TOU", "primaryColor": "#632B8F", "secondaryColor": "#FFFFFF", "reputation": 62, "stadiumName": "Stadium de Toulouse", "capacity": 33150, "balance": 42000, "transferBudget": 16000, "wageBudget": 26000 },
+    { "id": "nantes", "leagueId": "ligue-1", "name": "FC Nantes", "shortName": "NAN", "primaryColor": "#FFDD00", "secondaryColor": "#00853F", "reputation": 60, "stadiumName": "Stade de la Beaujoire", "capacity": 35322, "balance": 38000, "transferBudget": 14000, "wageBudget": 24000 },
+    { "id": "auxerre", "leagueId": "ligue-1", "name": "AJ Auxerre", "shortName": "AUX", "primaryColor": "#FFFFFF", "secondaryColor": "#0055A5", "reputation": 57, "stadiumName": "Stade de l'Abbé-Deschamps", "capacity": 18541, "balance": 30000, "transferBudget": 11000, "wageBudget": 19000 },
+    { "id": "angers", "leagueId": "ligue-1", "name": "Angers SCO", "shortName": "ANG", "primaryColor": "#111111", "secondaryColor": "#FFFFFF", "reputation": 54, "stadiumName": "Stade Raymond-Kopa", "capacity": 19350, "balance": 26000, "transferBudget": 9500, "wageBudget": 16000 },
+    { "id": "le-havre", "leagueId": "ligue-1", "name": "Le Havre AC", "shortName": "HAV", "primaryColor": "#87CEEB", "secondaryColor": "#002B5C", "reputation": 54, "stadiumName": "Stade Océane", "capacity": 25178, "balance": 26000, "transferBudget": 9500, "wageBudget": 16000 },
+    { "id": "lorient", "leagueId": "ligue-1", "name": "FC Lorient", "shortName": "LOR", "primaryColor": "#F36E21", "secondaryColor": "#111111", "reputation": 56, "stadiumName": "Stade du Moustoir", "capacity": 18110, "balance": 28000, "transferBudget": 10500, "wageBudget": 18000 },
+    { "id": "paris-fc", "leagueId": "ligue-1", "name": "Paris FC", "shortName": "PFC", "primaryColor": "#1B2E59", "secondaryColor": "#FFFFFF", "reputation": 55, "stadiumName": "Stade Charléty", "capacity": 19151, "balance": 35000, "transferBudget": 15000, "wageBudget": 20000 },
+    { "id": "metz", "leagueId": "ligue-1", "name": "FC Metz", "shortName": "MTZ", "primaryColor": "#7B1E3C", "secondaryColor": "#FFFFFF", "reputation": 55, "stadiumName": "Stade Saint-Symphorien", "capacity": 28786, "balance": 27000, "transferBudget": 10000, "wageBudget": 17000 },
+
+    { "id": "saint-etienne", "leagueId": "ligue-2", "name": "AS Saint-Étienne", "shortName": "ASS", "primaryColor": "#009A44", "secondaryColor": "#FFFFFF", "reputation": 52, "stadiumName": "Stade Geoffroy-Guichard", "capacity": 41965, "balance": 16000, "transferBudget": 6000, "wageBudget": 9500 },
+    { "id": "reims", "leagueId": "ligue-2", "name": "Stade de Reims", "shortName": "REI", "primaryColor": "#E30613", "secondaryColor": "#FFFFFF", "reputation": 51, "stadiumName": "Stade Auguste-Delaune", "capacity": 21029, "balance": 15000, "transferBudget": 5500, "wageBudget": 9000 },
+    { "id": "montpellier", "leagueId": "ligue-2", "name": "Montpellier HSC", "shortName": "MHS", "primaryColor": "#003B73", "secondaryColor": "#F37021", "reputation": 50, "stadiumName": "Stade de la Mosson", "capacity": 22000, "balance": 14000, "transferBudget": 5000, "wageBudget": 8500 },
+    { "id": "dunkerque", "leagueId": "ligue-2", "name": "USL Dunkerque", "shortName": "DUN", "primaryColor": "#0066B3", "secondaryColor": "#FFFFFF", "reputation": 42, "stadiumName": "Stade Marcel-Tribut", "capacity": 5000, "balance": 6500, "transferBudget": 2000, "wageBudget": 4000 },
+    { "id": "guingamp", "leagueId": "ligue-2", "name": "EA Guingamp", "shortName": "GUI", "primaryColor": "#E30613", "secondaryColor": "#111111", "reputation": 44, "stadiumName": "Stade du Roudourou", "capacity": 19060, "balance": 8000, "transferBudget": 2600, "wageBudget": 5000 },
+    { "id": "annecy", "leagueId": "ligue-2", "name": "FC Annecy", "shortName": "ANN", "primaryColor": "#E30613", "secondaryColor": "#FFFFFF", "reputation": 39, "stadiumName": "Parc des Sports", "capacity": 15660, "balance": 5000, "transferBudget": 1500, "wageBudget": 3200 },
+    { "id": "laval", "leagueId": "ligue-2", "name": "Stade Lavallois", "shortName": "LAV", "primaryColor": "#F36E21", "secondaryColor": "#111111", "reputation": 40, "stadiumName": "Stade Francis-Le Basser", "capacity": 18467, "balance": 5500, "transferBudget": 1700, "wageBudget": 3500 },
+    { "id": "bastia", "leagueId": "ligue-2", "name": "SC Bastia", "shortName": "BAS", "primaryColor": "#0055A5", "secondaryColor": "#FFFFFF", "reputation": 42, "stadiumName": "Stade Armand-Cesari", "capacity": 16078, "balance": 6500, "transferBudget": 2000, "wageBudget": 4000 },
+    { "id": "grenoble", "leagueId": "ligue-2", "name": "Grenoble Foot 38", "shortName": "GRE", "primaryColor": "#0055A5", "secondaryColor": "#FFFFFF", "reputation": 41, "stadiumName": "Stade des Alpes", "capacity": 20068, "balance": 6000, "transferBudget": 1900, "wageBudget": 3800 },
+    { "id": "troyes", "leagueId": "ligue-2", "name": "ESTAC Troyes", "shortName": "TRO", "primaryColor": "#0055A5", "secondaryColor": "#FFFFFF", "reputation": 43, "stadiumName": "Stade de l'Aube", "capacity": 20400, "balance": 8500, "transferBudget": 3000, "wageBudget": 5200 },
+    { "id": "amiens", "leagueId": "ligue-2", "name": "Amiens SC", "shortName": "AMI", "primaryColor": "#FFFFFF", "secondaryColor": "#111111", "reputation": 41, "stadiumName": "Stade de la Licorne", "capacity": 12097, "balance": 6200, "transferBudget": 2000, "wageBudget": 3900 },
+    { "id": "pau", "leagueId": "ligue-2", "name": "Pau FC", "shortName": "PAU", "primaryColor": "#FFD100", "secondaryColor": "#0055A5", "reputation": 38, "stadiumName": "Nouste Camp", "capacity": 4031, "balance": 4500, "transferBudget": 1300, "wageBudget": 2900 },
+    { "id": "rodez", "leagueId": "ligue-2", "name": "Rodez AF", "shortName": "ROD", "primaryColor": "#E30613", "secondaryColor": "#FFD100", "reputation": 38, "stadiumName": "Stade Paul-Lignon", "capacity": 5955, "balance": 4500, "transferBudget": 1300, "wageBudget": 2900 },
+    { "id": "red-star", "leagueId": "ligue-2", "name": "Red Star FC", "shortName": "RST", "primaryColor": "#00843D", "secondaryColor": "#FFFFFF", "reputation": 39, "stadiumName": "Stade Bauer", "capacity": 5600, "balance": 5000, "transferBudget": 1500, "wageBudget": 3200 },
+    { "id": "clermont", "leagueId": "ligue-2", "name": "Clermont Foot", "shortName": "CLE", "primaryColor": "#A6192E", "secondaryColor": "#002B5C", "reputation": 41, "stadiumName": "Stade Gabriel-Montpied", "capacity": 11980, "balance": 6500, "transferBudget": 2000, "wageBudget": 4000 },
+    { "id": "nancy", "leagueId": "ligue-2", "name": "AS Nancy-Lorraine", "shortName": "NCY", "primaryColor": "#E30613", "secondaryColor": "#FFFFFF", "reputation": 39, "stadiumName": "Stade Marcel-Picot", "capacity": 20087, "balance": 5000, "transferBudget": 1500, "wageBudget": 3200 },
+    { "id": "le-mans", "leagueId": "ligue-2", "name": "Le Mans FC", "shortName": "LMA", "primaryColor": "#E30613", "secondaryColor": "#FFD100", "reputation": 37, "stadiumName": "Stade Marie-Marvingt", "capacity": 25064, "balance": 4500, "transferBudget": 1300, "wageBudget": 2800 },
+    { "id": "boulogne", "leagueId": "ligue-2", "name": "US Boulogne", "shortName": "BOU", "primaryColor": "#E30613", "secondaryColor": "#111111", "reputation": 35, "stadiumName": "Stade de la Libération", "capacity": 15204, "balance": 3800, "transferBudget": 1000, "wageBudget": 2400 }
+  ]
+}

@@ -1,0 +1,258 @@
+# Roster sumber Prancis (nama ASLI, khusus pengembangan; TIDAK dibundel).
+# Jalankan `dart run tool/build_rosters.dart` untuk membuat aset plesetan.
+#
+# Target: musim 2026/27. Disusun dari pengetahuan penyusun sampai sekitar
+# pertengahan 2026; transfer bursa musim panas 2026 kemungkinan belum masuk.
+# Aturan: pinjaman 2025/26 kembali ke klub induk (dikeluarkan bila klub
+# induk tidak ada di game). Periksa ulang sebelum rilis.
+# Klub yang hanya berisi sebagian pemain, sisanya diisi generator.
+# Format: POS|Nama Lengkap|tahun lahir|negara|level (S/A/B/C/D)
+
+# ============================ LIGUE 1 ============================
+
+@paris-sg
+GK|Lucas Chevalier|2001|FRA|A
+GK|Matvey Safonov|1999|RUS|B
+DR|Achraf Hakimi|1998|MAR|S
+DC|Marquinhos|1994|BRA|A
+DC|Willian Pacho|2001|ECU|A
+DC|Illia Zabarnyi|2002|UKR|B
+DC|Lucas Beraldo|2003|BRA|B
+DL|Nuno Mendes|2002|POR|S
+DL|Lucas Hernández|1996|FRA|B
+DMC|Vitinha|2000|POR|S
+MC|João Neves|2004|POR|A
+MC|Fabián Ruiz|1996|ESP|A
+MC|Warren Zaïre-Emery|2006|FRA|A
+MC|Senny Mayulu|2006|FRA|C
+AMC|Lee Kang-in|2001|KOR|B
+AMR|Ousmane Dembélé|1997|FRA|S
+AML|Khvicha Kvaratskhelia|2001|GEO|S
+AMR|Désiré Doué|2005|FRA|A
+AML|Bradley Barcola|2002|FRA|A
+ST|Gonçalo Ramos|2001|POR|B
+ST|Ibrahim Mbaye|2008|FRA|C
+
+@marseille
+GK|Gerónimo Rulli|1992|ARG|B
+GK|Jeffrey de Lange|1998|NED|C
+DR|Amir Murillo|1996|PAN|C
+DC|Leonardo Balerdi|1999|ARG|B
+DC|Nayef Aguerd|1996|MAR|B
+DC|Facundo Medina|1999|ARG|B
+DC|CJ Egan-Riley|2003|ENG|C
+DL|Emerson Palmieri|1994|ITA|C
+DL|Ulisses Garcia|1996|SUI|C
+DMC|Pierre-Emile Højbjerg|1995|DEN|B
+MC|Geoffrey Kondogbia|1993|CAF|C
+MC|Bilal Nadir|2003|FRA|C
+AMC|Angel Gomes|2000|ENG|B
+AMR|Mason Greenwood|2001|ENG|A
+AML|Igor Paixão|2000|BRA|B
+AMR|Hamed Junior Traorè|2000|CIV|C
+AMR|Timothy Weah|2000|USA|C
+ST|Pierre-Emerick Aubameyang|1989|GAB|B
+ST|Amine Gouiri|2000|ALG|B
+
+@monaco
+GK|Lukáš Hrádecký|1989|FIN|B
+GK|Philipp Köhn|1998|SUI|C
+DR|Vanderson|2001|BRA|B
+DC|Thilo Kehrer|1996|GER|B
+DC|Mohammed Salisu|1999|GHA|B
+DC|Eric Dier|1994|ENG|B
+DC|Christian Mawissa|2005|FRA|C
+DL|Caio Henrique|1997|BRA|B
+DL|Kassoum Ouattara|2004|BFA|C
+DMC|Denis Zakaria|1996|SUI|B
+MC|Lamine Camara|2004|SEN|B
+MC|Mamadou Coulibaly|2004|MLI|C
+AMC|Aleksandr Golovin|1996|RUS|B
+AMC|Maghnes Akliouche|2002|FRA|A
+AMC|Paul Pogba|1993|FRA|B
+AMR|Takumi Minamino|1995|JPN|B
+AMR|Krépin Diatta|1999|SEN|C
+ST|Folarin Balogun|2001|USA|B
+ST|Mika Biereth|2003|DEN|B
+ST|George Ilenikhena|2006|NGA|C
+
+@lille
+GK|Berke Özer|2000|TUR|C
+GK|Arnaud Bodart|1998|BEL|C
+DR|Thomas Meunier|1991|BEL|C
+DR|Tiago Santos|2002|POR|C
+DC|Alexsandro|1999|BRA|B
+DC|Aïssa Mandi|1991|ALG|C
+DC|Nathan Ngoy|2003|BEL|C
+DL|Romain Perraud|1997|FRA|C
+DL|Calvin Verdonk|1997|NED|C
+DMC|Benjamin André|1990|FRA|C
+MC|Ayyoub Bouaddi|2007|FRA|B
+MC|Ngal'ayel Mukau|2004|BEL|C
+AMC|Hákon Arnar Haraldsson|2003|ISL|B
+AMR|Osame Sahraoui|2001|NOR|C
+AMR|Ethan Mbappé|2006|FRA|C
+AML|Matías Fernández-Pardo|2005|BEL|C
+AML|Félix Correia|2001|POR|C
+ST|Olivier Giroud|1986|FRA|C
+ST|Hamza Igamane|2002|MAR|C
+
+@lyon
+GK|Dominik Greif|1997|SVK|B
+GK|Rémy Descamps|1996|FRA|C
+DR|Ainsley Maitland-Niles|1997|ENG|C
+DC|Moussa Niakhaté|1996|SEN|B
+DC|Clinton Mata|1992|ANG|C
+DC|Ruben Kluivert|2001|NED|C
+DL|Nicolás Tagliafico|1992|ARG|B
+DL|Abner Vinícius|2000|BRA|C
+DMC|Tanner Tessmann|2001|USA|C
+MC|Corentin Tolisso|1994|FRA|B
+MC|Orel Mangala|1998|BEL|C
+MC|Adam Karabec|2003|CZE|C
+AMC|Pavel Šulc|2000|CZE|B
+AMR|Malick Fofana|2005|BEL|B
+AML|Ernest Nuamah|2003|GHA|C
+AMR|Afonso Moreira|2005|POR|C
+ST|Martín Satriano|2001|URU|C
+
+@nice
+GK|Yehvann Diouf|1999|FRA|C
+DR|Jonathan Clauss|1992|FRA|B
+DC|Dante|1983|BRA|C
+DC|Juma Bah|2006|SLE|C
+DC|Antoine Mendy|2004|FRA|C
+DC|Mohamed Abdelmonem|1999|EGY|C
+DC|Moïse Bombito|2000|CAN|C
+DL|Melvin Bard|2000|FRA|C
+DMC|Hicham Boudaoui|1999|ALG|C
+MC|Tom Louchet|2003|FRA|C
+MC|Charles Vanhoutte|1998|BEL|C
+MC|Morgan Sanson|1994|FRA|C
+AMR|Jérémie Boga|1997|CIV|C
+AML|Sofiane Diop|2000|MAR|B
+AMR|Mohamed-Ali Cho|2004|FRA|C
+ST|Terem Moffi|1999|NGA|C
+
+@lens
+GK|Robin Risser|2004|FRA|C
+DR|Ruben Aguilar|1993|FRA|C
+DC|Jonathan Gradit|1992|FRA|C
+DC|Malang Sarr|1999|FRA|C
+DC|Samson Baidoo|2004|AUT|C
+DL|Matthieu Udol|1996|FRA|C
+MC|Andy Diouf|2003|FRA|C
+MC|Adrien Thomasson|1993|FRA|C
+MC|Mamadou Sangaré|2002|MLI|C
+AMC|Florian Thauvin|1993|FRA|B
+AML|Wesley Saïd|1995|FRA|C
+AML|Allan Saint-Maximin|1997|FRA|C
+ST|Odsonne Édouard|1998|FRA|C
+ST|Morgan Guilavogui|1998|FRA|C
+
+@rennes
+GK|Brice Samba|1994|FRA|B
+DR|Alidu Seidu|2000|GHA|C
+DC|Anthony Rouault|2001|FRA|C
+DC|Jérémy Jacquet|2005|FRA|C
+DC|Christopher Wooh|2001|CMR|C
+DL|Quentin Merlin|2002|FRA|C
+DMC|Djaoui Cissé|2004|FRA|C
+MC|Seko Fofana|1995|CIV|B
+MC|Valentin Rongier|1994|FRA|B
+MC|Mahdi Camara|1998|FRA|C
+AMC|Ludovic Blas|1997|FRA|C
+AMR|Musa Al-Taamari|1997|JOR|C
+ST|Breel Embolo|1997|SUI|B
+ST|Esteban Lepaul|2000|FRA|C
+
+@strasbourg
+DR|Guéla Doué|2002|CIV|C
+DC|Andrew Omobamidele|2002|IRL|C
+DC|Ismaël Doukouré|2003|FRA|C
+DL|Ben Chilwell|1996|ENG|C
+DMC|Valentín Barco|2004|ARG|B
+MC|Félix Lemaréchal|2003|FRA|C
+AMR|Dilane Bakwa|2002|FRA|B
+AMC|Diego Moreira|2004|BEL|C
+ST|Emanuel Emegha|2003|NED|B
+ST|Joaquín Panichelli|2002|ARG|C
+
+@brest
+GK|Grégoire Coudert|1999|FRA|C
+GK|Radosław Majecki|1999|POL|C
+DR|Kenny Lala|1991|FRA|C
+DC|Brendan Chardonnet|1994|FRA|C
+DC|Soumaïla Coulibaly|2003|FRA|C
+DL|Massadio Haïdara|1992|MLI|C
+DMC|Hugo Magnetti|1998|FRA|C
+MC|Pierre Lees-Melou|1993|FRA|C
+MC|Kamory Doumbia|2003|MLI|C
+AMR|Romain Del Castillo|1996|FRA|C
+AML|Mathias Pereira Lage|1996|POR|C
+ST|Ludovic Ajorque|1994|FRA|C
+
+@toulouse
+GK|Guillaume Restes|2005|FRA|C
+DR|Mark McKenzie|1999|USA|C
+DC|Charlie Cresswell|2002|ENG|C
+DC|Rasmus Nicolaisen|1997|DEN|C
+DL|Aron Dønnum|1998|NOR|C
+MC|Cristian Cásseres Jr.|1999|VEN|C
+MC|Vincent Sierro|1995|SUI|C
+AMC|Zakaria Aboukhlal|2000|MAR|C
+AMR|Yann Gboho|2001|FRA|C
+ST|Frank Magri|1999|CMR|C
+
+@nantes
+GK|Anthony Lopes|1990|POR|C
+DC|Nicolas Pallois|1987|FRA|C
+DC|Jean-Charles Castelletto|1995|CMR|C
+DL|Nicolas Cozza|1999|FRA|C
+MC|Francis Coquelin|1991|FRA|C
+MC|Johann Lepenant|2002|FRA|C
+AML|Matthis Abline|2003|FRA|C
+ST|Mostafa Mohamed|1997|EGY|C
+
+@auxerre
+GK|Donovan Léon|1992|FRA|C
+DC|Jubal|1993|BRA|C
+MC|Elisha Owusu|1997|GHA|C
+AMR|Gaëtan Perrin|1996|FRA|C
+ST|Lassine Sinayoko|1999|MLI|C
+
+@angers
+GK|Yahia Fofana|2000|CIV|C
+MC|Himad Abdelli|1999|ALG|C
+
+@le-havre
+GK|Arthur Desmas|1994|FRA|C
+MC|Abdoulaye Touré|1994|GUI|C
+AMR|Josué Casimir|2001|FRA|C
+
+@lorient
+GK|Yvon Mvogo|1994|SUI|C
+MC|Laurent Abergel|1993|FRA|C
+ST|Bamba Dieng|2000|SEN|C
+
+@paris-fc
+AMC|Ilan Kebbal|1998|ALG|C
+AML|Moses Simon|1995|NGA|C
+ST|Jean-Philippe Krasso|1997|CIV|C
+
+@metz
+AMC|Gauthier Hein|1996|FRA|C
+
+# ============================ LIGUE 2 ============================
+# Hanya pemain yang penyusun yakini; sisa skuad diisi generator.
+
+@saint-etienne
+GK|Gautier Larsonneur|1997|FRA|C
+MC|Florian Tardieu|1992|FRA|C
+ST|Lucas Stassin|2004|BEL|C
+
+@reims
+MC|Teddy Teuma|1993|MLT|C
+
+@montpellier
+MC|Téji Savanier|1991|FRA|C

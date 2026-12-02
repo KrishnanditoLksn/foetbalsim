@@ -1,0 +1,55 @@
+            Padding(
+              padding: const EdgeInsets.fromLTRB(12, 12, 12, 0),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: TextField(
+                      decoration: InputDecoration(
+                        prefixIcon: const Icon(Icons.search),
+                        hintText: tr('search.hint'),
+                        isDense: true,
+                        border: const OutlineInputBorder(),
+                      ),
+                      onChanged:
+                          (v) => setState(() => _f = _f.copyWith(query: v)),
+                    ),
+                  ),
+                  const SizedBox(width: 4),
+                  IconButton.filledTonal(
+                    tooltip: tr('search.advanced'),
+                    onPressed: () => _openFilters(leagues),
+                    icon: Badge(
+                      isLabelVisible: _activeFilterCount > 0,
+                      label: Text('$_activeFilterCount'),
+                      child: const Icon(Icons.tune),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            SizedBox(
+              height: 52,
+              child: ListView(
+                scrollDirection: Axis.horizontal,
+                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                children: [
+                  Padding(
+                    padding: const EdgeInsets.only(right: 8),
+                    child: ChoiceChip(
+                      label: Text(tr('search.allPositions')),
+                      selected: _f.position == null && _f.group == null,
+                      onSelected: (_) => _onPosition(null),
+                    ),
+                  ),
+                  for (final g in PositionGroup.values)
+                    Padding(
+                      padding: const EdgeInsets.only(right: 8),
+                      child: ChoiceChip(
+                        label: Text(g.label),
+                        selected: _f.group == g,
+                        onSelected: (_) => _onPosition(g),
+                      ),
+                    ),
+                ],
+              ),
+            ),
