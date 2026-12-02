@@ -6,6 +6,7 @@ import '../../app/providers.dart';
 import '../../app/router.dart';
 import '../../app/theme.dart';
 import '../../core/widgets/futbol_ui.dart';
+import '../../core/widgets/nation_flag.dart';
 import '../../data/database/app_database.dart' show NegotiationSessionRow;
 import '../../domain/finance/money_label.dart';
 import '../../domain/generators/world_generator.dart';
@@ -14,6 +15,8 @@ import '../../domain/transfer/agent_negotiator.dart';
 import '../../domain/transfer/transfer_rules.dart';
 import '../../domain/transfer/transfer_window.dart';
 import '../../l10n/l10n.dart';
+import '../news/news_article.dart';
+import '../news/news_article_screen.dart';
 import '../player_search/player_search_view.dart';
 import 'transfer_flow.dart';
 
@@ -204,19 +207,49 @@ class _MarketTab extends ConsumerWidget {
             day = n.date;
             items.add(
               Padding(
-                padding: const EdgeInsets.fromLTRB(16, 12, 16, 4),
+                padding: const EdgeInsets.fromLTRB(20, 16, 20, 4),
                 child: Text(
                   n.date == now ? tr('dash.today') : formatDate(n.date),
-                  style: Theme.of(context).textTheme.titleSmall,
+                  style: newsText(size: 14, bold: true, color: Chalk.white),
                 ),
               ),
             );
           }
+          final kindColor = newsKindColor(n.kind);
           items.add(
-            ListTile(
-              dense: true,
-              leading: Icon(_iconOf(n.kind)),
-              title: Text(trText(n.body)),
+            InkWell(
+              onTap:
+                  () => openNewsArticle(
+                    context,
+                    NewsArticle.fromTransferNews(n),
+                  ),
+              child: Container(
+                padding: const EdgeInsets.fromLTRB(20, 11, 12, 11),
+                decoration: BoxDecoration(
+                  border: Border(bottom: BorderSide(color: Chalk.line)),
+                ),
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Padding(
+                      padding: const EdgeInsets.only(top: 1),
+                      child: Icon(_iconOf(n.kind), size: 20, color: kindColor),
+                    ),
+                    const SizedBox(width: 14),
+                    Expanded(
+                      child: Text(
+                        trText(n.body),
+                        style: newsText(
+                          size: 14,
+                          color: Chalk.white,
+                          height: 1.45,
+                        ),
+                      ),
+                    ),
+                    Icon(Icons.chevron_right, size: 20, color: Chalk.dim),
+                  ],
+                ),
+              ),
             ),
           );
         }
@@ -258,7 +291,19 @@ class _ShortlistTab extends ConsumerWidget {
                     () => Navigator.of(
                       context,
                     ).pushNamed(AppRoutes.player, arguments: r.player.id),
-                title: Text(r.player.fullName),
+                title: Row(
+                  children: [
+                    NationFlag(r.player.nationality, height: 12),
+                    const SizedBox(width: 7),
+                    Expanded(
+                      child: Text(
+                        r.player.fullName,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    ),
+                  ],
+                ),
                 subtitle: Text(
                   '${r.player.position.label} · ${r.clubName} · '
                   'CA ${r.player.currentAbility} · '
