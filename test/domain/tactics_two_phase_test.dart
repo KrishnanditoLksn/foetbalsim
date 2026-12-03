@@ -10,47 +10,53 @@ void main() {
       expect(Formation.f352.slots[8].label, 'MR');
     });
 
-    test('formasi baru f451 dan f343 memiliki 11 slot dengan struktur lini benar', () {
-      expect(Formation.f451.slots.length, 11);
-      expect(
-        Formation.f451.slots.where((s) => s.role == SlotRole.def).length,
-        4,
-      );
-      expect(
-        Formation.f451.slots.where((s) => s.role == SlotRole.mid).length,
-        5,
-      );
-      expect(
-        Formation.f451.slots.where((s) => s.role == SlotRole.fwd).length,
-        1,
-      );
+    test(
+      'formasi baru f451 dan f343 memiliki 11 slot dengan struktur lini benar',
+      () {
+        expect(Formation.f451.slots.length, 11);
+        expect(
+          Formation.f451.slots.where((s) => s.role == SlotRole.def).length,
+          4,
+        );
+        expect(
+          Formation.f451.slots.where((s) => s.role == SlotRole.mid).length,
+          5,
+        );
+        expect(
+          Formation.f451.slots.where((s) => s.role == SlotRole.fwd).length,
+          1,
+        );
 
-      expect(Formation.f343.slots.length, 11);
-      expect(
-        Formation.f343.slots.where((s) => s.role == SlotRole.def).length,
-        3,
-      );
-      expect(
-        Formation.f343.slots.where((s) => s.role == SlotRole.mid).length,
-        4,
-      );
-      expect(
-        Formation.f343.slots.where((s) => s.role == SlotRole.fwd).length,
-        3,
-      );
-    });
+        expect(Formation.f343.slots.length, 11);
+        expect(
+          Formation.f343.slots.where((s) => s.role == SlotRole.def).length,
+          3,
+        );
+        expect(
+          Formation.f343.slots.where((s) => s.role == SlotRole.mid).length,
+          4,
+        );
+        expect(
+          Formation.f343.slots.where((s) => s.role == SlotRole.fwd).length,
+          3,
+        );
+      },
+    );
   });
 
   group('Auto-mapping oopSlotOrder (Hungarian 10x10)', () {
-    test('4-3-3 IP -> 4-4-2 OOP menghasilkan pemetaan optimal bebas silang', () {
-      final order = TacticsHelper.computeOopSlotOrder(
-        Formation.f433,
-        Formation.f442,
-      );
-      expect(TacticsHelper.isValidOopSlotOrder(order), isTrue);
-      expect(order[0], 0);
-      expect(order, [0, 1, 2, 3, 4, 5, 6, 7, 9, 10, 8]);
-    });
+    test(
+      '4-3-3 IP -> 4-4-2 OOP menghasilkan pemetaan optimal bebas silang',
+      () {
+        final order = TacticsHelper.computeOopSlotOrder(
+          Formation.f433,
+          Formation.f442,
+        );
+        expect(TacticsHelper.isValidOopSlotOrder(order), isTrue);
+        expect(order[0], 0);
+        expect(order, [0, 1, 2, 3, 4, 5, 6, 7, 9, 10, 8]);
+      },
+    );
 
     test('3-5-2 IP -> 5-3-2 OOP menurunkan dua wingback tanpa silang sisi', () {
       final order = TacticsHelper.computeOopSlotOrder(
@@ -62,20 +68,23 @@ void main() {
       expect(order, [0, 2, 3, 4, 1, 6, 7, 8, 5, 9, 10]);
     });
 
-    test('deterministik dan selalu permutasi valid 0..10 untuk semua pasangan formasi', () {
-      for (final ip in Formation.values) {
-        for (final oop in Formation.values) {
-          final a = TacticsHelper.computeOopSlotOrder(ip, oop);
-          final b = TacticsHelper.computeOopSlotOrder(ip, oop);
-          expect(a, b);
-          expect(TacticsHelper.isValidOopSlotOrder(a), isTrue);
-          expect(a[0], 0);
-          if (ip == oop) {
-            expect(a, TacticsHelper.identitySlotOrder);
+    test(
+      'deterministik dan selalu permutasi valid 0..10 untuk semua pasangan formasi',
+      () {
+        for (final ip in Formation.values) {
+          for (final oop in Formation.values) {
+            final a = TacticsHelper.computeOopSlotOrder(ip, oop);
+            final b = TacticsHelper.computeOopSlotOrder(ip, oop);
+            expect(a, b);
+            expect(TacticsHelper.isValidOopSlotOrder(a), isTrue);
+            expect(a[0], 0);
+            if (ip == oop) {
+              expect(a, TacticsHelper.identitySlotOrder);
+            }
           }
         }
-      }
-    });
+      },
+    );
 
     test('fallback saat oopSlotOrder tidak valid', () {
       // Kosong / panjang salah / duplikat / GK tidak di 0
@@ -199,18 +208,21 @@ void main() {
       );
     });
 
-    test('hitung jarak transisi AMR (4-3-3) -> MR (4-4-2) tergolong moderate', () {
-      final d = TacticsHelper.transitionDistance(
-        Formation.f433,
-        Formation.f442,
-        10,
-        8,
-      );
-      expect(d, closeTo(0.2617, 0.002));
-      expect(
-        TacticsHelper.classifyTransitionDistance(d),
-        TransitionDistanceLevel.moderate,
-      );
-    });
+    test(
+      'hitung jarak transisi AMR (4-3-3) -> MR (4-4-2) tergolong moderate',
+      () {
+        final d = TacticsHelper.transitionDistance(
+          Formation.f433,
+          Formation.f442,
+          10,
+          8,
+        );
+        expect(d, closeTo(0.2617, 0.002));
+        expect(
+          TacticsHelper.classifyTransitionDistance(d),
+          TransitionDistanceLevel.moderate,
+        );
+      },
+    );
   });
 }

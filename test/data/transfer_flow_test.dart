@@ -161,10 +161,7 @@ void main() {
     expect(TransferWindow.isOpen(status.date), isFalse);
 
     final target = (await PlayerRepository(db).squad('barcelona')).first;
-    expect(
-      () => engine.placeBid(target.id, 1000),
-      throwsStateError,
-    );
+    expect(() => engine.placeBid(target.id, 1000), throwsStateError);
   });
 
   test('pemain daftar jual memicu tawaran masuk dan bisa dijual', () async {

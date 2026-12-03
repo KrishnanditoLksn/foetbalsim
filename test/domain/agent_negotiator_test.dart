@@ -84,15 +84,18 @@ void main() {
       expect(r.agreedOffer!.amount, 9700);
     });
 
-    test('tawaran di bawah batas rahasia tidak diterima walau dekat patokan', () {
-      final s = buy(anchor: 9300, limit: 9300);
-      final r = AgentNegotiator.respond(
-        s,
-        const NegotiationOffer(amount: 9100),
-        names,
-      );
-      expect(r.verdict, AgentVerdict.counter);
-    });
+    test(
+      'tawaran di bawah batas rahasia tidak diterima walau dekat patokan',
+      () {
+        final s = buy(anchor: 9300, limit: 9300);
+        final r = AgentNegotiator.respond(
+          s,
+          const NegotiationOffer(amount: 9100),
+          names,
+        );
+        expect(r.verdict, AgentVerdict.counter);
+      },
+    );
 
     test('kontra mendekati tawaran user tapi tidak melewati batas', () {
       final s = buy(anchor: 12000, limit: 9200);
@@ -128,7 +131,11 @@ void main() {
       var s = buy(style: AgentStyle.professional);
       AgentResponse? r;
       for (var i = 0; i < 5; i++) {
-        r = AgentNegotiator.respond(s, const NegotiationOffer(amount: 6000), names);
+        r = AgentNegotiator.respond(
+          s,
+          const NegotiationOffer(amount: 6000),
+          names,
+        );
         expect(r.lowball, isTrue);
         if (r.verdict == AgentVerdict.walkOut) break;
         // Tawaran menghina tidak dibalas dengan potongan.
@@ -145,43 +152,53 @@ void main() {
       final s = buy(anchor: 10000, limit: 9000);
       final base = s.agent.roundPenalty;
       int delta(int amount) =>
-          AgentNegotiator.respond(s, NegotiationOffer(amount: amount), names)
-              .patienceDelta;
+          AgentNegotiator.respond(
+            s,
+            NegotiationOffer(amount: amount),
+            names,
+          ).patienceDelta;
       expect(delta(9100), -base);
       expect(delta(8000), -base - 10);
       expect(delta(7000), -base - s.agent.lowballPenalty);
     });
 
-    test('bonus konsesi hanya bila syarat lebih baik dari tawaran sebelumnya', () {
-      const prev = NegotiationOffer(amount: 9000, installmentYears: 2);
-      expect(
-        AgentNegotiator.concessionBonus(
-          NegotiationMode.transferBuy,
-          prev,
-          const NegotiationOffer(amount: 9000, sellOnPct: 10),
-          3,
-        ),
-        10, // dibayar langsung + sell-on
-      );
-      expect(
-        AgentNegotiator.concessionBonus(
-          NegotiationMode.transferBuy,
-          prev,
-          const NegotiationOffer(amount: 9000, installmentYears: 3, sellOnPct: 10),
-          3,
-        ),
-        0, // cicilan memburuk
-      );
-      expect(
-        AgentNegotiator.concessionBonus(
-          NegotiationMode.transferBuy,
-          null,
-          const NegotiationOffer(amount: 9000, sellOnPct: 30),
-          3,
-        ),
-        0, // tanpa tawaran sebelumnya
-      );
-    });
+    test(
+      'bonus konsesi hanya bila syarat lebih baik dari tawaran sebelumnya',
+      () {
+        const prev = NegotiationOffer(amount: 9000, installmentYears: 2);
+        expect(
+          AgentNegotiator.concessionBonus(
+            NegotiationMode.transferBuy,
+            prev,
+            const NegotiationOffer(amount: 9000, sellOnPct: 10),
+            3,
+          ),
+          10, // dibayar langsung + sell-on
+        );
+        expect(
+          AgentNegotiator.concessionBonus(
+            NegotiationMode.transferBuy,
+            prev,
+            const NegotiationOffer(
+              amount: 9000,
+              installmentYears: 3,
+              sellOnPct: 10,
+            ),
+            3,
+          ),
+          0, // cicilan memburuk
+        );
+        expect(
+          AgentNegotiator.concessionBonus(
+            NegotiationMode.transferBuy,
+            null,
+            const NegotiationOffer(amount: 9000, sellOnPct: 30),
+            3,
+          ),
+          0, // tanpa tawaran sebelumnya
+        );
+      },
+    );
 
     test('warna meter: hijau ≥60, kuning 25–59, merah 1–24', () {
       expect(AgentNegotiator.levelOf(60), PatienceLevel.open);
@@ -221,10 +238,11 @@ void main() {
         names: names,
         preferredYears: 4,
       );
-      int wageAs(SquadStatus r) => AgentNegotiator.anchorOffer(
-        s,
-        NegotiationOffer(amount: 0, contractYears: 4, squadStatus: r),
-      ).amount;
+      int wageAs(SquadStatus r) =>
+          AgentNegotiator.anchorOffer(
+            s,
+            NegotiationOffer(amount: 0, contractYears: 4, squadStatus: r),
+          ).amount;
       final rotation = wageAs(SquadStatus.rotation);
       final starter = wageAs(SquadStatus.starter);
       final key = wageAs(SquadStatus.keyPlayer);

@@ -58,8 +58,12 @@ void main() {
     squad.sort((a, b) => b.lastName.length.compareTo(a.lastName.length));
     final p = squad.firstWhere((x) => x.marketValue >= 1000);
     final ask =
-        (await svc.quote(playerId: p.id, ourClubId: _us, now: start, seed: 99))
-            .askingFee;
+        (await svc.quote(
+          playerId: p.id,
+          ourClubId: _us,
+          now: start,
+          seed: 99,
+        )).askingFee;
     await svc.placeBid(
       ourClubId: _us,
       now: start,
@@ -72,9 +76,10 @@ void main() {
       ourClubId: _us,
       seed: 99,
     );
-    buyId = (await TransferRepository(db).offersFor(_us))
-        .firstWhere((o) => o.playerId == p.id)
-        .id;
+    buyId =
+        (await TransferRepository(
+          db,
+        ).offersFor(_us)).firstWhere((o) => o.playerId == p.id).id;
 
     final ours = await PlayerRepository(db).squad(_us);
     sellId = await TransferRepository(db).insertOffer(
@@ -114,12 +119,13 @@ void main() {
         child: MaterialApp(
           theme: AppTheme.dark(),
           onGenerateRoute: AppRoutes.onGenerateRoute,
-          builder: (context, child) => MediaQuery(
-            data: MediaQuery.of(context).copyWith(
-              textScaler: TextScaler.linear(textScale),
-            ),
-            child: child!,
-          ),
+          builder:
+              (context, child) => MediaQuery(
+                data: MediaQuery.of(
+                  context,
+                ).copyWith(textScaler: TextScaler.linear(textScale)),
+                child: child!,
+              ),
           home: NegotiationRoomScreen(offerId: offerId),
         ),
       ),

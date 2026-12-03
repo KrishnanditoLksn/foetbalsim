@@ -4,6 +4,7 @@ import 'package:drift/native.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:futbol/features/shell/app_bottom_nav.dart';
 import 'package:futbol/app/providers.dart';
 import 'package:futbol/app/router.dart';
 import 'package:futbol/app/theme.dart';
@@ -52,7 +53,12 @@ void main() {
       final world = WorldGenerator.generate(seedJson: seedJson, seed: 11);
       await WorldRepository(db).saveWorld(
         world,
-        GameState(currentDate: start, managerName: 'Uji', clubId: _us, seed: 11),
+        GameState(
+          currentDate: start,
+          managerName: 'Uji',
+          clubId: _us,
+          seed: 11,
+        ),
       );
       await GameEngine(db).ensureSeasonInitialized();
     });
@@ -72,7 +78,7 @@ void main() {
 
     await tester.tap(
       find.descendant(
-        of: find.byType(NavigationBar),
+        of: find.byType(AppBottomNav),
         matching: find.text('Skuad'),
       ),
     );
@@ -92,12 +98,9 @@ void main() {
         createdDate: start,
         responseDate: start,
       );
-      await TransferService(db).openNegotiation(
-        offerId: id,
-        ourClubId: _us,
-        date: start,
-        seed: 11,
-      );
+      await TransferService(
+        db,
+      ).openNegotiation(offerId: id, ourClubId: _us, date: start, seed: 11);
     });
     ProviderScope.containerOf(
       tester.element(find.byType(MainShellScreen)),

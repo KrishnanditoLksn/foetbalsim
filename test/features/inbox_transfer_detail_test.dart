@@ -191,7 +191,9 @@ void main() {
     expect(inDialog(find.text('Kontrak saat ini')), findsNothing);
   });
 
-  testWidgets('pesan tanpa rincian transfer memakai kartu pesan', (tester) async {
+  testWidgets('pesan tanpa rincian transfer memakai kartu pesan', (
+    tester,
+  ) async {
     await setUpWorld(tester);
     await addMessage(tester, 'Berita lama tanpa payload', null);
     await addMessage(tester, 'Berita lama offer', 'offer:9999');

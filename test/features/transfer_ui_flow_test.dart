@@ -94,8 +94,12 @@ void main() {
     squad.sort((a, b) => a.marketValue.compareTo(b.marketValue));
     final p = squad.firstWhere((x) => x.marketValue >= 3000);
     final ask =
-        (await svc.quote(playerId: p.id, ourClubId: _us, now: start, seed: 99))
-            .askingFee;
+        (await svc.quote(
+          playerId: p.id,
+          ourClubId: _us,
+          now: start,
+          seed: 99,
+        )).askingFee;
     await svc.placeBid(
       ourClubId: _us,
       now: start,
@@ -108,9 +112,9 @@ void main() {
       ourClubId: _us,
       seed: 99,
     );
-    final offer = (await TransferRepository(db).offersFor(_us)).firstWhere(
-      (o) => o.playerId == p.id,
-    );
+    final offer = (await TransferRepository(
+      db,
+    ).offersFor(_us)).firstWhere((o) => o.playerId == p.id);
     return (p, offer.id);
   });
 
@@ -139,51 +143,65 @@ void main() {
     await settle(tester);
 
     expect(tester.takeException(), isNull);
-    final offer = await io(tester, () => TransferRepository(db).offerById(offerId));
+    final offer = await io(
+      tester,
+      () => TransferRepository(db).offerById(offerId),
+    );
     // Kontra dari agen: tawaran masih berjalan, pesan inbox belum selesai.
     expect(offer!.isActive, isTrue);
     expect(find.textContaining('Kesabaran 100%'), findsNothing);
-    final pending = await io(tester, () => InboxRepository(db).pendingActions());
+    final pending = await io(
+      tester,
+      () => InboxRepository(db).pendingActions(),
+    );
     expect(
       pending.any((m) => m.actionType == InboxActionType.counterOffer),
       isTrue,
     );
   });
 
-  testWidgets('Tab Negosiasi: sepakat harga lalu kontrak sampai pemain pindah', (
-    tester,
-  ) async {
-    tallPhone(tester);
-    await setUpWorld(tester);
-    final (p, offerId) = await countered(tester);
+  testWidgets(
+    'Tab Negosiasi: sepakat harga lalu kontrak sampai pemain pindah',
+    (tester) async {
+      tallPhone(tester);
+      await setUpWorld(tester);
+      final (p, offerId) = await countered(tester);
 
-    await show(tester, const TransferScreen(initialTab: 3));
-    expect(find.text(p.fullName), findsWidgets);
-    await tester.tap(find.widgetWithText(FilledButton, 'Negosiasi'));
-    await settle(tester);
-    expect(find.byType(NegotiationRoomScreen), findsOneWidget);
+      await show(tester, const TransferScreen(initialTab: 3));
+      expect(find.text(p.fullName), findsWidgets);
+      await tester.tap(find.widgetWithText(FilledButton, 'Negosiasi'));
+      await settle(tester);
+      expect(find.byType(NegotiationRoomScreen), findsOneWidget);
 
-    await tester.tap(find.byWidgetPredicate(
-      (w) => w is FilledButton && w.child is FittedBox,
-    ));
-    await settle(tester);
-    expect(find.text('Sepakat'), findsOneWidget);
-    expect(
-      (await io(tester, () => TransferRepository(db).offerById(offerId)))!.status,
-      TransferOfferStatus.awaitingContract,
-    );
+      await tester.tap(
+        find.byWidgetPredicate(
+          (w) => w is FilledButton && w.child is FittedBox,
+        ),
+      );
+      await settle(tester);
+      expect(find.text('Sepakat'), findsOneWidget);
+      expect(
+        (await io(
+          tester,
+          () => TransferRepository(db).offerById(offerId),
+        ))!.status,
+        TransferOfferStatus.awaitingContract,
+      );
 
-    await tapText(tester, 'Lanjut ke kontrak');
-    expect(find.text('Gaji diminta agen'), findsOneWidget);
-    await tester.tap(find.byWidgetPredicate(
-      (w) => w is FilledButton && w.child is FittedBox,
-    ));
-    await settle(tester);
+      await tapText(tester, 'Lanjut ke kontrak');
+      expect(find.text('Gaji diminta agen'), findsOneWidget);
+      await tester.tap(
+        find.byWidgetPredicate(
+          (w) => w is FilledButton && w.child is FittedBox,
+        ),
+      );
+      await settle(tester);
 
-    expect(tester.takeException(), isNull);
-    final moved = await io(tester, () => PlayerRepository(db).byId(p.id));
-    expect(moved!.clubId, _us);
-  });
+      expect(tester.takeException(), isNull);
+      final moved = await io(tester, () => PlayerRepository(db).byId(p.id));
+      expect(moved!.clubId, _us);
+    },
+  );
 
   testWidgets('Inbox: tawaran masuk ditawar di Ruang Negosiasi lalu dijual', (
     tester,
@@ -233,19 +251,27 @@ void main() {
     await tester.tap(find.widgetWithText(OutlinedButton, 'Ajukan tawaran'));
     await settle(tester);
     if (find.text('Sepakat').evaluate().isEmpty) {
-      await tester.tap(find.byWidgetPredicate(
-        (w) => w is FilledButton && w.child is FittedBox,
-      ));
+      await tester.tap(
+        find.byWidgetPredicate(
+          (w) => w is FilledButton && w.child is FittedBox,
+        ),
+      );
       await settle(tester);
     }
 
     expect(tester.takeException(), isNull);
     expect(find.text('Sepakat'), findsOneWidget);
-    final offer = await io(tester, () => TransferRepository(db).offerById(offerId));
+    final offer = await io(
+      tester,
+      () => TransferRepository(db).offerById(offerId),
+    );
     expect(offer!.status, TransferOfferStatus.completed);
     final moved = await io(tester, () => PlayerRepository(db).byId(p.id));
     expect(moved!.clubId, 'sevilla');
-    final pending = await io(tester, () => InboxRepository(db).pendingActions());
+    final pending = await io(
+      tester,
+      () => InboxRepository(db).pendingActions(),
+    );
     expect(pending.where((m) => m.payload == 'offer:$offerId'), isEmpty);
   });
 }

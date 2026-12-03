@@ -23,9 +23,23 @@ void main() {
     final world = WorldGenerator.generate(
       seedJson: seedWith({
         'barcelona': [
-          {'f': 'Markus', 'l': 'Rashfard', 'p': 'aml', 'b': 1997, 'n': 'ENG', 'v': 's'},
+          {
+            'f': 'Markus',
+            'l': 'Rashfard',
+            'p': 'aml',
+            'b': 1997,
+            'n': 'ENG',
+            'v': 's',
+          },
           {'f': '', 'l': 'Padri', 'p': 'mc', 'b': 2002, 'n': 'ESP', 'v': 's'},
-          {'f': 'Joen', 'l': 'Cadangan', 'p': 'gk', 'b': 2006, 'n': 'ESP', 'v': 'd'},
+          {
+            'f': 'Joen',
+            'l': 'Cadangan',
+            'p': 'gk',
+            'b': 2006,
+            'n': 'ESP',
+            'v': 'd',
+          },
         ],
       }),
       seed: 3,
@@ -63,10 +77,9 @@ void main() {
           File('assets/seed/$nation.json').readAsStringSync(),
         ),
       );
-      final asset =
-          File('assets/seed/rosters/$nation.json')
-              .readAsStringSync()
-              .replaceAll('\r\n', '\n');
+      final asset = File(
+        'assets/seed/rosters/$nation.json',
+      ).readAsStringSync().replaceAll('\r\n', '\n');
       expect(
         asset,
         encodeRosterAsset(parsed),

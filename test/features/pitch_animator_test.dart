@@ -21,14 +21,14 @@ PlayerDot dot(int index, double x, double y) => PlayerDot(
 void main() {
   group('Pemain', () {
     test('berinterpolasi dari awal ke akhir tick', () {
-      final a = PitchAnimator()
-        ..setTick(
-          from: [dot(0, 0.2, 0.5)],
-          to: [dot(0, 0.6, 0.5)],
-          path: const [],
-          carrier: -1,
-          tickStart: 0,
-        );
+      final a =
+          PitchAnimator()..setTick(
+            from: [dot(0, 0.2, 0.5)],
+            to: [dot(0, 0.6, 0.5)],
+            path: const [],
+            carrier: -1,
+            tickStart: 0,
+          );
       a.update(0);
       expect(a.poses.first.x, closeTo(0.2, 1e-9));
       a.update(0.5);
@@ -38,26 +38,27 @@ void main() {
     });
 
     test('retarget menjaga pemain lama dan memunculkan pemain baru', () {
-      final a = PitchAnimator()
-        ..snap(
-          [dot(0, 0.2, 0.5), dot(1, 0.3, 0.5)],
-          ballX: 0.5,
-          ballY: 0.5,
-          carrier: 0,
-        )
-        ..retarget([dot(1, 0.3, 0.5), dot(2, 0.4, 0.4)], carrier: 1);
+      final a =
+          PitchAnimator()
+            ..snap(
+              [dot(0, 0.2, 0.5), dot(1, 0.3, 0.5)],
+              ballX: 0.5,
+              ballY: 0.5,
+              carrier: 0,
+            )
+            ..retarget([dot(1, 0.3, 0.5), dot(2, 0.4, 0.4)], carrier: 1);
       expect(a.poses.map((p) => p.dot.index).toList(), [1, 2]);
       expect(a.poses.last.x, closeTo(0.4, 1e-12));
     });
 
     test('pose diurutkan per indeks', () {
-      final a = PitchAnimator()
-        ..snap(
-          [dot(5, 0.5, 0.5), dot(2, 0.2, 0.2)],
-          ballX: 0.5,
-          ballY: 0.5,
-          carrier: 5,
-        );
+      final a =
+          PitchAnimator()..snap(
+            [dot(5, 0.5, 0.5), dot(2, 0.2, 0.2)],
+            ballX: 0.5,
+            ballY: 0.5,
+            carrier: 5,
+          );
       expect(a.poses.map((p) => p.dot.index).toList(), [2, 5]);
     });
   });
@@ -66,14 +67,14 @@ void main() {
     test('umpan di udara mulai dan berhenti dengan lembut (ease-in-out)', () {
       // Panjang 0,5 → durasi 2,4 tick (dibatasi). Pada 10% durasi, bola harus lebih
       // dekat ke titik awal daripada gerak linier.
-      final a = PitchAnimator()
-        ..setTick(
-          from: [dot(0, 0.5, 0.5)],
-          to: [dot(0, 0.5, 0.5)],
-          path: const [BallWaypoint(0.1, 0.5), BallWaypoint(0.6, 0.5)],
-          carrier: -1,
-          tickStart: 0,
-        );
+      final a =
+          PitchAnimator()..setTick(
+            from: [dot(0, 0.5, 0.5)],
+            to: [dot(0, 0.5, 0.5)],
+            path: const [BallWaypoint(0.1, 0.5), BallWaypoint(0.6, 0.5)],
+            carrier: -1,
+            tickStart: 0,
+          );
       a.update(0.24); // ≈ 10% dari 2,4 tick
       final linear = 0.1 + 0.5 * 0.1;
       expect(a.ballX, lessThan(linear - 0.005));
@@ -86,17 +87,17 @@ void main() {
     });
 
     test('menggiring bergulir linier dan pemain pembawa menempel', () {
-      final a = PitchAnimator()
-        ..setTick(
-          from: [dot(0, 0.3, 0.5), dot(11, 0.9, 0.5)],
-          to: [dot(0, 0.4, 0.5), dot(11, 0.9, 0.5)],
-          path: const [
-            BallWaypoint(0.3, 0.5, owner: 0),
-            BallWaypoint(0.4, 0.5, owner: 0),
-          ],
-          carrier: 0,
-          tickStart: 0,
-        );
+      final a =
+          PitchAnimator()..setTick(
+            from: [dot(0, 0.3, 0.5), dot(11, 0.9, 0.5)],
+            to: [dot(0, 0.4, 0.5), dot(11, 0.9, 0.5)],
+            path: const [
+              BallWaypoint(0.3, 0.5, owner: 0),
+              BallWaypoint(0.4, 0.5, owner: 0),
+            ],
+            carrier: 0,
+            tickStart: 0,
+          );
       // Durasi gulir 0,9 tick; pada 0,45 tick bola di tengah (setengah linier).
       a.update(0.45);
       expect(a.ballX, closeTo(0.35, 1e-9));
@@ -106,18 +107,18 @@ void main() {
     });
 
     test('umpan tidak menarik pengumpan ke posisi bola', () {
-      final a = PitchAnimator()
-        ..setTick(
-          from: [dot(0, 0.3, 0.5), dot(11, 0.9, 0.5)],
-          to: [dot(0, 0.3, 0.5), dot(11, 0.9, 0.5)],
-          path: const [
-            BallWaypoint(0.3, 0.5, owner: 0),
-            BallWaypoint(0.5, 0.5, owner: -1),
-            BallWaypoint(0.9, 0.5, owner: 11),
-          ],
-          carrier: 11,
-          tickStart: 0,
-        );
+      final a =
+          PitchAnimator()..setTick(
+            from: [dot(0, 0.3, 0.5), dot(11, 0.9, 0.5)],
+            to: [dot(0, 0.3, 0.5), dot(11, 0.9, 0.5)],
+            path: const [
+              BallWaypoint(0.3, 0.5, owner: 0),
+              BallWaypoint(0.5, 0.5, owner: -1),
+              BallWaypoint(0.9, 0.5, owner: 11),
+            ],
+            carrier: 11,
+            tickStart: 0,
+          );
       a.update(0.3);
       final p0 = a.poses.firstWhere((p) => p.dot.index == 0);
       expect(p0.x, closeTo(0.3, 1e-9));
@@ -125,8 +126,9 @@ void main() {
     });
 
     test('timeline bola tidak tertinggal jauh saat tick berturut-turut', () {
-      final a = PitchAnimator()
-        ..snap([dot(0, 0.5, 0.5)], ballX: 0.1, ballY: 0.5, carrier: -1);
+      final a =
+          PitchAnimator()
+            ..snap([dot(0, 0.5, 0.5)], ballX: 0.1, ballY: 0.5, carrier: -1);
       for (var k = 0; k < 60; k++) {
         a.setTick(
           from: [dot(0, 0.5, 0.5)],
@@ -143,14 +145,14 @@ void main() {
 
   group('Notifikasi', () {
     test('update hanya memberi notifikasi bila tampilan berubah', () {
-      final a = PitchAnimator()
-        ..setTick(
-          from: [dot(0, 0.2, 0.5)],
-          to: [dot(0, 0.6, 0.5)],
-          path: const [],
-          carrier: -1,
-          tickStart: 0,
-        );
+      final a =
+          PitchAnimator()..setTick(
+            from: [dot(0, 0.2, 0.5)],
+            to: [dot(0, 0.6, 0.5)],
+            path: const [],
+            carrier: -1,
+            tickStart: 0,
+          );
       var notes = 0;
       a.addListener(() => notes++);
       a.update(0.25);
@@ -187,8 +189,13 @@ void main() {
         bench: a.bench,
       ),
     );
-    final anim = PitchAnimator()
-      ..snap(s.currentDots(), ballX: s.ballX, ballY: s.ballY, carrier: s.carrierIndex);
+    final anim =
+        PitchAnimator()..snap(
+          s.currentDots(),
+          ballX: s.ballX,
+          ballY: s.ballY,
+          carrier: s.carrierIndex,
+        );
     var clock = 0.0;
     for (var k = 0; k < 120; k++) {
       final f = s.stepTick();

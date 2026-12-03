@@ -55,30 +55,34 @@ void main() {
       }
     });
 
-    test('mayoritas kebangsaan pemain sesuai negara liga dan bendera didukung', () {
-      double domesticShare(String leagueId, String nationId) {
-        final clubIds =
-            world.clubs
-                .where((c) => c.leagueId == leagueId)
-                .map((c) => c.id)
-                .toSet();
-        final ps = world.players.where((p) => clubIds.contains(p.clubId)).toList();
-        final dom = ps.where((p) => p.nationality == nationId).length;
-        return dom / ps.length;
-      }
+    test(
+      'mayoritas kebangsaan pemain sesuai negara liga dan bendera didukung',
+      () {
+        double domesticShare(String leagueId, String nationId) {
+          final clubIds =
+              world.clubs
+                  .where((c) => c.leagueId == leagueId)
+                  .map((c) => c.id)
+                  .toSet();
+          final ps =
+              world.players.where((p) => clubIds.contains(p.clubId)).toList();
+          final dom = ps.where((p) => p.nationality == nationId).length;
+          return dom / ps.length;
+        }
 
-      expect(domesticShare('efl-championship', 'ENG'), greaterThan(0.55));
-      expect(domesticShare('ligue-1', 'FRA'), greaterThan(0.55));
-      expect(domesticShare('laliga', 'ESP'), greaterThan(0.55));
+        expect(domesticShare('efl-championship', 'ENG'), greaterThan(0.55));
+        expect(domesticShare('ligue-1', 'FRA'), greaterThan(0.55));
+        expect(domesticShare('laliga', 'ESP'), greaterThan(0.55));
 
-      for (final p in world.players) {
-        expect(
-          NationFlag.supportedCodes.contains(p.nationality),
-          isTrue,
-          reason: 'Unsupported flag code: ${p.nationality}',
-        );
-      }
-    });
+        for (final p in world.players) {
+          expect(
+            NationFlag.supportedCodes.contains(p.nationality),
+            isTrue,
+            reason: 'Unsupported flag code: ${p.nationality}',
+          );
+        }
+      },
+    );
 
     test('rata-rata CA bertingkat sesuai divisi di Inggris dan Prancis', () {
       double avgCa(String leagueId) {

@@ -23,7 +23,10 @@ void main() {
     final first = fr.journalist.split(' ').first;
     expect(NamePool.frenchFirstNames, contains(first));
     final en = NewsBylines.forStory('k', nationId: 'ENG');
-    expect(NamePool.britishFirstNames, contains(en.journalist.split(' ').first));
+    expect(
+      NamePool.britishFirstNames,
+      contains(en.journalist.split(' ').first),
+    );
   });
 
   test('inisial dari nama depan dan belakang', () {

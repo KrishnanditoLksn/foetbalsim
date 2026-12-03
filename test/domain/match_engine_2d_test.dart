@@ -152,7 +152,10 @@ void main() {
     playOut(s);
     final r = s.result(fixtureId: 13);
     // Menit bermain tidak melebihi panjang laga (termasuk waktu tambahan).
-    expect(r.minutesPlayed.values.every((m) => m >= 0 && m <= r.matchMinutes), isTrue);
+    expect(
+      r.minutesPlayed.values.every((m) => m >= 0 && m <= r.matchMinutes),
+      isTrue,
+    );
   });
 
   test('ubah mentalitas tercatat di komentar dan laga tetap berjalan', () {
@@ -163,10 +166,7 @@ void main() {
     s.setMentality(true, Mentality.attacking);
     expect(s.mentality(true), Mentality.attacking);
     playOut(s);
-    expect(
-      s.events.any((e) => e.type == MatchEventType.mentality),
-      isTrue,
-    );
+    expect(s.events.any((e) => e.type == MatchEventType.mentality), isTrue);
   });
 
   test('result tidak bisa diambil sebelum laga selesai', () {

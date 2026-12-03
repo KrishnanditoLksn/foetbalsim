@@ -189,9 +189,7 @@ abstract final class WorldGenerator {
     // Lebih dari 25: simpan level tertinggi.
     final real = [...roster]
       ..sort((a, b) => a.level.index.compareTo(b.level.index));
-    final squad = [
-      for (final r in real.take(size)) _draftReal(rng, r),
-    ];
+    final squad = [for (final r in real.take(size)) _draftReal(rng, r)];
 
     final quota = <PositionGroup, int>{};
     for (final p in squadTemplate) {

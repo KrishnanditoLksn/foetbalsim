@@ -44,8 +44,11 @@ void main() {
       final parts = n.split(' ');
       final (first, last) = NameAlias.split(n);
       if (parts.length > 1) expect(first, isNot(parts.first), reason: n);
-      expect(last, isNot(parts.length > 1 ? parts.skip(1).join(' ') : n),
-          reason: n);
+      expect(
+        last,
+        isNot(parts.length > 1 ? parts.skip(1).join(' ') : n),
+        reason: n,
+      );
     }
   });
 }

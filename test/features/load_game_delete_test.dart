@@ -107,7 +107,10 @@ void main() {
     expect(find.text('Save slot 1 berhasil dihapus.'), findsOneWidget);
     expect(find.text('Ana'), findsNothing);
     expect(find.text('Budi'), findsOneWidget);
-    expect(find.text('Muat Karier (1/${SaveStorage.maxSlots})'), findsOneWidget);
+    expect(
+      find.text('Muat Karier (1/${SaveStorage.maxSlots})'),
+      findsOneWidget,
+    );
     expect(container.read(currentDatabaseProvider), isNull);
     expect(container.read(activeSaveSlotProvider), isNull);
     final slots = await tester.runAsync(SaveStorage.existingSlots);

@@ -16,10 +16,7 @@ void main() {
   List<Player> squadOf(String id) =>
       world.players.where((p) => p.clubId == id).toList();
 
-  MatchSession createSession({
-    Formation ip = Formation.f433,
-    Formation? oop,
-  }) {
+  MatchSession createSession({Formation ip = Formation.f433, Formation? oop}) {
     final h = LineupBuilder.auto(squadOf('real-madrid'), ip);
     final a = LineupBuilder.auto(squadOf('barcelona'), Formation.f442);
     return MatchSession(
@@ -46,42 +43,45 @@ void main() {
   }
 
   group('MatchSession live IP/OOP tactics', () {
-    test('updateTactics updates IP, OOP, transitions, and instructions live', () {
-      final session = createSession();
-      expect(session.ipFormation(true), Formation.f433);
-      expect(session.oopFormation(true), isNull);
-      expect(session.effectiveOopFormation(true), Formation.f433);
+    test(
+      'updateTactics updates IP, OOP, transitions, and instructions live',
+      () {
+        final session = createSession();
+        expect(session.ipFormation(true), Formation.f433);
+        expect(session.oopFormation(true), isNull);
+        expect(session.effectiveOopFormation(true), Formation.f433);
 
-      session.updateTactics(
-        true,
-        ipFormation: Formation.f352,
-        oopFormation: Formation.f532,
-        ipTransition: IpTransition.counterAttack,
-        oopTransition: OopTransition.counterPress,
-      );
+        session.updateTactics(
+          true,
+          ipFormation: Formation.f352,
+          oopFormation: Formation.f532,
+          ipTransition: IpTransition.counterAttack,
+          oopTransition: OopTransition.counterPress,
+        );
 
-      expect(session.ipFormation(true), Formation.f352);
-      expect(session.oopFormation(true), Formation.f532);
-      expect(session.effectiveOopFormation(true), Formation.f532);
-      expect(session.ipTransition(true), IpTransition.counterAttack);
-      expect(session.oopTransition(true), OopTransition.counterPress);
-      expect(
-        TacticsHelper.isValidOopSlotOrder(session.oopSlotOrder(true)),
-        isTrue,
-      );
-      expect(session.oopSlotOrder(true)[0], 0);
+        expect(session.ipFormation(true), Formation.f352);
+        expect(session.oopFormation(true), Formation.f532);
+        expect(session.effectiveOopFormation(true), Formation.f532);
+        expect(session.ipTransition(true), IpTransition.counterAttack);
+        expect(session.oopTransition(true), OopTransition.counterPress);
+        expect(
+          TacticsHelper.isValidOopSlotOrder(session.oopSlotOrder(true)),
+          isTrue,
+        );
+        expect(session.oopSlotOrder(true)[0], 0);
 
-      // Step through several minutes to confirm simulation runs smoothly
-      for (var i = 0; i < 10; i++) {
-        session.step();
-      }
-      expect(session.minute, 10);
+        // Step through several minutes to confirm simulation runs smoothly
+        for (var i = 0; i < 10; i++) {
+          session.step();
+        }
+        expect(session.minute, 10);
 
-      // Clear separate OOP formation returns to synced mode
-      session.updateTactics(true, clearOopFormation: true);
-      expect(session.oopFormation(true), isNull);
-      expect(session.oopSlotOrder(true), TacticsHelper.identitySlotOrder);
-    });
+        // Clear separate OOP formation returns to synced mode
+        session.updateTactics(true, clearOopFormation: true);
+        expect(session.oopFormation(true), isNull);
+        expect(session.oopSlotOrder(true), TacticsHelper.identitySlotOrder);
+      },
+    );
 
     test('swapPitchSlots exchanges two starters without consuming a sub', () {
       final session = createSession(ip: Formation.f442);
@@ -130,7 +130,9 @@ void main() {
       await tester.pumpAndSettle();
 
       // Enable separate OOP formation toggle
-      await tester.tap(find.byKey(const Key('match_tactics_separate_oop_switch')));
+      await tester.tap(
+        find.byKey(const Key('match_tactics_separate_oop_switch')),
+      );
       await tester.pumpAndSettle();
       expect(session.oopFormation(true), isNotNull);
 

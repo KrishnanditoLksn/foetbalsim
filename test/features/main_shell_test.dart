@@ -4,6 +4,7 @@ import 'package:drift/native.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:futbol/features/shell/app_bottom_nav.dart';
 import 'package:futbol/app/providers.dart';
 import 'package:futbol/app/router.dart';
 import 'package:futbol/app/theme.dart';
@@ -67,8 +68,17 @@ void main() {
   Future<void> goTab(WidgetTester tester, String label) async {
     await tester.tap(
       find.descendant(
-        of: find.byType(NavigationBar),
-        matching: find.text(label),
+        of: find.byType(AppBottomNav),
+        // Tombol tengah (Jadwal) sengaja tanpa label tampak.
+        matching:
+            label == 'Jadwal'
+                ? find.byWidgetPredicate(
+                  (w) =>
+                      w is Icon &&
+                      (w.icon == Icons.calendar_month_outlined ||
+                          w.icon == Icons.calendar_month_rounded),
+                )
+                : find.text(label),
       ),
     );
     await settle(tester);
