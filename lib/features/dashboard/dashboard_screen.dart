@@ -7,7 +7,6 @@ import '../../app/providers.dart';
 import '../../app/router.dart';
 import '../../app/theme.dart';
 import '../../core/utils/format_utils.dart';
-import '../../core/widgets/club_badge.dart';
 import '../../core/widgets/futbol_ui.dart';
 import '../../data/services/game_engine.dart';
 import '../../domain/models/game_models.dart';
@@ -85,10 +84,8 @@ class _ClubHeader extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final primary =
-        club == null ? Chalk.boardRaised : colorFromHex(club!.primaryColor);
-    final secondary =
-        club == null ? Chalk.line : colorFromHex(club!.secondaryColor);
+    final primary = Chalk.boardRaised;
+    final secondary = Chalk.white;
     final ink = AppTheme.onColor(primary);
     final soft = ink.withValues(alpha: 0.72);
     final top = MediaQuery.paddingOf(context).top;
@@ -331,9 +328,7 @@ class _DayCell extends StatelessWidget {
         const SizedBox(height: 6),
         SizedBox(
           height: 22,
-          child: Center(
-            child: FittedBox(fit: BoxFit.scaleDown, child: tag),
-          ),
+          child: Center(child: FittedBox(fit: BoxFit.scaleDown, child: tag)),
         ),
         const SizedBox(height: 8),
         // Lidah hari ini menyatu dengan garis kerah di bawah kepala.
@@ -413,7 +408,6 @@ class _NextMatch extends ConsumerWidget {
       );
     }
 
-    final clubs = ref.watch(allClubsMapProvider).valueOrNull ?? const {};
     final isToday = status.todayFixture != null;
     final days = f.date.difference(status.date).inDays;
     final when =
@@ -458,98 +452,16 @@ class _NextMatch extends ConsumerWidget {
           ],
         ),
         const SizedBox(height: 14),
-        _TeamLine(
-          club: clubs[f.homeClubId],
-          fallback: f.homeClubId,
-          ours: f.homeClubId == clubId,
-          note: tr('dash.home'),
-        ),
-        Padding(
-          padding: const EdgeInsets.only(left: 52, top: 2, bottom: 2),
-          child: Text(
-            tr('dash.vs'),
-            style: TextStyle(
-              fontFamily: Fonts.condensed,
-              fontSize: 16,
-              fontWeight: FontWeight.w500,
-              color: Chalk.dim,
-            ),
-          ),
-        ),
-        _TeamLine(
-          club: clubs[f.awayClubId],
-          fallback: f.awayClubId,
-          ours: f.awayClubId == clubId,
-          note: tr('dash.away'),
-        ),
         const SizedBox(height: 16),
-        Row(
-          crossAxisAlignment: CrossAxisAlignment.baseline,
-          textBaseline: TextBaseline.alphabetic,
-          children: [
-            Expanded(
-              child: Text(
-                formatDateWithDay(f.date),
-                style: TextStyle(color: Chalk.dim),
-              ),
-            ),
-            Text(when, style: scoreStyle(size: 30, color: hot)),
-          ],
+        MatchHero(
+          fixture: f,
+          clubId: clubId!,
+          when: when,
+          dateText: formatDateWithDay(f.date),
+          hot: hot,
         ),
+        const SizedBox(height: 4),
         const MatchComparisonPanel(),
-      ],
-    );
-  }
-}
-
-/// Satu baris tim di poster: tim kita besar dan tegas, lawan lebih redup.
-class _TeamLine extends StatelessWidget {
-  const _TeamLine({
-    required this.club,
-    required this.fallback,
-    required this.ours,
-    required this.note,
-  });
-
-  final Club? club;
-  final String fallback;
-  final bool ours;
-  final String note;
-
-  @override
-  Widget build(BuildContext context) {
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.center,
-      children: [
-        SizedBox(
-          width: 40,
-          child:
-              club == null
-                  ? null
-                  : Align(
-                    alignment: Alignment.centerLeft,
-                    child: ClubBadge(club: club!, size: ours ? 40 : 34),
-                  ),
-        ),
-        const SizedBox(width: 12),
-        Flexible(
-          child: Text(
-            club?.name ?? fallback,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: TextStyle(
-              fontFamily: Fonts.condensed,
-              fontSize: ours ? 38 : 32,
-              height: 1.05,
-              fontWeight: ours ? FontWeight.w700 : FontWeight.w500,
-              color: ours ? Chalk.white : Chalk.dim,
-            ),
-          ),
-        ),
-        if (ours) ...[
-          const SizedBox(width: 10),
-          Text(note, style: TextStyle(color: Chalk.dim, fontSize: 13)),
-        ],
       ],
     );
   }

@@ -9,7 +9,9 @@ import '../../core/widgets/player_avatar.dart';
 import '../../domain/enums/inbox.dart';
 import '../../domain/models/season_models.dart';
 import '../../domain/models/transfer_news_payload.dart';
+import '../../domain/season/club_brief.dart';
 import '../../l10n/l10n.dart';
+import '../new_career/club_brief_sections.dart';
 import 'transfer_news_detail_dialog.dart';
 
 /// Warna kapur kategori pesan.
@@ -48,6 +50,22 @@ class InboxMessageDialog extends ConsumerWidget {
         detail == null
             ? null
             : ref.watch(clubByIdProvider(detail.player.clubId)).valueOrNull;
+
+    // Sambutan dewan (payload 'target:N'): tampilkan detail klub, visi, dan
+    // misi musim ini.
+    final isWelcome = m.payload?.startsWith('target:') ?? false;
+    final ours = isWelcome ? ref.watch(ourClubProvider) : null;
+    final leagues =
+        ours == null ? null : ref.watch(leaguesProvider).valueOrNull;
+    final league = leagues?.where((l) => l.id == ours?.leagueId).firstOrNull;
+    final leagueClubs =
+        ours == null
+            ? null
+            : ref.watch(leagueClubsProvider(ours.leagueId)).valueOrNull;
+    final brief =
+        ours == null || league == null || leagueClubs == null
+            ? null
+            : ClubBrief.of(ours, league, leagueClubs);
 
     return InboxCard(
       badge: StatusBadge(m.category.label, color: color),
@@ -109,6 +127,14 @@ class InboxMessageDialog extends ConsumerWidget {
         ],
         const SizedBox(height: 16),
         InboxCardQuote(trText(m.body), muted: false),
+        if (ours != null && brief != null) ...[
+          const SizedBox(height: 8),
+          ClubBriefSections(
+            club: ours,
+            brief: brief,
+            padding: const EdgeInsets.only(top: 8),
+          ),
+        ],
         if (m.needsAction) ...[
           const SizedBox(height: 14),
           Text(

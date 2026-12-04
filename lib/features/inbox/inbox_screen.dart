@@ -289,7 +289,6 @@ class _MessageCard extends StatelessWidget {
   final InboxMessage message;
   final VoidCallback onTap;
 
-
   @override
   Widget build(BuildContext context) {
     final m = message;

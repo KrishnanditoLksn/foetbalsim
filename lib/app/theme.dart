@@ -1,13 +1,6 @@
-import 'dart:math' as math;
-
 import 'package:flutter/material.dart';
 
-import '../core/utils/format_utils.dart';
-import '../domain/models/game_models.dart';
-
-/// Satu set warna papan. Papan diwarnai identitas klub yang dilatih
-/// (lihat [ClubPalette.forClub]): Barcelona papan biru tua beraksen grana,
-/// Athletic papan merah berkapur putih, Real Madrid papan putih beraksen emas.
+/// Satu set warna papan: hitam-putih, terang atau gelap (lihat [ClubPalette.of]).
 @immutable
 class ClubPalette {
   const ClubPalette({
@@ -52,16 +45,16 @@ class ClubPalette {
 
   bool get isLight => brightness == Brightness.light;
 
-  /// Papan netral (grafit) untuk menu awal dan karier baru.
-  static const neutral = ClubPalette(
+  /// Mode gelap: hitam dan putih saja.
+  static const dark = ClubPalette(
     brightness: Brightness.dark,
-    board: Color(0xFF202327),
-    boardDeep: Color(0xFF181A1E),
-    boardRaised: Color(0xFF292D32),
-    line: Color(0xFF3B4047),
-    ink: Color(0xFFECEAE1),
-    dim: Color(0xFFA5A9AE),
-    accent: Color(0xFFE8CB6A),
+    board: Color(0xFF0B0B0C),
+    boardDeep: Color(0xFF000000),
+    boardRaised: Color(0xFF1B1B1D),
+    line: Color(0xFF2E2E31),
+    ink: Color(0xFFFFFFFF),
+    dim: Color(0xFF9A9AA1),
+    accent: Color(0xFFFFFFFF),
     yellow: Color(0xFFE8CB6A),
     red: Color(0xFFE27D6B),
     blue: Color(0xFF93C4D4),
@@ -70,121 +63,25 @@ class ClubPalette {
     grey: Color(0xFF80868D),
   );
 
-  /// Palet dari warna [club].
-  ///
-  /// - Warna utama putih (Real Madrid, Zaragoza, …) → papan terang, aksen
-  ///   warna kedua.
-  /// - Dua warna yang sama-sama kuat (Barcelona, Levante, Osasuna, …) → papan
-  ///   dari warna yang lebih gelap, aksen dari yang lain: blaugrana.
-  /// - Warna utama kuning (Villarreal, Cádiz) → papan dari warna kedua.
-  /// - Selain itu → papan dari warna utama yang digelapkan; bila warna kedua
-  ///   putih/hitam (Athletic: merah-putih), aksennya kapur putih.
-  static ClubPalette forClub(Club? club) {
-    if (club == null) return neutral;
-    final p = HSLColor.fromColor(colorFromHex(club.primaryColor));
-    final s = HSLColor.fromColor(colorFromHex(club.secondaryColor));
+  /// Mode terang: putih dan hitam saja.
+  static const light = ClubPalette(
+    brightness: Brightness.light,
+    board: Color(0xFFFFFFFF),
+    boardDeep: Color(0xFFFFFFFF),
+    boardRaised: Color(0xFFF3F3F4),
+    line: Color(0xFFE5E7EB),
+    ink: Color(0xFF111113),
+    dim: Color(0xFF6B7280),
+    accent: Color(0xFF111113),
+    yellow: Color(0xFF9A6B00),
+    red: Color(0xFFB83C2B),
+    blue: Color(0xFF2B6A86),
+    green: Color(0xFF3B7A2C),
+    pink: Color(0xFFA5426A),
+    grey: Color(0xFF8A8F98),
+  );
 
-    if (_isWhite(p)) return _light(accentFrom: s);
-
-    var base = p;
-    HSLColor? other = s;
-    if (_isColourful(p) && _isColourful(s)) {
-      final pLum = p.toColor().computeLuminance();
-      final sLum = s.toColor().computeLuminance();
-      if (_isYellow(p) || sLum < pLum) (base, other) = (s, p);
-    } else if (!_isColourful(p) && _isColourful(s)) {
-      // Mis. Valencia: hitam-oranye → papan arang, aksen oranye.
-      (base, other) = (p, s);
-    }
-    if (!_isColourful(other)) other = null;
-    return _dark(base: base, accentFrom: other);
-  }
-
-  static bool _isWhite(HSLColor c) => c.lightness > 0.85;
-  static bool _isColourful(HSLColor c) =>
-      c.saturation >= 0.3 && c.lightness > 0.12 && c.lightness < 0.9;
-  static bool _isYellow(HSLColor c) =>
-      c.hue >= 40 && c.hue <= 70 && c.lightness >= 0.45;
-
-  static Color _hsl(double h, double s, double l) =>
-      HSLColor.fromAHSL(1, h, s.clamp(0, 1), l.clamp(0, 1)).toColor();
-
-  static double _contrast(Color a, Color b) {
-    final la = a.computeLuminance(), lb = b.computeLuminance();
-    return (math.max(la, lb) + 0.05) / (math.min(la, lb) + 0.05);
-  }
-
-  /// Warna klub [c] digeser terang/gelapnya sampai kontrasnya dengan [board]
-  /// minimal 3:1 (cukup untuk tombol dan indikator), hue tetap.
-  static Color _readableOn(Color board, HSLColor c, {required bool lighten}) {
-    var hsl = c.withSaturation(c.saturation.clamp(0, 0.85));
-    hsl = hsl.withLightness(
-      lighten ? math.max(hsl.lightness, 0.55) : math.min(hsl.lightness, 0.45),
-    );
-    for (var i = 0; i < 20 && _contrast(hsl.toColor(), board) < 3.2; i++) {
-      final l = hsl.lightness + (lighten ? 0.025 : -0.025);
-      hsl = hsl.withLightness(l.clamp(0, 1));
-    }
-    return hsl.toColor();
-  }
-
-  static ClubPalette _dark({required HSLColor base, HSLColor? accentFrom}) {
-    final h = base.hue;
-    // Papan tetap gelap agar kapur terbaca, tapi warnanya jelas warna klub.
-    final sat =
-        _isColourful(base) ? (base.saturation * 0.7).clamp(0.3, 0.6) : 0.06;
-    final board = _hsl(h, sat, 0.17);
-    final ink = Color.lerp(const Color(0xFFF3F1EA), _hsl(h, 0.3, 0.9), 0.15)!;
-    final accent =
-        accentFrom == null
-            // Warna kedua putih/hitam: aksen kapur putih bersih.
-            ? const Color(0xFFFFFFFF)
-            : _readableOn(board, accentFrom, lighten: true);
-    return ClubPalette(
-      brightness: Brightness.dark,
-      board: board,
-      boardDeep: _hsl(h, sat, 0.12),
-      boardRaised: _hsl(h, sat * 0.9, 0.22),
-      line: _hsl(h, sat * 0.6, 0.3),
-      ink: ink,
-      dim: Color.lerp(ink, board, 0.35)!,
-      accent: accent,
-      yellow: const Color(0xFFE8CB6A),
-      // Di papan merah, kapur merah dibuat lebih terang agar tetap menonjol.
-      red: (h < 20 || h > 340) && sat > 0.3
-          ? const Color(0xFFFFA390)
-          : const Color(0xFFE27D6B),
-      blue: const Color(0xFF93C4D4),
-      green: const Color(0xFFA3D18F),
-      pink: const Color(0xFFE3A1B8),
-      grey: Color.lerp(ink, board, 0.55)!,
-    );
-  }
-
-  static ClubPalette _light({required HSLColor accentFrom}) {
-    const ink = Color(0xFF1B2130);
-    const board = Color(0xFFF4F2EC);
-    final accent =
-        _isColourful(accentFrom)
-            ? _readableOn(board, accentFrom, lighten: false)
-            : ink;
-    return ClubPalette(
-      brightness: Brightness.light,
-      board: board,
-      boardDeep: const Color(0xFFE9E6DD),
-      boardRaised: const Color(0xFFFFFFFF),
-      line: const Color(0xFFD9D5CA),
-      ink: ink,
-      dim: const Color(0xFF5E6573),
-      accent: accent,
-      yellow: const Color(0xFF9A6B00),
-      red: const Color(0xFFB83C2B),
-      blue: const Color(0xFF2B6A86),
-      green: const Color(0xFF3B7A2C),
-      pink: const Color(0xFFA5426A),
-      grey: const Color(0xFF8A8F98),
-    );
-  }
+  static ClubPalette of(Brightness b) => b == Brightness.dark ? dark : light;
 
   @override
   bool operator ==(Object other) =>
@@ -204,7 +101,7 @@ class ClubPalette {
 /// dari [palette] aktif, yang diatur oleh [AppTheme.board]. Karena itu
 /// nilai-nilai ini bukan `const`.
 abstract final class Chalk {
-  static ClubPalette palette = ClubPalette.neutral;
+  static ClubPalette palette = ClubPalette.dark;
 
   static Color get board => palette.board;
   static Color get boardDeep => palette.boardDeep;
@@ -250,9 +147,6 @@ abstract final class FutbolColors {
 }
 
 abstract final class AppTheme {
-  /// Aksen papan untuk [club] (lihat [ClubPalette.forClub]).
-  static Color accentFor(Club? club) => ClubPalette.forClub(club).accent;
-
   static const _darkInk = Color(0xFF1A1D22);
   static const _lightInk = Color(0xFFF5F3EC);
 
@@ -261,11 +155,17 @@ abstract final class AppTheme {
   static Color onColor(Color c) =>
       c.computeLuminance() > 0.4 ? _darkInk : _lightInk;
 
-  /// Tema papan dalam warna identitas [club] bila ada karier aktif.
-  /// Sekaligus mengatur [Chalk.palette] agar widget yang memakai `Chalk.*`
-  /// ikut berganti warna.
-  static ThemeData board({Club? club}) {
-    final palette = ClubPalette.forClub(club);
+  /// Warna aksen papan untuk [brightness] (putih di gelap, hitam di terang).
+  static Color accentFor(Brightness brightness) =>
+      ClubPalette.of(brightness).accent;
+
+  /// Tema hitam-putih untuk [brightness]. Sekaligus mengatur [Chalk.palette]
+  /// agar widget yang memakai `Chalk.*` ikut berganti.
+  static ThemeData board({Brightness brightness = Brightness.dark}) {
+    final palette = ClubPalette.of(brightness);
+    // Widget tema dibangun lewat `Chalk.*`; palet aktif dikembalikan di akhir
+    // agar membuat tema terang dan gelap sekaligus tidak mengubah palet aktif.
+    final previous = Chalk.palette;
     Chalk.palette = palette;
     final accent = palette.accent;
     final onAccent = onColor(accent);
@@ -334,14 +234,10 @@ abstract final class AppTheme {
       ),
     );
 
-    return base.copyWith(
+    final result = base.copyWith(
       scaffoldBackgroundColor: Chalk.board,
       textTheme: text,
-      dividerTheme: DividerThemeData(
-        color: Chalk.line,
-        thickness: 1,
-        space: 1,
-      ),
+      dividerTheme: DividerThemeData(color: Chalk.line, thickness: 1, space: 1),
       appBarTheme: AppBarTheme(
         backgroundColor: Chalk.board,
         foregroundColor: Chalk.white,
@@ -507,11 +403,10 @@ abstract final class AppTheme {
         ),
       ),
     );
+    Chalk.palette = previous;
+    return result;
   }
 
-  /// Tema tanpa karier aktif (menu awal, karier baru).
-  static ThemeData dark() => board();
-
-  /// Dipertahankan untuk kompatibilitas; aplikasi selalu memakai papan.
-  static ThemeData light() => board();
+  static ThemeData dark() => board(brightness: Brightness.dark);
+  static ThemeData light() => board(brightness: Brightness.light);
 }

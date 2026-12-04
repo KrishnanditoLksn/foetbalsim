@@ -9,7 +9,9 @@ import '../../core/widgets/nation_flag.dart';
 import '../../data/database/save_storage.dart';
 import '../../data/repositories/world_repository.dart';
 import '../../domain/models/game_models.dart';
+import '../../domain/season/club_brief.dart';
 import '../../l10n/l10n.dart';
+import 'club_confirm_dialog.dart';
 
 /// Alur: nama manajer → pilih liga → pilih klub → membangun dunia → dashboard.
 class NewCareerScreen extends ConsumerStatefulWidget {
@@ -40,27 +42,17 @@ class _NewCareerScreenState extends ConsumerState<NewCareerScreen> {
   }
 
   Future<void> _pickClub(Club club) async {
+    final league = _league;
+    final seed = ref.read(seedCatalogProvider).valueOrNull;
+    if (league == null || seed == null) return;
     final ok = await showDialog<bool>(
       context: context,
       builder:
-          (ctx) => AlertDialog(
-            title: Text(club.name),
-            content: Text(
-              tr('newCareer.confirm', {
-                'name': _nameController.text.trim(),
-                'club': club.name,
-              }),
-            ),
-            actions: [
-              TextButton(
-                onPressed: () => Navigator.pop(ctx, false),
-                child: Text(tr('common.cancel')),
-              ),
-              FilledButton(
-                onPressed: () => Navigator.pop(ctx, true),
-                child: Text(tr('newCareer.start')),
-              ),
-            ],
+          (ctx) => ClubConfirmDialog(
+            club: club,
+            league: league,
+            brief: ClubBrief.of(club, league, seed.clubsOf(league.id)),
+            managerName: _nameController.text.trim(),
           ),
     );
     if (ok != true || !mounted) return;

@@ -3,9 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../app/game_actions.dart';
-import '../../app/providers.dart';
 import '../../app/theme.dart';
-import '../../core/utils/format_utils.dart';
 import '../../core/widgets/futbol_ui.dart';
 import '../../core/widgets/nation_flag.dart';
 import '../../data/services/transfer_service.dart';
@@ -202,7 +200,7 @@ class _NegotiationRoomScreenState extends ConsumerState<NegotiationRoomScreen> {
   @override
   Widget build(BuildContext context) {
     final room = _room;
-    final accent = AppTheme.accentFor(ref.watch(ourClubProvider));
+    final accent = Chalk.palette.accent;
     final canEnd = room != null && _outcome == null && room.session.isActive;
     // Ponsel lanskap: app bar lebih tipis agar isi mendapat ruang.
     final short = MediaQuery.sizeOf(context).height < 480;
@@ -393,10 +391,7 @@ class _NegotiationRoomScreenState extends ConsumerState<NegotiationRoomScreen> {
           const SizedBox(height: 10),
           Text(
             problem,
-            style: TextStyle(
-              color: Chalk.red,
-              fontWeight: FontWeight.w600,
-            ),
+            style: TextStyle(color: Chalk.red, fontWeight: FontWeight.w600),
           ),
         ],
         const SizedBox(height: 10),
@@ -436,8 +431,7 @@ class _PlayerLine extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final p = room.player;
-    final club = ref.watch(clubByIdProvider(p.clubId)).valueOrNull;
-    final stripe = club == null ? Chalk.line : colorFromHex(club.primaryColor);
+    final stripe = Chalk.dim;
     final subject = switch (room.mode) {
       NegotiationMode.transferBuy => tr('room.subjectBuy', {
         'club': room.counterpartName,
@@ -527,10 +521,7 @@ class _PlayerLine extends ConsumerWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(
-            p.firstName,
-            style: TextStyle(color: Chalk.dim, fontSize: 15),
-          ),
+          Text(p.firstName, style: TextStyle(color: Chalk.dim, fontSize: 15)),
           Text(
             p.lastName,
             style: const TextStyle(

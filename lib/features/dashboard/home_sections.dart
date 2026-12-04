@@ -51,6 +51,17 @@ class MatchComparisonPanel extends ConsumerWidget {
       MatchVerdict.even => tr('dash.cmp.even'),
     };
 
+    final verdictColor = switch (cmp.verdict) {
+      MatchVerdict.oursFavoured => Chalk.green,
+      MatchVerdict.theirsFavoured => Chalk.red,
+      MatchVerdict.even => Chalk.grey,
+    };
+    final verdictIcon = switch (cmp.verdict) {
+      MatchVerdict.oursFavoured => Icons.trending_up_rounded,
+      MatchVerdict.theirsFavoured => Icons.trending_down_rounded,
+      MatchVerdict.even => Icons.drag_handle_rounded,
+    };
+
     final meeting = cmp.lastMeeting;
     final history =
         meeting == null
@@ -97,39 +108,16 @@ class MatchComparisonPanel extends ConsumerWidget {
         right: theirs.strength,
         accent: accent,
       ),
-      if (cmp.started) _FormRow(left: ours.form, right: theirs.form),
     ];
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        const SizedBox(height: 22),
-        Row(
-          children: [
-            Text(
-              ourClub?.shortName ?? '',
-              style: scoreStyle(size: 15, color: accent),
-            ),
-            const Spacer(),
-            Text(
-              theirClub?.shortName ?? '',
-              style: scoreStyle(size: 15, color: Chalk.dim),
-            ),
-          ],
-        ),
+        const SizedBox(height: 14),
         ...rows,
-        const SizedBox(height: 18),
-        Text(
-          verdict,
-          style: TextStyle(
-            fontFamily: Fonts.condensed,
-            fontSize: 22,
-            height: 1.15,
-            fontWeight: FontWeight.w600,
-            color: Chalk.white,
-          ),
-        ),
-        const SizedBox(height: 4),
+        const SizedBox(height: 16),
+        _VerdictBadge(text: verdict, color: verdictColor, icon: verdictIcon),
+        const SizedBox(height: 8),
         Text(history, style: TextStyle(fontSize: 13, color: Chalk.dim)),
       ],
     );
@@ -251,43 +239,183 @@ class _CompareRow extends StatelessWidget {
   }
 }
 
-class _FormRow extends StatelessWidget {
-  const _FormRow({required this.left, required this.right});
+/// Kesimpulan laga sebagai lencana berwarna: hijau bila kita diunggulkan,
+/// merah bila lawan, abu-abu bila seimbang.
+class _VerdictBadge extends StatelessWidget {
+  const _VerdictBadge({
+    required this.text,
+    required this.color,
+    required this.icon,
+  });
 
-  final List<String> left;
-  final List<String> right;
+  final String text;
+  final Color color;
+  final IconData icon;
 
   @override
   Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.only(top: 10),
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+      decoration: BoxDecoration(
+        color: color.withValues(alpha: 0.14),
+        border: Border(left: BorderSide(color: color, width: 4)),
+      ),
       child: Row(
         children: [
+          Icon(icon, size: 22, color: color),
+          const SizedBox(width: 10),
           Expanded(
-            child: Align(
-              alignment: Alignment.centerLeft,
-              child: FittedBox(
-                fit: BoxFit.scaleDown,
-                child: FormDots(left, size: 15),
-              ),
-            ),
-          ),
-          Text(
-            tr('dash.cmp.form'),
-            style: TextStyle(fontSize: 13, color: Chalk.dim),
-          ),
-          Expanded(
-            child: Align(
-              alignment: Alignment.centerRight,
-              child: FittedBox(
-                fit: BoxFit.scaleDown,
-                // Urutan terbaru tetap di kanan, sama seperti tim kiri.
-                child: FormDots(right, size: 15),
+            child: Text(
+              text,
+              style: TextStyle(
+                fontFamily: Fonts.condensed,
+                fontSize: 19,
+                height: 1.15,
+                fontWeight: FontWeight.w600,
+                color: Chalk.white,
               ),
             ),
           ),
         ],
       ),
+    );
+  }
+}
+
+/// Kepala laga yang simetris: tim kita di kiri, lawan di kanan, jarak hari
+/// dan tempat di tengah. Di bawah tiap klub: posisi liga dan lima laga
+/// terakhir.
+class MatchHero extends ConsumerWidget {
+  const MatchHero({
+    super.key,
+    required this.fixture,
+    required this.clubId,
+    required this.when,
+    required this.dateText,
+    required this.hot,
+  });
+
+  final Fixture fixture;
+  final String clubId;
+  final String when;
+  final String dateText;
+  final Color hot;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final clubs = ref.watch(allClubsMapProvider).valueOrNull ?? const {};
+    final cmp = ref.watch(matchComparisonProvider).valueOrNull;
+    final atHome = fixture.homeClubId == clubId;
+    final theirId = atHome ? fixture.awayClubId : fixture.homeClubId;
+
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Expanded(
+          child: _HeroSide(
+            club: clubs[clubId],
+            fallback: clubId,
+            ours: true,
+            snap: cmp?.started == true ? cmp!.ours : null,
+          ),
+        ),
+        SizedBox(
+          width: 96,
+          child: Column(
+            children: [
+              const SizedBox(height: 4),
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                decoration: BoxDecoration(
+                  border: Border.all(color: Chalk.line),
+                  borderRadius: BorderRadius.circular(10),
+                ),
+                child: Text(
+                  atHome ? tr('dash.home') : tr('dash.away'),
+                  style: TextStyle(fontSize: 12, color: Chalk.dim),
+                ),
+              ),
+              const SizedBox(height: 6),
+              Text(
+                tr('dash.vs'),
+                style: TextStyle(
+                  fontFamily: Fonts.condensed,
+                  fontSize: 18,
+                  fontWeight: FontWeight.w500,
+                  color: Chalk.dim,
+                ),
+              ),
+              FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Text(when, style: scoreStyle(size: 24, color: hot)),
+              ),
+              const SizedBox(height: 2),
+              Text(
+                dateText,
+                textAlign: TextAlign.center,
+                style: TextStyle(fontSize: 12, color: Chalk.dim),
+              ),
+            ],
+          ),
+        ),
+        Expanded(
+          child: _HeroSide(
+            club: clubs[theirId],
+            fallback: theirId,
+            ours: false,
+            snap: cmp?.started == true ? cmp!.theirs : null,
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class _HeroSide extends StatelessWidget {
+  const _HeroSide({
+    required this.club,
+    required this.fallback,
+    required this.ours,
+    required this.snap,
+  });
+
+  final Club? club;
+  final String fallback;
+  final bool ours;
+  final TeamSnapshot? snap;
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      children: [
+        if (club != null) ClubBadge(club: club!, size: ours ? 60 : 54),
+        const SizedBox(height: 8),
+        Text(
+          club?.name ?? fallback,
+          maxLines: 2,
+          overflow: TextOverflow.ellipsis,
+          textAlign: TextAlign.center,
+          style: TextStyle(
+            fontFamily: Fonts.condensed,
+            fontSize: 24,
+            height: 1.05,
+            fontWeight: ours ? FontWeight.w700 : FontWeight.w500,
+            color: ours ? Chalk.white : Chalk.dim,
+          ),
+        ),
+        if (snap != null) ...[
+          const SizedBox(height: 6),
+          Text(
+            '#${snap!.position} · ${snap!.points} ${tr('fixtures.pointsShort')}',
+            style: scoreStyle(size: 15, color: Chalk.dim),
+          ),
+          const SizedBox(height: 6),
+          FittedBox(
+            fit: BoxFit.scaleDown,
+            child: FormDots(snap!.form, size: 14),
+          ),
+        ],
+      ],
     );
   }
 }

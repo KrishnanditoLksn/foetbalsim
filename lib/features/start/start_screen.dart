@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../app/language.dart';
 import '../../app/router.dart';
+import '../../app/theme_mode.dart';
 import '../../app/save_session.dart';
 import '../../app/theme.dart';
 import '../../data/database/save_storage.dart';
@@ -149,7 +150,12 @@ class _StartScreenState extends ConsumerState<StartScreen> {
           const Positioned(
             top: 0,
             right: 0,
-            child: SafeArea(child: LanguageButton()),
+            child: SafeArea(
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [ThemeModeButton(), LanguageButton()],
+              ),
+            ),
           ),
         ],
       ),

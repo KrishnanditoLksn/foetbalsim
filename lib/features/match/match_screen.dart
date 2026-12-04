@@ -907,7 +907,10 @@ class _MatchIndicatorsBar extends StatelessWidget {
         children: [
           Row(
             children: [
-              Text('$homePct%', style: scoreStyle(size: 14, color: Chalk.white)),
+              Text(
+                '$homePct%',
+                style: scoreStyle(size: 14, color: Chalk.white),
+              ),
               const SizedBox(width: 8),
               Expanded(
                 child: Column(
@@ -940,7 +943,10 @@ class _MatchIndicatorsBar extends StatelessWidget {
                 ),
               ),
               const SizedBox(width: 8),
-              Text('$awayPct%', style: scoreStyle(size: 14, color: Chalk.white)),
+              Text(
+                '$awayPct%',
+                style: scoreStyle(size: 14, color: Chalk.white),
+              ),
             ],
           ),
           const SizedBox(height: 6),

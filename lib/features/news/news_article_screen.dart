@@ -303,10 +303,8 @@ class NewsHeroImage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final primary =
-        club == null ? Chalk.boardRaised : colorFromHex(club!.primaryColor);
-    final secondary =
-        club == null ? Chalk.line : colorFromHex(club!.secondaryColor);
+    final primary = Chalk.boardRaised;
+    final secondary = Chalk.white;
     final ink = AppTheme.onColor(primary);
     final top = MediaQuery.paddingOf(context).top;
 
@@ -397,7 +395,8 @@ class NewsHeroImage extends StatelessWidget {
                     top: top + 4,
                     child: IconButton(
                       key: const Key('news_back'),
-                      tooltip: MaterialLocalizations.of(context).backButtonTooltip,
+                      tooltip:
+                          MaterialLocalizations.of(context).backButtonTooltip,
                       style: IconButton.styleFrom(
                         backgroundColor: Colors.black.withValues(alpha: 0.28),
                       ),

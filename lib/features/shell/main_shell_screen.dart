@@ -3,12 +3,12 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../app/providers.dart';
 import '../../app/router.dart';
-import '../../l10n/l10n.dart';
 import '../dashboard/dashboard_screen.dart';
 import '../fixtures/fixtures_screen.dart';
 import '../inbox/inbox_screen.dart';
 import '../squad/squad_screen.dart';
 import '../transfer/transfer_screen.dart';
+import 'app_bottom_nav.dart';
 
 /// Indeks tab shell. Dipakai layar lain untuk berpindah tab.
 abstract final class ShellTab {
@@ -69,45 +69,10 @@ class _MainShellScreenState extends ConsumerState<MainShellScreen> {
               _visited.contains(i) ? _pages[i] : const SizedBox.shrink(),
           ],
         ),
-        bottomNavigationBar: NavigationBar(
-          selectedIndex: tab,
-          onDestinationSelected:
-              (i) => ref.read(shellTabProvider.notifier).state = i,
-          destinations: [
-            NavigationDestination(
-              icon: const Icon(Icons.home_outlined),
-              selectedIcon: const Icon(Icons.home_rounded),
-              label: tr('nav.home'),
-            ),
-            NavigationDestination(
-              icon: const Icon(Icons.groups_outlined),
-              selectedIcon: const Icon(Icons.groups_rounded),
-              label: tr('nav.squad'),
-            ),
-            NavigationDestination(
-              icon: const Icon(Icons.calendar_month_outlined),
-              selectedIcon: const Icon(Icons.calendar_month_rounded),
-              label: tr('nav.fixtures'),
-            ),
-            NavigationDestination(
-              icon: const Icon(Icons.swap_horiz_outlined),
-              selectedIcon: const Icon(Icons.swap_horiz_rounded),
-              label: tr('nav.transfer'),
-            ),
-            NavigationDestination(
-              icon: Badge(
-                isLabelVisible: pending > 0,
-                label: Text('$pending'),
-                child: const Icon(Icons.inbox_outlined),
-              ),
-              selectedIcon: Badge(
-                isLabelVisible: pending > 0,
-                label: Text('$pending'),
-                child: const Icon(Icons.inbox_rounded),
-              ),
-              label: tr('nav.inbox'),
-            ),
-          ],
+        bottomNavigationBar: AppBottomNav(
+          selected: tab,
+          inboxBadge: pending,
+          onSelected: (i) => ref.read(shellTabProvider.notifier).state = i,
         ),
       ),
     );

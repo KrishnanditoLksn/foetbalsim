@@ -94,7 +94,7 @@ class _Identity extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final p = detail.player;
-    final stripe = club == null ? Chalk.line : colorFromHex(club!.primaryColor);
+    final stripe = Chalk.dim;
     return Container(
       padding: const EdgeInsets.only(left: 14),
       decoration: BoxDecoration(
@@ -350,10 +350,7 @@ class _TransferActions extends ConsumerWidget {
           padding: const EdgeInsets.only(top: 10),
           child: Text(
             blocked,
-            style: TextStyle(
-              color: Chalk.red,
-              fontWeight: FontWeight.w600,
-            ),
+            style: TextStyle(color: Chalk.red, fontWeight: FontWeight.w600),
           ),
         ),
       );
@@ -451,11 +448,7 @@ class _TransferActions extends ConsumerWidget {
 
 /// Satu baris label–isi yang dipisah garis kapur.
 class _InfoRow extends StatelessWidget {
-  const _InfoRow({
-    required this.label,
-    required this.child,
-    this.labelColor,
-  });
+  const _InfoRow({required this.label, required this.child, this.labelColor});
 
   final String label;
   final Widget child;
@@ -473,7 +466,10 @@ class _InfoRow extends StatelessWidget {
         children: [
           Expanded(
             flex: 2,
-            child: Text(label, style: TextStyle(color: labelColor ?? Chalk.dim)),
+            child: Text(
+              label,
+              style: TextStyle(color: labelColor ?? Chalk.dim),
+            ),
           ),
           const SizedBox(width: 12),
           Expanded(flex: 3, child: child),

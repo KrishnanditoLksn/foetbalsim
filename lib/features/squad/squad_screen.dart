@@ -47,9 +47,7 @@ class _SquadHeader extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final clubId = ref.watch(gameStateProvider).valueOrNull?.clubId;
     final squad =
-        clubId == null
-            ? null
-            : ref.watch(squadProvider(clubId)).valueOrNull;
+        clubId == null ? null : ref.watch(squadProvider(clubId)).valueOrNull;
     final avg =
         squad == null || squad.isEmpty
             ? null
@@ -471,18 +469,12 @@ class PlayerListCard extends StatelessWidget {
                         ),
                         Text(
                           tr('common.age', {'n': p.age}),
-                          style: TextStyle(
-                            color: Chalk.dim,
-                            fontSize: 13,
-                          ),
+                          style: TextStyle(color: Chalk.dim, fontSize: 13),
                         ),
                         ConditionBar(p.condition, width: 40),
                       ],
                     ),
-                    if (footer != null) ...[
-                      const SizedBox(height: 6),
-                      footer!,
-                    ],
+                    if (footer != null) ...[const SizedBox(height: 6), footer!],
                   ],
                 ),
               ),
@@ -502,10 +494,7 @@ class PlayerListCard extends StatelessWidget {
                   ),
                 ],
               ),
-              if (trailing != null) ...[
-                const SizedBox(width: 4),
-                trailing!,
-              ],
+              if (trailing != null) ...[const SizedBox(width: 4), trailing!],
             ],
           ),
         ),

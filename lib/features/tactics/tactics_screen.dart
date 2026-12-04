@@ -520,9 +520,7 @@ class _TacticsViewState extends ConsumerState<TacticsView> {
       for (var i = 0; i < starters.length; i++)
         () {
           final slot =
-              isIp
-                  ? ipFormation.slots[i]
-                  : effectiveOop.slots[oopSlotOrder[i]];
+              isIp ? ipFormation.slots[i] : effectiveOop.slots[oopSlotOrder[i]];
           var x = slot.depth;
           final y = slot.lateral;
           final PitchDotIndicator indicator;
@@ -942,8 +940,7 @@ class _TacticsViewState extends ConsumerState<TacticsView> {
   }) {
     if (enabled) {
       _setOopFormation(
-        newOop:
-            ipFormation == Formation.f442 ? Formation.f451 : Formation.f442,
+        newOop: ipFormation == Formation.f442 ? Formation.f451 : Formation.f442,
         ipFormation: ipFormation,
         mentality: mentality,
         ipTransition: ipTransition,
@@ -1096,10 +1093,7 @@ class _FormationRow extends StatelessWidget {
       children: [
         Text(
           formation.label,
-          style: scoreStyle(
-            size: 40,
-            color: locked ? Chalk.dim : Chalk.white,
-          ),
+          style: scoreStyle(size: 40, color: locked ? Chalk.dim : Chalk.white),
         ),
         const SizedBox(width: 10),
         Expanded(

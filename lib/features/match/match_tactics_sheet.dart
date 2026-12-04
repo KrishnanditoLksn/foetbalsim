@@ -751,9 +751,7 @@ class _MatchTacticsSheetState extends State<MatchTacticsSheet> {
         () {
           final entry = lineup[i];
           final slot =
-              isIp
-                  ? ipFormation.slots[i]
-                  : effectiveOop.slots[oopSlotOrder[i]];
+              isIp ? ipFormation.slots[i] : effectiveOop.slots[oopSlotOrder[i]];
           var x = slot.depth;
           final y = slot.lateral;
           final PitchDotIndicator indicator;
@@ -910,9 +908,7 @@ class _LiveTacticsPitchState extends State<_LiveTacticsPitch>
                 animation: _curve,
                 builder:
                     (context, _) => CustomPaint(
-                      painter: Pitch2DPainter(
-                        dots: _currentDots(_curve.value),
-                      ),
+                      painter: Pitch2DPainter(dots: _currentDots(_curve.value)),
                     ),
               ),
             );

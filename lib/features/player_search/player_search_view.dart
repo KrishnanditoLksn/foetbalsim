@@ -75,7 +75,10 @@ class _PlayerSearchViewState extends ConsumerState<PlayerSearchView> {
               height: 52,
               child: ListView(
                 scrollDirection: Axis.horizontal,
-                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 12,
+                  vertical: 8,
+                ),
                 children: [
                   Padding(
                     padding: const EdgeInsets.only(right: 8),
