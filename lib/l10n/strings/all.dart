@@ -1,3 +1,4 @@
+import 'club_brief.dart';
 import 'common.dart';
 import 'engine.dart';
 import 'screens_a.dart';
@@ -11,6 +12,7 @@ export 'tr_entry.dart';
 /// `test/l10n/strings_test.dart`.
 const List<Map<String, Tr>> stringTables = [
   commonStrings,
+  clubBriefStrings,
   screensAStrings,
   screensBStrings,
   transferStrings,

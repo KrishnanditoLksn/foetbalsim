@@ -307,11 +307,7 @@ const Map<String, Tr> screensAStrings = {
     id: 'Lanjutkan ke {day}',
     fr: 'Passer à {day}',
   ),
-  'dash.week': (
-    en: 'Your week',
-    id: 'Minggu Anda',
-    fr: 'Votre semaine',
-  ),
+  'dash.week': (en: 'Your week', id: 'Minggu Anda', fr: 'Votre semaine'),
   'dash.vs': (en: 'v', id: 'v', fr: 'c.'),
   'dash.stopDecision': (
     en: 'There is a decision you need to make.',
@@ -1059,7 +1055,8 @@ const Map<String, Tr> screensAStrings = {
   'news.standfirst.league': (
     en: 'The table can change quickly; the next matchday is another test.',
     id: 'Klasemen bisa berubah cepat; pekan berikutnya jadi ujian lagi.',
-    fr: 'Le classement peut vite bouger ; la prochaine journée sera un nouveau test.',
+    fr:
+        'Le classement peut vite bouger ; la prochaine journée sera un nouveau test.',
   ),
   'news.readFull': (
     en: 'Read the full story',

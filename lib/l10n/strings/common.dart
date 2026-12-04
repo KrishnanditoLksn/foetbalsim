@@ -13,6 +13,10 @@ const Map<String, Tr> commonStrings = {
   'common.back': (en: 'Back', id: 'Kembali', fr: 'Retour'),
   'common.retry': (en: 'Try again', id: 'Coba lagi', fr: 'Réessayer'),
   'common.language': (en: 'Language', id: 'Bahasa', fr: 'Langue'),
+  'common.theme': (en: 'Theme', id: 'Tema', fr: 'Thème'),
+  'theme.system': (en: 'System', id: 'Ikuti sistem', fr: 'Système'),
+  'theme.light': (en: 'Light', id: 'Terang', fr: 'Clair'),
+  'theme.dark': (en: 'Dark', id: 'Gelap', fr: 'Sombre'),
   'common.manager': (
     en: 'Manager {name}',
     id: 'Manajer {name}',
