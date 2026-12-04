@@ -75,6 +75,9 @@ Future<bool> createNewCareer(
     rethrow;
   }
 
+  // Provider bisa sempat membaca DB kosong (sebelum saveWorld) dan menyimpan
+  // error "belum ada karier". Naikkan versi dunia agar semuanya dimuat ulang.
+  ref.read(worldVersionProvider.notifier).state++;
   ref.invalidate(gameStateProvider);
   return true;
 }

@@ -16,8 +16,7 @@ class ClubBadge extends StatelessWidget {
   Widget build(BuildContext context) {
     final primary = colorFromHex(club.primaryColor);
     final secondary = colorFromHex(club.secondaryColor);
-    final textColor =
-        AppTheme.onColor(primary);
+    final textColor = AppTheme.onColor(primary);
 
     return SizedBox(
       width: size * 0.86,

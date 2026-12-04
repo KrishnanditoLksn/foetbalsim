@@ -181,19 +181,7 @@ enum TransitionDistanceLevel { normal, moderate, extreme }
 abstract final class TacticsHelper {
   static const int slotCount = 11;
 
-  static const List<int> identitySlotOrder = [
-    0,
-    1,
-    2,
-    3,
-    4,
-    5,
-    6,
-    7,
-    8,
-    9,
-    10,
-  ];
+  static const List<int> identitySlotOrder = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
 
   static const List<PlayerIpInstruction> defaultIpInstructions = [
     PlayerIpInstruction.balanced,
@@ -293,8 +281,7 @@ abstract final class TacticsHelper {
     Formation ipFormation,
   ) {
     return List<PlayerIpInstruction>.generate(slotCount, (i) {
-      final current =
-          i < raw.length ? raw[i] : PlayerIpInstruction.balanced;
+      final current = i < raw.length ? raw[i] : PlayerIpInstruction.balanced;
       final allowed = validIpInstructions(ipFormation.slots[i]);
       return allowed.contains(current) ? current : PlayerIpInstruction.balanced;
     });
@@ -310,8 +297,7 @@ abstract final class TacticsHelper {
     final order =
         isValidOopSlotOrder(oopSlotOrder) ? oopSlotOrder : identitySlotOrder;
     return List<PlayerOopInstruction>.generate(slotCount, (i) {
-      final current =
-          i < raw.length ? raw[i] : PlayerOopInstruction.balanced;
+      final current = i < raw.length ? raw[i] : PlayerOopInstruction.balanced;
       final allowed = validOopInstructions(oopFormation.slots[order[i]]);
       return allowed.contains(current)
           ? current

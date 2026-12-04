@@ -24,11 +24,7 @@ abstract final class NewsBylines {
   static const _outlets = {
     'ESP': ['Crónica del Banquillo', 'Diario La Pizarra', 'Gradas del Sur'],
     'ENG': ['The Touchline Ledger', 'Halfway Line Herald', 'Terrace Weekly'],
-    'FRA': [
-      'L\'Écho des Tribunes',
-      'Carnet du Vestiaire',
-      'Le Coin du Poteau',
-    ],
+    'FRA': ['L\'Écho des Tribunes', 'Carnet du Vestiaire', 'Le Coin du Poteau'],
   };
 
   static NewsByline forStory(String key, {String nationId = 'ESP'}) {

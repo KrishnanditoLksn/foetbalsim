@@ -219,10 +219,8 @@ class _MarketTab extends ConsumerWidget {
           items.add(
             InkWell(
               onTap:
-                  () => openNewsArticle(
-                    context,
-                    NewsArticle.fromTransferNews(n),
-                  ),
+                  () =>
+                      openNewsArticle(context, NewsArticle.fromTransferNews(n)),
               child: Container(
                 padding: const EdgeInsets.fromLTRB(20, 11, 12, 11),
                 decoration: BoxDecoration(

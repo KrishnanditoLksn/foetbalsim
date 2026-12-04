@@ -10,9 +10,32 @@
 /// Dipakai oleh `tool/build_rosters.dart`; aplikasi hanya membawa hasilnya.
 abstract final class NameAlias {
   static const _particles = {
-    'al', 'ben', 'bin', 'da', 'das', 'de', 'del', 'della', 'den', 'der',
-    'des', 'di', 'do', 'dos', 'du', 'el', 'la', 'le', 'los', 'mac', 'st',
-    'ten', 'ter', 'van', 'von', 'y',
+    'al',
+    'ben',
+    'bin',
+    'da',
+    'das',
+    'de',
+    'del',
+    'della',
+    'den',
+    'der',
+    'des',
+    'di',
+    'do',
+    'dos',
+    'du',
+    'el',
+    'la',
+    'le',
+    'los',
+    'mac',
+    'st',
+    'ten',
+    'ter',
+    'van',
+    'von',
+    'y',
   };
 
   /// Aturan konsonan, dicoba berurutan; yang pertama cocok dipakai sekali.
@@ -38,11 +61,33 @@ abstract final class NameAlias {
 
   /// Tukar vokal (aksen dipertahankan bentuknya).
   static const _vowelSwap = {
-    'a': 'e', 'á': 'é', 'à': 'è', 'â': 'ê', 'ã': 'õ', 'ä': 'ë',
-    'e': 'a', 'é': 'á', 'è': 'à', 'ê': 'â', 'ë': 'ä',
-    'i': 'e', 'í': 'é', 'ì': 'è', 'î': 'ê', 'ï': 'ë',
-    'o': 'a', 'ó': 'á', 'ò': 'à', 'ô': 'â', 'õ': 'ã', 'ö': 'ä',
-    'u': 'o', 'ú': 'ó', 'ù': 'ò', 'û': 'ô', 'ü': 'ö',
+    'a': 'e',
+    'á': 'é',
+    'à': 'è',
+    'â': 'ê',
+    'ã': 'õ',
+    'ä': 'ë',
+    'e': 'a',
+    'é': 'á',
+    'è': 'à',
+    'ê': 'â',
+    'ë': 'ä',
+    'i': 'e',
+    'í': 'é',
+    'ì': 'è',
+    'î': 'ê',
+    'ï': 'ë',
+    'o': 'a',
+    'ó': 'á',
+    'ò': 'à',
+    'ô': 'â',
+    'õ': 'ã',
+    'ö': 'ä',
+    'u': 'o',
+    'ú': 'ó',
+    'ù': 'ò',
+    'û': 'ô',
+    'ü': 'ö',
   };
 
   /// Memecah nama lengkap menjadi (depan, belakang) yang sudah diplesetkan.
@@ -88,9 +133,9 @@ abstract final class NameAlias {
       final m = re.firstMatch(lower);
       if (m == null) continue;
       final original = word.substring(m.start, m.end);
-      final upper = original.isNotEmpty && original[0] != original[0].toLowerCase();
-      final replacement =
-          upper ? rep[0].toUpperCase() + rep.substring(1) : rep;
+      final upper =
+          original.isNotEmpty && original[0] != original[0].toLowerCase();
+      final replacement = upper ? rep[0].toUpperCase() + rep.substring(1) : rep;
       return word.replaceRange(m.start, m.end, replacement);
     }
     return null;

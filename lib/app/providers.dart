@@ -251,3 +251,12 @@ final leaguesProvider = FutureProvider<List<League>>((ref) {
   ref.watch(worldVersionProvider);
   return ref.watch(clubRepositoryProvider).leagues();
 });
+
+/// Klub-klub satu liga dari database (mis. untuk peringkat reputasi).
+final leagueClubsProvider = FutureProvider.family<List<Club>, String>((
+  ref,
+  leagueId,
+) {
+  ref.watch(worldVersionProvider);
+  return ref.watch(clubRepositoryProvider).clubsByLeague(leagueId);
+});

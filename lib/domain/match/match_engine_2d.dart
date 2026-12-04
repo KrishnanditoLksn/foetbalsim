@@ -332,9 +332,7 @@ class MatchSession {
     final teamName = isHome ? home.name : away.name;
     if (nextIp != prevIp || nextOop != prevOop) {
       final shape =
-          nextOop == null
-              ? nextIp.label
-              : '${nextIp.label} / ${nextOop.label}';
+          nextOop == null ? nextIp.label : '${nextIp.label} / ${nextOop.label}';
       _emit(
         MatchEventType.mentality,
         tr('ev.tacticsChanged', {'team': teamName, 'shape': shape}),
@@ -424,12 +422,7 @@ class MatchSession {
     final out = _pitch[idx];
     _closeMinutes(out);
     final replacement =
-        _Slot.fromPlayer(
-            incoming,
-            isHome,
-            out.slotIndex,
-            _ipFormation[side],
-          )
+        _Slot.fromPlayer(incoming, isHome, out.slotIndex, _ipFormation[side])
           ..x = out.x
           ..y = out.y
           ..since = _minute;

@@ -68,13 +68,33 @@ abstract final class LanguageStore {
     return AppLanguage.en;
   }
 
-  static Future<void> save(AppLanguage lang) async {
+  static Future<void> save(AppLanguage lang) => saveKey('language', lang.code);
+
+  /// Seluruh isi settings.json (kosong bila belum ada / rusak).
+  static Future<Map<String, dynamic>> readAll() async {
     try {
       final file = await _file();
-      await file.parent.create(recursive: true);
-      await file.writeAsString(jsonEncode({'language': lang.code}));
+      if (await file.exists()) {
+        return Map<String, dynamic>.from(
+          jsonDecode(await file.readAsString()) as Map,
+        );
+      }
     } catch (e) {
-      debugPrint('Gagal menyimpan pengaturan bahasa: $e');
+      debugPrint('Gagal membaca pengaturan: $e');
+    }
+    return {};
+  }
+
+  /// Menulis satu kunci tanpa menghapus kunci lain.
+  static Future<void> saveKey(String key, Object value) async {
+    try {
+      final all = await readAll();
+      all[key] = value;
+      final file = await _file();
+      await file.parent.create(recursive: true);
+      await file.writeAsString(jsonEncode(all));
+    } catch (e) {
+      debugPrint('Gagal menyimpan pengaturan: $e');
     }
   }
 }
