@@ -260,3 +260,9 @@ final leagueClubsProvider = FutureProvider.family<List<Club>, String>((
   ref.watch(worldVersionProvider);
   return ref.watch(clubRepositoryProvider).clubsByLeague(leagueId);
 });
+
+/// Target posisi utama hasil negosiasi dengan dewan (null = belum ada).
+final negotiatedTargetProvider = FutureProvider<int?>((ref) {
+  ref.watch(worldVersionProvider);
+  return ref.watch(gameEngineProvider).negotiatedMainTarget();
+});

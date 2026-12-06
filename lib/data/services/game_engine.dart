@@ -11,6 +11,7 @@ import '../../domain/models/game_models.dart';
 import '../../domain/models/match_models.dart';
 import '../../domain/models/season_models.dart';
 import '../../domain/models/transfer_models.dart';
+import '../../domain/season/board_mission.dart';
 import '../../domain/season/fixture_generator.dart';
 import '../../domain/season/league_table.dart';
 import '../../domain/season/quick_match_simulator.dart';
@@ -62,7 +63,10 @@ class MatchOutcome {
 }
 
 class MatchDayResult {
-  const MatchDayResult({required this.ours, required this.others});
+  const MatchDayResult({required this.ours, required this.others, this.recap});
+
+  /// Rekap lengkap laga 2D kita (peristiwa + statistik).
+  final MatchResultData? recap;
 
   final MatchOutcome ours;
   final List<MatchOutcome> others; // hasil laga lain di tanggal yang sama
@@ -524,7 +528,7 @@ class GameEngine {
     if ((await status()).seasonOver) {
       await _addSeasonSummary(clubId, state.currentDate);
     }
-    return MatchDayResult(ours: ours, others: others);
+    return MatchDayResult(ours: ours, others: others, recap: r);
   }
 
   /// Simulasi cepat sampai peluit akhir, lalu disimpan. Dipakai bila laga
@@ -710,6 +714,35 @@ class GameEngine {
 
   // --- Inbox -----------------------------------------------------------------
 
+  /// Negosiasi satu misi dewan (pesan sambutan). Hasil diundi dengan peluang
+  /// [chance] persen dan disimpan di payload; satu kali per misi.
+  /// Mengembalikan true bila dewan setuju menurunkan target.
+  Future<bool> negotiateMission(
+    InboxMessage m, {
+    required int goal,
+    required int option,
+    required int chance,
+  }) async {
+    final mission = BoardMission.parse(m.payload);
+    if (mission == null || m.resolved || !mission.isOpen(goal)) return false;
+    final won = math.Random().nextInt(100) < chance;
+    await _inbox.updatePayload(
+      m.id,
+      mission.with_(goal, won ? 'w$option' : 'l').encode(),
+    );
+    return won;
+  }
+
+  /// Target posisi utama musim pertama setelah negosiasi dewan (null bila
+  /// tidak ada pesan sambutan).
+  Future<int?> negotiatedMainTarget() async {
+    for (final m in (await _inbox.all()).reversed) {
+      final mission = BoardMission.parse(m.payload);
+      if (mission != null) return mission.mainTarget;
+    }
+    return null;
+  }
+
   Future<void> resolveMessage(InboxMessage m, String choice) async {
     if (m.actionType == InboxActionType.incomingTransferOffer ||
         m.actionType == InboxActionType.counterOffer ||
@@ -855,7 +888,13 @@ class GameEngine {
     final table = await _tableOf(club.leagueId);
     final pos = table.indexWhere((r) => r.clubId == clubId) + 1;
     final row = table[pos - 1];
-    final target = LeagueTable.targetPosition(club.reputation, table.length);
+    var target = LeagueTable.targetPosition(club.reputation, table.length);
+    // Musim pertama: pakai target hasil negosiasi dengan dewan.
+    final negotiated = await negotiatedMainTarget();
+    if (negotiated != null &&
+        date.difference(WorldGenerator.seasonStart).inDays < 366) {
+      target = negotiated;
+    }
     await _inbox.add(
       InboxMessage(
         id: 0,

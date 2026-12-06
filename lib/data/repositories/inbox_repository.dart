@@ -53,6 +53,12 @@ class InboxRepository {
     )).write(const InboxMessagesCompanion(isRead: Value(true)));
   }
 
+  Future<void> updatePayload(int id, String payload) {
+    return (_db.update(_db.inboxMessages)..where(
+      (t) => t.id.equals(id),
+    )).write(InboxMessagesCompanion(payload: Value(payload)));
+  }
+
   Future<void> resolve(int id, String choice) {
     return (_db.update(_db.inboxMessages)..where((t) => t.id.equals(id))).write(
       InboxMessagesCompanion(

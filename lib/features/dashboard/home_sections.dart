@@ -7,6 +7,7 @@ import '../../app/providers.dart';
 import '../../app/theme.dart';
 import '../../core/widgets/club_badge.dart';
 import '../../core/widgets/futbol_ui.dart';
+import '../../domain/generators/world_generator.dart';
 import '../../domain/models/game_models.dart';
 import '../../domain/models/season_models.dart';
 import '../../domain/season/home_briefing.dart';
@@ -450,7 +451,15 @@ class StandingSection extends ConsumerWidget {
       slotPromosi: league?.slotPromosi ?? 2,
       slotDegradasi: league?.slotDegradasi ?? 3,
     );
-    final target = LeagueTable.targetPosition(club.reputation, table.length);
+    var target = LeagueTable.targetPosition(club.reputation, table.length);
+    // Musim pertama: target hasil negosiasi dengan dewan.
+    final now = ref.watch(gameStateProvider).valueOrNull?.currentDate;
+    final negotiated = ref.watch(negotiatedTargetProvider).valueOrNull;
+    if (negotiated != null &&
+        now != null &&
+        now.difference(WorldGenerator.seasonStart).inDays < 366) {
+      target = negotiated;
+    }
     final accent = Theme.of(context).colorScheme.primary;
 
     void openTable() =>

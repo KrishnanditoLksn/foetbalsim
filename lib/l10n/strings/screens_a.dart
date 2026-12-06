@@ -320,6 +320,30 @@ const Map<String, Tr> screensAStrings = {
     fr: 'Votre équipe joue aujourd\'hui.',
   ),
   'dash.result': (en: 'Match result', id: 'Hasil laga', fr: 'Résultat'),
+  'dash.recapGoals': (en: 'Match recap', id: 'Rekap laga', fr: 'Résumé'),
+  'dash.recapNoGoals': (
+    en: 'No goals scored.',
+    id: 'Tanpa gol.',
+    fr: 'Aucun but.',
+  ),
+  'dash.recapStats': (
+    en: 'Match stats',
+    id: 'Statistik laga',
+    fr: 'Statistiques',
+  ),
+  'dash.recapPossession': (
+    en: 'Possession',
+    id: 'Penguasaan bola',
+    fr: 'Possession',
+  ),
+  'dash.recapShots': (en: 'Shots', id: 'Tembakan', fr: 'Tirs'),
+  'dash.recapOnTarget': (en: 'On target', id: 'Tepat sasaran', fr: 'Cadrés'),
+  'dash.recapFouls': (en: 'Fouls', id: 'Pelanggaran', fr: 'Fautes'),
+  'dash.recapYellow': (
+    en: 'Yellow cards',
+    id: 'Kartu kuning',
+    fr: 'Cartons jaunes',
+  ),
   'dash.otherMatches': (
     en: 'Other matches today',
     id: 'Laga lain hari ini',

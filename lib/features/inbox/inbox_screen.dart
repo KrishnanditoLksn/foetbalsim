@@ -14,6 +14,8 @@ import '../../l10n/l10n.dart';
 import '../news/news_article.dart';
 import '../news/news_article_screen.dart';
 import '../transfer/transfer_flow.dart';
+import '../../domain/season/board_mission.dart';
+import 'board_mission_screen.dart';
 import 'inbox_message_dialog.dart';
 import 'transfer_news_detail_dialog.dart';
 
@@ -145,6 +147,14 @@ class _InboxScreenState extends ConsumerState<InboxScreen> {
   ) async {
     if (!m.isRead) await GameActions.markRead(ref, m.id);
     if (!context.mounted) return;
+
+    // Sambutan dewan: halaman penuh visi & misi dengan negosiasi.
+    if (BoardMission.isWelcome(m.payload)) {
+      await Navigator.of(context).push(
+        MaterialPageRoute(builder: (_) => BoardMissionScreen(messageId: m.id)),
+      );
+      return;
+    }
 
     Future<void> submit(String choice) => GameActions.resolve(ref, m, choice);
     final news = TransferNewsPayload.tryParse(m.payload);

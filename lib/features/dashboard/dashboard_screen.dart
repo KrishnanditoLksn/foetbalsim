@@ -10,6 +10,7 @@ import '../../core/utils/format_utils.dart';
 import '../../core/widgets/futbol_ui.dart';
 import '../../data/services/game_engine.dart';
 import '../../domain/models/game_models.dart';
+import '../../domain/models/match_models.dart';
 import '../../domain/models/season_models.dart';
 import '../../domain/season/season_calendar.dart';
 import '../../l10n/l10n.dart';
@@ -695,6 +696,7 @@ class _ActionBar extends ConsumerWidget {
                       ),
                     ],
                   ),
+                  if (res.recap != null) _MatchRecap(res.recap!),
                   const SizedBox(height: 18),
                   Text(
                     tr('dash.otherMatches'),
@@ -749,6 +751,95 @@ class _ActionBar extends ConsumerWidget {
               ),
             ],
           ),
+    );
+  }
+}
+
+/// Rekap singkat laga di dialog hasil: pencetak gol, kartu merah, statistik inti.
+class _MatchRecap extends StatelessWidget {
+  const _MatchRecap(this.r);
+
+  final MatchResultData r;
+
+  @override
+  Widget build(BuildContext context) {
+    final goals = r.events.where((e) => e.type == MatchEventType.goal).toList();
+    final reds = r.events.where((e) => e.type == MatchEventType.red).toList();
+    final dim = TextStyle(fontSize: 13, color: Chalk.dim);
+    const bold = TextStyle(fontSize: 14, fontWeight: FontWeight.w600);
+
+    Widget stat(String label, int h, int a, {String suffix = ''}) => Padding(
+      padding: const EdgeInsets.symmetric(vertical: 3),
+      child: Row(
+        children: [
+          SizedBox(width: 52, child: Text('$h$suffix', style: bold)),
+          Expanded(child: Text(label, textAlign: TextAlign.center, style: dim)),
+          SizedBox(
+            width: 52,
+            child: Text('$a$suffix', textAlign: TextAlign.right, style: bold),
+          ),
+        ],
+      ),
+    );
+
+    Widget heading(String t) => Padding(
+      padding: const EdgeInsets.only(top: 18),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            t,
+            style: const TextStyle(
+              fontFamily: Fonts.condensed,
+              fontSize: 19,
+              fontWeight: FontWeight.w600,
+            ),
+          ),
+          Divider(color: Chalk.dim),
+        ],
+      ),
+    );
+
+    Widget eventRow(MatchEvent e) => Padding(
+      padding: const EdgeInsets.symmetric(vertical: 3),
+      child: Row(
+        children: [
+          SizedBox(width: 44, child: Text(e.label, style: dim)),
+          Expanded(
+            child: Text(
+              e.text,
+              style: TextStyle(
+                fontSize: 14,
+                color: e.type == MatchEventType.red ? Chalk.red : null,
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+
+    final s = r.stats;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        heading(tr('dash.recapGoals')),
+        if (goals.isEmpty)
+          Text(tr('dash.recapNoGoals'), style: dim)
+        else
+          for (final e in goals) eventRow(e),
+        for (final e in reds) eventRow(e),
+        heading(tr('dash.recapStats')),
+        stat(
+          tr('dash.recapPossession'),
+          s.homePossession,
+          s.awayPossession,
+          suffix: '%',
+        ),
+        stat(tr('dash.recapShots'), s.home.shots, s.away.shots),
+        stat(tr('dash.recapOnTarget'), s.home.onTarget, s.away.onTarget),
+        stat(tr('dash.recapFouls'), s.home.fouls, s.away.fouls),
+        stat(tr('dash.recapYellow'), s.home.yellow, s.away.yellow),
+      ],
     );
   }
 }
