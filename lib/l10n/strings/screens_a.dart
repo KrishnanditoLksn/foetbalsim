@@ -6,11 +6,11 @@ const Map<String, Tr> screensAStrings = {
   // --- Layar awal ---
   'start.tagline': (
     en:
-        'Manage a LaLiga or Hypermotion club, from the transfer window to the final whistle.',
+        'Your club. Your tactics. Every transfer, every decision, every final whistle.',
     id:
-        'Latih klub LaLiga atau Hypermotion, dari bursa transfer sampai peluit akhir.',
+        'Klubmu. Taktikmu. Setiap transfer, setiap keputusan, sampai peluit akhir.',
     fr:
-        'Dirigez un club de LaLiga ou d\'Hypermotion, du mercato au coup de sifflet final.',
+        'Votre club. Vos tactiques. Chaque transfert, chaque décision, jusqu\'au coup de sifflet final.',
   ),
   'start.newCareer': (
     en: 'Start a new career',
@@ -402,9 +402,9 @@ const Map<String, Tr> screensAStrings = {
 
   // --- Beranda: posisi klub ---
   'dash.standing': (
-    en: 'Where we stand',
-    id: 'Posisi klub sekarang',
-    fr: 'Notre classement',
+    en: 'League',
+    id: 'Liga',
+    fr: 'Championnat',
   ),
   'dash.fullTable': (
     en: 'Full table',
@@ -715,6 +715,11 @@ const Map<String, Tr> screensAStrings = {
     en: 'Substitutes ({n} of {max})',
     id: 'Cadangan ({n} dari {max})',
     fr: 'Remplaçants ({n} sur {max})',
+  ),
+  'tactics.reserves': (
+    en: 'Reserves ({n})',
+    id: 'Pemain Cadangan Lain ({n})',
+    fr: 'Réservistes ({n})',
   ),
   'tactics.pickStarterFirst': (
     en: 'Pick a starter first, then tap a substitute to swap.',
