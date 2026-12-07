@@ -35,6 +35,14 @@ class PlayerRepository {
     return rows.map(RowMappers.player).toList();
   }
 
+  /// Kontrak semua pemain klub, dikunci dengan id pemain.
+  Future<Map<int, Contract>> contractsForClub(String clubId) async {
+    final rows =
+        await (_db.select(_db.contracts)
+          ..where((t) => t.clubId.equals(clubId))).get();
+    return {for (final r in rows) r.playerId: RowMappers.contract(r)};
+  }
+
   Future<Player?> byId(int playerId) async {
     final row =
         await (_db.select(_db.players)

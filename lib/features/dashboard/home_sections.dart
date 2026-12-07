@@ -15,8 +15,6 @@ import '../../domain/season/league_table.dart';
 import '../../l10n/l10n.dart';
 import '../fixtures/fixtures_screen.dart';
 import '../shell/main_shell_screen.dart';
-import '../news/news_article.dart';
-import '../news/news_article_screen.dart';
 import 'dashboard_providers.dart';
 
 String _score(Fixture f) => '${f.homeGoals}–${f.awayGoals}';
@@ -460,7 +458,8 @@ class StandingSection extends ConsumerWidget {
         now.difference(WorldGenerator.seasonStart).inDays < 366) {
       target = negotiated;
     }
-    final accent = Theme.of(context).colorScheme.primary;
+    final played =
+        table.where((r) => r.clubId == club.id).firstOrNull?.played ?? 0;
 
     void openTable() =>
         ref.read(shellTabProvider.notifier).state = ShellTab.fixtures;
@@ -483,7 +482,9 @@ class StandingSection extends ConsumerWidget {
           Padding(
             padding: const EdgeInsets.only(bottom: 6),
             child: Text(
-              league.name,
+              played == 0
+                  ? league.name
+                  : '${league.name} · ${tr('fixtures.tabRound')} $played',
               style: TextStyle(fontSize: 13, color: Chalk.dim),
             ),
           ),
@@ -495,7 +496,6 @@ class StandingSection extends ConsumerWidget {
             club: clubs[table[i].clubId],
             ours: table[i].clubId == club.id,
             started: started,
-            accent: accent,
             zone:
                 started
                     ? leagueZoneColor(
@@ -509,10 +509,8 @@ class StandingSection extends ConsumerWidget {
                     : null,
           ),
         const SizedBox(height: 10),
-        Text(_gapText(gap)),
-        const SizedBox(height: 2),
         Text(
-          tr('dash.target', {'n': target}),
+          '${_gapText(gap)} · ${tr('dash.target', {'n': target})}',
           style: TextStyle(fontSize: 13, color: Chalk.dim),
         ),
       ],
@@ -559,7 +557,6 @@ class _MiniTableHeader extends StatelessWidget {
       child: Row(
         children: [
           const Spacer(),
-          col(tr('fixtures.playedShort')),
           col(tr('fixtures.goalDiffShort')),
           col(tr('fixtures.pointsShort')),
         ],
@@ -575,7 +572,6 @@ class _MiniTableRow extends StatelessWidget {
     required this.club,
     required this.ours,
     required this.started,
-    required this.accent,
     required this.zone,
   });
 
@@ -584,12 +580,12 @@ class _MiniTableRow extends StatelessWidget {
   final Club? club;
   final bool ours;
   final bool started;
-  final Color accent;
   final Color? zone;
 
   @override
   Widget build(BuildContext context) {
-    final ink = ours ? Chalk.white : Chalk.white.withValues(alpha: 0.86);
+    // Klub kita dibalik warnanya: latar tinta, teks warna papan.
+    final ink = ours ? Chalk.board : Chalk.white.withValues(alpha: 0.86);
     final gd = row.goalDiff > 0 ? '+${row.goalDiff}' : '${row.goalDiff}';
     Widget num(String t, {bool strong = false}) => SizedBox(
       width: _wNum,
@@ -599,448 +595,51 @@ class _MiniTableRow extends StatelessWidget {
         style: scoreStyle(
           size: strong ? 18 : 16,
           weight: strong ? FontWeight.w700 : FontWeight.w500,
-          color: strong ? ink : Chalk.dim,
+          color: strong ? ink : ink.withValues(alpha: 0.7),
         ),
       ),
     );
 
     return Container(
       decoration: BoxDecoration(
-        color: ours ? accent.withValues(alpha: 0.14) : null,
+        color: ours ? Chalk.white : null,
         border: Border(bottom: BorderSide(color: Chalk.line)),
       ),
       padding: const EdgeInsets.fromLTRB(0, 7, 8, 7),
-      child: Row(
-        children: [
-          // Tanda zona: coretan kapur pendek di depan nomor posisi.
-          SizedBox(
-            width: 4,
-            height: 18,
-            child: ColoredBox(color: zone ?? Colors.transparent),
-          ),
-          SizedBox(
-            width: _wPos + 6,
-            child: Text(
-              started ? '$pos' : '–',
-              textAlign: TextAlign.center,
-              style: scoreStyle(size: 17, color: ink),
-            ),
-          ),
-          if (club != null) ClubBadge(club: club!, size: 22),
-          const SizedBox(width: 8),
-          Expanded(
-            child: Text(
-              club?.name ?? row.clubId,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: TextStyle(
-                color: ink,
-                fontWeight: ours ? FontWeight.w700 : FontWeight.w400,
-              ),
-            ),
-          ),
-          num('${row.played}'),
-          num(gd),
-          num('${row.points}', strong: true),
-        ],
-      ),
-    );
-  }
-}
-
-// --- Berita ------------------------------------------------------------------
-
-/// Kabar liga yang dirangkum dari hasil laga, ditambah kabar bursa terbaru.
-/// Setiap baris bisa diketuk untuk membuka halaman beritanya.
-class NewsSection extends ConsumerWidget {
-  const NewsSection({super.key, required this.club});
-
-  final Club club;
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final table = ref.watch(leagueTableProvider(club.leagueId)).valueOrNull;
-    final fixtures =
-        ref.watch(leagueFixturesProvider(club.leagueId)).valueOrNull;
-    final leagues = ref.watch(leaguesProvider).valueOrNull ?? const [];
-    final clubs = ref.watch(allClubsMapProvider).valueOrNull ?? const {};
-    final transfers = ref.watch(transferNewsProvider).valueOrNull ?? const [];
-
-    final items = <NewsArticle>[];
-    String leagueName = '';
-    for (final l in leagues) {
-      if (l.id == club.leagueId) leagueName = l.name;
-    }
-
-    if (table != null && fixtures != null) {
-      final round = HomeBriefing.latestRound(fixtures);
-      final roundDate =
-          round.isEmpty
-              ? null
-              : round.map((f) => f.date).reduce((a, b) => a.isAfter(b) ? a : b);
-
-      if (table.isNotEmpty && table.first.played > 0) {
-        items.add(
-          NewsArticle.league(
-            text: tr('dash.news.leader', {
-              'club': _name(clubs, table.first.clubId),
-              'league': leagueName,
-              'n': table.first.points,
-            }),
-            date: roundDate,
-            clubIds: [table.first.clubId],
-          ),
-        );
-      }
-
-      final big = HomeBriefing.biggestWin(round);
-      if (big != null) {
-        final homeWon = big.homeGoals! > big.awayGoals!;
-        items.add(
-          NewsArticle.league(
-            text: tr('dash.news.bigWin', {
-              'round': big.round,
-              'home': _name(clubs, big.homeClubId),
-              'score': _score(big),
-              'away': _name(clubs, big.awayClubId),
-            }),
-            date: big.date,
-            // Pemenang lebih dulu: warnanya dipakai di gambar berita.
-            clubIds:
-                homeWon
-                    ? [big.homeClubId, big.awayClubId]
-                    : [big.awayClubId, big.homeClubId],
-          ),
-        );
-      }
-
-      if (round.length > 1) {
-        final goals = round.fold<int>(
-          0,
-          (s, f) => s + f.homeGoals! + f.awayGoals!,
-        );
-        items.add(
-          NewsArticle.league(
-            text: tr('dash.news.goals', {
-              'round': round.first.round,
-              'n': goals,
-              'm': round.length,
-            }),
-            date: roundDate,
-            clubIds: const [],
-          ),
-        );
-      }
-
-      // Rentetan hasil: klub kita dulu, lalu rentetan menang terpanjang lain.
-      final ourRow = table.where((r) => r.clubId == club.id).firstOrNull;
-      final ourRun = ourRow == null ? null : HomeBriefing.streak(ourRow.form);
-      if (ourRun != null && ourRun.count >= 3 && ourRun.result != 'D') {
-        items.add(_streak(club.id, club.name, ourRun, roundDate));
-      }
-      ({String result, int count})? bestRun;
-      String? bestClub;
-      for (final r in table) {
-        if (r.clubId == club.id) continue;
-        final run = HomeBriefing.streak(r.form);
-        if (run == null || run.result != 'W' || run.count < 3) continue;
-        if (bestRun == null || run.count > bestRun.count) {
-          bestRun = run;
-          bestClub = r.clubId;
-        }
-      }
-      if (bestRun != null) {
-        items.add(
-          _streak(bestClub!, _name(clubs, bestClub), bestRun, roundDate),
-        );
-      }
-    }
-
-    for (final t in transfers.take(3)) {
-      items.add(NewsArticle.fromTransferNews(t));
-    }
-
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        SectionHeader(tr('dash.news')),
-        if (items.isEmpty)
-          Text(
-            tr('dash.news.empty'),
-            style: newsText(size: 14, color: Chalk.dim),
-          )
-        else
-          for (final a in items) _HeadlineRow(article: a),
-      ],
-    );
-  }
-
-  static NewsArticle _streak(
-    String clubId,
-    String club,
-    ({String result, int count}) run,
-    DateTime? date,
-  ) => NewsArticle.league(
-    text: tr(
-      run.result == 'W' ? 'dash.news.winStreak' : 'dash.news.loseStreak',
-      {'club': club, 'n': run.count},
-    ),
-    date: date,
-    clubIds: [clubId],
-  );
-}
-
-/// Satu berita: penanda (tebal, warna jenis) dan tanggal di kiri, judul di
-/// kanan. Ketuk untuk membuka halaman berita.
-class _HeadlineRow extends StatelessWidget {
-  const _HeadlineRow({required this.article});
-
-  final NewsArticle article;
-
-  @override
-  Widget build(BuildContext context) {
-    final a = article;
-    return InkWell(
-      onTap: () => openNewsArticle(context, a),
-      child: Container(
-        decoration: BoxDecoration(
-          border: Border(bottom: BorderSide(color: Chalk.line)),
-        ),
-        padding: const EdgeInsets.symmetric(vertical: 11),
+      child: IntrinsicHeight(
         child: Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
+            // Rel zona di tepi kiri baris.
             SizedBox(
-              width: 78,
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    a.tag,
-                    style: newsText(
-                      size: 13,
-                      bold: true,
-                      color: newsKindColor(a.kind),
-                      height: 1.3,
-                    ),
-                  ),
-                  if (a.date != null)
-                    Text(
-                      formatDate(a.date!),
-                      style: newsText(size: 11, color: Chalk.dim),
-                    ),
-                ],
+              width: 4,
+              child: ColoredBox(color: zone ?? Colors.transparent),
+            ),
+            SizedBox(
+              width: _wPos + 6,
+              child: Text(
+                started ? '$pos' : '–',
+                textAlign: TextAlign.center,
+                style: scoreStyle(size: 17, color: ink),
               ),
             ),
+            if (club != null) ClubBadge(club: club!, size: 22),
+            const SizedBox(width: 8),
             Expanded(
               child: Text(
-                a.headline,
-                style: newsText(size: 14, color: Chalk.white, height: 1.45),
-              ),
-            ),
-            Padding(
-              padding: const EdgeInsets.only(left: 4),
-              child: Icon(Icons.chevron_right, size: 18, color: Chalk.dim),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-// --- Tiket Eropa ---------------------------------------------------------------
-
-/// Siapa yang sedang memegang tiket Liga Champions, Liga Eropa, dan Liga
-/// Konferensi di tiap liga divisi puncak.
-class EuropeRaceSection extends ConsumerWidget {
-  const EuropeRaceSection({super.key, required this.ourClubId});
-
-  final String? ourClubId;
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final races = ref.watch(europeRaceProvider).valueOrNull;
-    final clubs = ref.watch(allClubsMapProvider).valueOrNull ?? const {};
-    if (races == null) return const SizedBox.shrink();
-
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        SectionHeader(tr('dash.europe')),
-        if (races.isEmpty)
-          Text(tr('dash.europe.none'), style: TextStyle(color: Chalk.dim)),
-        for (var i = 0; i < races.length; i++) ...[
-          if (i > 0) const SizedBox(height: 18),
-          _EuropeLeague(race: races[i], clubs: clubs, ourClubId: ourClubId),
-        ],
-      ],
-    );
-  }
-}
-
-class _EuropeLeague extends StatelessWidget {
-  const _EuropeLeague({
-    required this.race,
-    required this.clubs,
-    required this.ourClubId,
-  });
-
-  final EuropeRace race;
-  final Map<String, Club> clubs;
-  final String? ourClubId;
-
-  @override
-  Widget build(BuildContext context) {
-    final chaser = race.chaser;
-    final note =
-        race.preseason
-            ? tr('dash.europe.preseason')
-            : chaser == null
-            ? null
-            : race.chaserGap == 0
-            ? tr('dash.europe.chaserLevel', {'club': _name(clubs, chaser)})
-            : tr('dash.europe.chaser', {
-              'club': _name(clubs, chaser),
-              'n': race.chaserGap,
-            });
-
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        Text(
-          race.league.name,
-          style: TextStyle(
-            fontFamily: Fonts.condensed,
-            fontSize: 18,
-            fontWeight: FontWeight.w600,
-            color: Chalk.white,
-          ),
-        ),
-        const SizedBox(height: 4),
-        _SlotRow(
-          label: tr('fixtures.ucl'),
-          color: Chalk.blue,
-          ids: race.ucl,
-          clubs: clubs,
-          ourClubId: ourClubId,
-        ),
-        _SlotRow(
-          label: tr('fixtures.uel'),
-          color: Chalk.yellow,
-          ids: race.uel,
-          clubs: clubs,
-          ourClubId: ourClubId,
-        ),
-        _SlotRow(
-          label: tr('fixtures.uecl'),
-          color: Chalk.green,
-          ids: race.uecl,
-          clubs: clubs,
-          ourClubId: ourClubId,
-        ),
-        if (note != null)
-          Padding(
-            padding: const EdgeInsets.only(top: 8),
-            child: Text(note, style: TextStyle(fontSize: 13, color: Chalk.dim)),
-          ),
-      ],
-    );
-  }
-}
-
-class _SlotRow extends StatelessWidget {
-  const _SlotRow({
-    required this.label,
-    required this.color,
-    required this.ids,
-    required this.clubs,
-    required this.ourClubId,
-  });
-
-  final String label;
-  final Color color;
-  final List<String> ids;
-  final Map<String, Club> clubs;
-  final String? ourClubId;
-
-  @override
-  Widget build(BuildContext context) {
-    final accent = Theme.of(context).colorScheme.primary;
-    return Container(
-      decoration: BoxDecoration(
-        border: Border(bottom: BorderSide(color: Chalk.line)),
-      ),
-      padding: const EdgeInsets.symmetric(vertical: 8),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          SizedBox(
-            width: 100,
-            child: Padding(
-              padding: const EdgeInsets.only(top: 2, right: 8),
-              child: Text(
-                label,
+                club?.name ?? row.clubId,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
                 style: TextStyle(
-                  fontSize: 13,
-                  fontWeight: FontWeight.w600,
-                  color: color,
+                  color: ink,
+                  fontWeight: ours ? FontWeight.w700 : FontWeight.w400,
                 ),
               ),
             ),
-          ),
-          Expanded(
-            child: Wrap(
-              spacing: 10,
-              runSpacing: 6,
-              children: [
-                for (final id in ids)
-                  _ClubChip(
-                    club: clubs[id],
-                    fallback: id,
-                    ours: id == ourClubId,
-                    accent: accent,
-                  ),
-              ],
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _ClubChip extends StatelessWidget {
-  const _ClubChip({
-    required this.club,
-    required this.fallback,
-    required this.ours,
-    required this.accent,
-  });
-
-  final Club? club;
-  final String fallback;
-  final bool ours;
-  final Color accent;
-
-  @override
-  Widget build(BuildContext context) {
-    return Tooltip(
-      message: club?.name ?? fallback,
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          if (club != null) ClubBadge(club: club!, size: 20),
-          const SizedBox(width: 4),
-          Text(
-            club?.shortName ?? fallback,
-            style: scoreStyle(
-              size: 16,
-              weight: ours ? FontWeight.w700 : FontWeight.w500,
-              color: ours ? accent : Chalk.white,
-            ),
-          ),
-        ],
+            Center(child: num(gd)),
+            Center(child: num('${row.points}', strong: true)),
+          ],
+        ),
       ),
     );
   }

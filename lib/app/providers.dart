@@ -183,6 +183,14 @@ final allClubsMapProvider = FutureProvider<Map<String, Club>>((ref) async {
   return map;
 });
 
+/// Kontrak pemain satu klub (kunci: id pemain).
+final clubContractsProvider = FutureProvider.family<Map<int, Contract>, String>(
+  (ref, clubId) {
+    ref.watch(worldVersionProvider);
+    return ref.watch(playerRepositoryProvider).contractsForClub(clubId);
+  },
+);
+
 final squadProvider = FutureProvider.family<List<Player>, String>((
   ref,
   clubId,

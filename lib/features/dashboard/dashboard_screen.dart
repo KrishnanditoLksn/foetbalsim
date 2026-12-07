@@ -17,6 +17,7 @@ import '../../l10n/l10n.dart';
 import '../match/match_screen.dart';
 import '../news/news_article_screen.dart';
 import '../shell/main_shell_screen.dart';
+import '../club/club_section.dart';
 import 'home_sections.dart';
 
 /// Beranda: kepala berwarna klub, angka penting, laga berikutnya, kabar
@@ -59,8 +60,7 @@ class DashboardScreen extends ConsumerWidget {
                     const _LatestNews(),
                     const _DayNotes(),
                     if (club != null) StandingSection(club: club),
-                    if (club != null) NewsSection(club: club),
-                    EuropeRaceSection(ourClubId: clubId),
+                    if (club != null) ClubSection(club: club),
                   ],
                 ),
               ),

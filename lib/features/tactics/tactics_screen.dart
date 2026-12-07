@@ -25,7 +25,7 @@ class TacticsScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Scaffold(
     appBar: AppBar(title: Text(tr('tactics.title'))),
-    body: const TacticsView(),
+    body: const TacticsView(),  
   );
 }
 
@@ -52,6 +52,11 @@ class _TacticsViewState extends ConsumerState<TacticsView> {
     final state = ref.watch(gameStateProvider).valueOrNull;
     final clubs = ref.watch(allClubsMapProvider).valueOrNull ?? const {};
     final club = state?.clubId == null ? null : clubs[state!.clubId!];
+    final squad =
+        state?.clubId == null
+            ? const <Player>[]
+            : ref.watch(squadProvider(state!.clubId!)).valueOrNull ??
+                const <Player>[];
 
     return lineup.when(
       skipLoadingOnReload: true,
@@ -115,6 +120,15 @@ class _TacticsViewState extends ConsumerState<TacticsView> {
         );
 
         final shownFormation = isIp ? ipFormation : effectiveOop;
+
+        final usedIds = {
+          for (final p in l.starters) p.id,
+          for (final p in l.bench) p.id,
+        };
+        final reserves = [
+          for (final p in squad)
+            if (!usedIds.contains(p.id)) p,
+        ]..sort((a, b) => b.currentAbility.compareTo(a.currentAbility));
 
         return ListView(
           padding: const EdgeInsets.only(top: 16, bottom: 24),
@@ -347,6 +361,33 @@ class _TacticsViewState extends ConsumerState<TacticsView> {
                       lineup: l,
                     ),
               ),
+            if (reserves.isNotEmpty) ...[
+              Padding(
+                padding: pad,
+                child: SectionHeader(
+                  tr('tactics.reserves', {'n': reserves.length}),
+                ),
+              ),
+              for (final p in reserves)
+                PlayerListCard(
+                  key: Key('tactics_reserve_${p.id}'),
+                  player: p,
+                  leading: const _SlotLabel('R', muted: true),
+                  onTap:
+                      () => _tapReserve(
+                        reserve: p,
+                        ipFormation: ipFormation,
+                        oopFormation: oopFormation,
+                        oopSlotOrder: oopSlotOrder,
+                        mentality: mentality,
+                        ipTransition: ipTransition,
+                        oopTransition: oopTransition,
+                        ipInstructions: ipInstructions,
+                        oopInstructions: oopInstructions,
+                        lineup: l,
+                      ),
+                ),
+            ],
           ],
         );
       },
@@ -687,6 +728,42 @@ class _TacticsViewState extends ConsumerState<TacticsView> {
       oopInstructions: oopInstructions,
       starters: starters,
       bench: bench,
+    );
+  }
+
+  void _tapReserve({
+    required Player reserve,
+    required Formation ipFormation,
+    required Formation? oopFormation,
+    required List<int> oopSlotOrder,
+    required Mentality mentality,
+    required IpTransition ipTransition,
+    required OopTransition oopTransition,
+    required List<PlayerIpInstruction> ipInstructions,
+    required List<PlayerOopInstruction> oopInstructions,
+    required ({List<Player> starters, List<Player> bench}) lineup,
+  }) {
+    final sel = _selected;
+    if (sel == null) {
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(tr('tactics.pickStarterFirst'))));
+      return;
+    }
+    final starters = [...lineup.starters];
+    starters[sel] = reserve;
+    setState(() => _selected = null);
+    _saveFull(
+      formation: ipFormation,
+      oopFormation: oopFormation,
+      oopSlotOrder: oopSlotOrder,
+      mentality: mentality,
+      ipTransition: ipTransition,
+      oopTransition: oopTransition,
+      ipInstructions: ipInstructions,
+      oopInstructions: oopInstructions,
+      starters: starters,
+      bench: lineup.bench,
     );
   }
 

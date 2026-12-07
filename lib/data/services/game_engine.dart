@@ -779,6 +779,39 @@ class GameEngine {
 
   Future<void> markRead(int id) => _inbox.markRead(id);
 
+  /// Menambah/mengurangi anggaran transfer dan gaji klub (€K). Anggaran
+  /// transfer tidak boleh melebihi saldo dan gaji tidak boleh turun di bawah
+  /// total gaji kontrak yang berjalan.
+  Future<void> adjustBudgets(
+    String clubId, {
+    int transferDelta = 0,
+    int wageDelta = 0,
+  }) async {
+    final row =
+        await (_db.select(_db.clubs)
+          ..where((t) => t.id.equals(clubId))).getSingleOrNull();
+    if (row == null) return;
+    final contracts =
+        await (_db.select(_db.contracts)
+          ..where((t) => t.clubId.equals(clubId))).get();
+    final wageBill = contracts.fold<int>(0, (s, c) => s + c.wage);
+
+    var transfer = row.transferBudget + transferDelta;
+    if (transferDelta > 0) {
+      transfer = math.min(transfer, math.max(row.balance, row.transferBudget));
+    }
+    var wage = row.wageBudget + wageDelta;
+    if (wageDelta < 0) {
+      wage = math.max(wage, math.min(wageBill, row.wageBudget));
+    }
+    await (_db.update(_db.clubs)..where((t) => t.id.equals(clubId))).write(
+      ClubsCompanion(
+        transferBudget: Value(math.max(0, transfer)),
+        wageBudget: Value(math.max(0, wage)),
+      ),
+    );
+  }
+
   Future<List<InboxMessage>> inbox() => _inbox.all();
 
   // --- Helper: pesan otomatis -------------------------------------------------
