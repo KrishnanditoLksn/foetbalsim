@@ -4,12 +4,19 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../app/game_actions.dart';
 import '../../app/providers.dart';
 import '../../app/router.dart';
-import '../../core/utils/date_format.dart';
+import '../../app/theme.dart';
+import '../../core/widgets/futbol_ui.dart';
+import '../../core/widgets/nation_flag.dart';
+import '../../data/database/app_database.dart' show NegotiationSessionRow;
 import '../../domain/finance/money_label.dart';
 import '../../domain/generators/world_generator.dart';
 import '../../domain/models/transfer_models.dart';
+import '../../domain/transfer/agent_negotiator.dart';
 import '../../domain/transfer/transfer_rules.dart';
 import '../../domain/transfer/transfer_window.dart';
+import '../../l10n/l10n.dart';
+import '../news/news_article.dart';
+import '../news/news_article_screen.dart';
 import '../player_search/player_search_view.dart';
 import 'transfer_flow.dart';
 
@@ -34,20 +41,27 @@ class TransferScreen extends ConsumerWidget {
       initialIndex: initialTab,
       child: Scaffold(
         appBar: AppBar(
-          title: const Text('Pasar Transfer'),
+          title: Text(tr('transfer.title')),
           bottom: TabBar(
             isScrollable: true,
+            // Tanpa celah awal bawaan Material 3 untuk tab yang bisa digeser.
+            tabAlignment: TabAlignment.start,
             tabs: [
-              const Tab(text: 'Bursa Hari Ini'),
-              const Tab(text: 'Cari Pemain'),
-              const Tab(text: 'Shortlist'),
-              Tab(text: active == 0 ? 'Negosiasi' : 'Negosiasi ($active)'),
-              const Tab(text: 'Riwayat'),
+              Tab(text: tr('transfer.tabToday')),
+              Tab(text: tr('search.title')),
+              Tab(text: tr('player.shortlist')),
+              Tab(
+                text:
+                    active == 0
+                        ? tr('transfer.tabNegotiations')
+                        : '${tr('transfer.tabNegotiations')} ($active)',
+              ),
+              Tab(text: tr('transfer.tabHistory')),
             ],
           ),
           actions: [
             IconButton(
-              tooltip: 'Cari pemain layar penuh',
+              tooltip: tr('transfer.searchFullscreen'),
               icon: const Icon(Icons.open_in_new),
               onPressed:
                   () => Navigator.of(context).pushNamed(AppRoutes.playerSearch),
@@ -81,40 +95,77 @@ class _WindowBanner extends StatelessWidget {
   final TransferWindowStatus status;
   final DateTime now;
 
+  static String get _rules => tr('transfer.rules', {
+    'moves': TransferRules.maxMovesPerWindow,
+    'min': TransferRules.minSquad,
+    'max': TransferRules.maxSquad,
+  });
+
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final open = status.isOpen;
     final deadline = TransferWindow.isDeadlineDay(now);
-    final text =
+    final color =
+        deadline
+            ? Chalk.red
+            : open
+            ? Chalk.green
+            : theme.colorScheme.onSurfaceVariant;
+    final daysLeft = open ? status.closesOn!.difference(now).inDays : 0;
+    final title =
+        deadline
+            ? tr('transfer.deadlineDay')
+            : open
+            ? tr('transfer.openDaysLeft', {'n': daysLeft})
+            : tr('transfer.closed');
+    final detail =
         open
-            ? 'Bursa BUKA · sisa ${status.closesOn!.difference(now).inDays} hari '
-                '(tutup ${formatDate(status.closesOn!)})'
-            : 'Bursa TUTUP · dibuka kembali ${formatDate(status.nextOpensOn!)}';
-    return Card(
-      margin: const EdgeInsets.fromLTRB(12, 12, 12, 4),
-      color:
-          deadline
-              ? theme.colorScheme.errorContainer
-              : open
-              ? theme.colorScheme.tertiaryContainer
-              : theme.colorScheme.surfaceContainerHighest,
-      child: ListTile(
-        dense: true,
-        leading: Icon(
-          deadline
-              ? Icons.alarm
-              : open
-              ? Icons.lock_open
-              : Icons.lock_clock,
-        ),
-        title: Text(deadline ? 'DEADLINE DAY · $text' : text),
-        subtitle: const Text(
-          'Jendela Eropa: 1 Juli – 31 Agustus dan 1–31 Januari. '
-          'Maks ${TransferRules.maxMovesPerWindow} masuk & '
-          '${TransferRules.maxMovesPerWindow} keluar per jendela, skuad '
-          '${TransferRules.minSquad}–${TransferRules.maxSquad} pemain.',
-        ),
+            ? tr('transfer.closesOn', {'date': formatDate(status.closesOn!)})
+            : tr('transfer.reopensOn', {
+              'date': formatDate(status.nextOpensOn!),
+            });
+    return Container(
+      margin: const EdgeInsets.fromLTRB(16, 12, 16, 4),
+      padding: const EdgeInsets.fromLTRB(12, 6, 4, 6),
+      decoration: BoxDecoration(
+        border: Border(left: BorderSide(color: color, width: 4)),
+      ),
+      child: Row(
+        children: [
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  title,
+                  style: TextStyle(color: color, fontWeight: FontWeight.w700),
+                ),
+                Text(detail, style: theme.textTheme.bodySmall),
+              ],
+            ),
+          ),
+          IconButton(
+            tooltip: tr('transfer.rulesTitle'),
+            visualDensity: VisualDensity.compact,
+            icon: const Icon(Icons.info_outline, size: 18),
+            onPressed:
+                () => showDialog<void>(
+                  context: context,
+                  builder:
+                      (ctx) => AlertDialog(
+                        title: Text(tr('transfer.rulesTitle')),
+                        content: Text(_rules),
+                        actions: [
+                          TextButton(
+                            onPressed: () => Navigator.pop(ctx),
+                            child: Text(tr('common.close')),
+                          ),
+                        ],
+                      ),
+                ),
+          ),
+        ],
       ),
     );
   }
@@ -142,14 +193,10 @@ class _MarketTab extends ConsumerWidget {
       error: (e, _) => Center(child: Text('$e')),
       data: (list) {
         if (list.isEmpty) {
-          return const Center(
+          return Center(
             child: Padding(
-              padding: EdgeInsets.all(24),
-              child: Text(
-                'Belum ada berita bursa. Rumor dan transfer muncul setiap hari '
-                'selama jendela transfer buka.',
-                textAlign: TextAlign.center,
-              ),
+              padding: const EdgeInsets.all(24),
+              child: Text(tr('transfer.noNews'), textAlign: TextAlign.center),
             ),
           );
         }
@@ -160,19 +207,47 @@ class _MarketTab extends ConsumerWidget {
             day = n.date;
             items.add(
               Padding(
-                padding: const EdgeInsets.fromLTRB(16, 12, 16, 4),
+                padding: const EdgeInsets.fromLTRB(20, 16, 20, 4),
                 child: Text(
-                  n.date == now ? 'Hari ini' : formatDate(n.date),
-                  style: Theme.of(context).textTheme.titleSmall,
+                  n.date == now ? tr('dash.today') : formatDate(n.date),
+                  style: newsText(size: 14, bold: true, color: Chalk.white),
                 ),
               ),
             );
           }
+          final kindColor = newsKindColor(n.kind);
           items.add(
-            ListTile(
-              dense: true,
-              leading: Icon(_iconOf(n.kind)),
-              title: Text(n.body),
+            InkWell(
+              onTap:
+                  () =>
+                      openNewsArticle(context, NewsArticle.fromTransferNews(n)),
+              child: Container(
+                padding: const EdgeInsets.fromLTRB(20, 11, 12, 11),
+                decoration: BoxDecoration(
+                  border: Border(bottom: BorderSide(color: Chalk.line)),
+                ),
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Padding(
+                      padding: const EdgeInsets.only(top: 1),
+                      child: Icon(_iconOf(n.kind), size: 20, color: kindColor),
+                    ),
+                    const SizedBox(width: 14),
+                    Expanded(
+                      child: Text(
+                        trText(n.body),
+                        style: newsText(
+                          size: 14,
+                          color: Chalk.white,
+                          height: 1.45,
+                        ),
+                      ),
+                    ),
+                    Icon(Icons.chevron_right, size: 20, color: Chalk.dim),
+                  ],
+                ),
+              ),
             ),
           );
         }
@@ -194,13 +269,14 @@ class _ShortlistTab extends ConsumerWidget {
       loading: () => const Center(child: CircularProgressIndicator()),
       error: (e, _) => Center(child: Text('$e')),
       data: (set) {
-        final list = (rows.valueOrNull ?? const <PlayerSearchRow>[])
-            .where((r) => set.contains(r.player.id))
-            .toList();
+        final list =
+            (rows.valueOrNull ?? const <PlayerSearchRow>[])
+                .where((r) => set.contains(r.player.id))
+                .toList();
         if (list.isEmpty) {
-          return const Center(
+          return Center(
             child: Text(
-              'Shortlist kosong. Tambahkan pemain dari Cari Pemain.',
+              tr('transfer.shortlistEmpty'),
               textAlign: TextAlign.center,
             ),
           );
@@ -213,14 +289,26 @@ class _ShortlistTab extends ConsumerWidget {
                     () => Navigator.of(
                       context,
                     ).pushNamed(AppRoutes.player, arguments: r.player.id),
-                title: Text(r.player.fullName),
+                title: Row(
+                  children: [
+                    NationFlag(r.player.nationality, height: 12),
+                    const SizedBox(width: 7),
+                    Expanded(
+                      child: Text(
+                        r.player.fullName,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    ),
+                  ],
+                ),
                 subtitle: Text(
                   '${r.player.position.label} · ${r.clubName} · '
                   'CA ${r.player.currentAbility} · '
                   '${moneyLabel(r.player.marketValue)}',
                 ),
                 trailing: IconButton(
-                  tooltip: 'Hapus dari shortlist',
+                  tooltip: tr('transfer.removeShortlist'),
                   icon: const Icon(Icons.bookmark_remove),
                   onPressed:
                       () => GameActions.run(
@@ -247,6 +335,8 @@ class _NegotiationTab extends ConsumerWidget {
     final rows = ref.watch(playerSearchRowsProvider).valueOrNull ?? const [];
     final clubs = ref.watch(allClubsMapProvider).valueOrNull ?? const {};
     final ourId = ref.watch(gameStateProvider).valueOrNull?.clubId;
+    final sessions =
+        ref.watch(activeNegotiationsProvider).valueOrNull ?? const {};
     final names = {for (final r in rows) r.player.id: r.player.fullName};
 
     return offers.when(
@@ -255,12 +345,11 @@ class _NegotiationTab extends ConsumerWidget {
       error: (e, _) => Center(child: Text('$e')),
       data: (list) {
         if (list.isEmpty || ourId == null) {
-          return const Center(
+          return Center(
             child: Padding(
-              padding: EdgeInsets.all(24),
+              padding: const EdgeInsets.all(24),
               child: Text(
-                'Belum ada negosiasi. Ajukan tawaran dari detail pemain saat '
-                'jendela transfer buka.',
+                tr('transfer.noNegotiations'),
                 textAlign: TextAlign.center,
               ),
             ),
@@ -271,8 +360,10 @@ class _NegotiationTab extends ConsumerWidget {
 
         Widget card(TransferOffer o) {
           final incoming = o.toClubId == ourId;
-          final other = clubs[incoming ? o.fromClubId : o.toClubId]?.name ?? '-';
-          final name = names[o.playerId] ?? 'Pemain #${o.playerId}';
+          final other =
+              clubs[incoming ? o.fromClubId : o.toClubId]?.name ?? '-';
+          final name =
+              names[o.playerId] ?? tr('transfer.playerN', {'n': o.playerId});
           return Card(
             margin: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
             child: Padding(
@@ -282,7 +373,10 @@ class _NegotiationTab extends ConsumerWidget {
                 children: [
                   Row(
                     children: [
-                      Icon(incoming ? Icons.call_received : Icons.call_made, size: 18),
+                      Icon(
+                        incoming ? Icons.call_received : Icons.call_made,
+                        size: 18,
+                      ),
                       const SizedBox(width: 8),
                       Expanded(
                         child: InkWell(
@@ -297,27 +391,34 @@ class _NegotiationTab extends ConsumerWidget {
                           ),
                         ),
                       ),
-                      Chip(
-                        label: Text(o.status.label),
-                        visualDensity: VisualDensity.compact,
+                      StatusBadge(
+                        offerStatusLabel(o, ourId),
+                        color: offerStatusColor(o.status),
                       ),
                     ],
                   ),
                   Text(
-                    '${incoming ? 'Tawaran dari' : 'Ke'} $other · '
+                    '${incoming ? tr('transfer.offerFrom', {'club': other}) : tr('transfer.offerTo', {'club': other})} · '
                     '${formatDate(o.createdDate)}',
                   ),
                   Text(offerSummary(o)),
                   if (o.reason != null)
                     Text(
-                      o.reason!,
+                      trText(o.reason),
                       style: TextStyle(
                         color: Theme.of(context).colorScheme.error,
                       ),
                     ),
+                  if (o.isActive && sessions[o.id] != null)
+                    _SessionLine(session: sessions[o.id]!),
                   if (o.isActive) ...[
                     const SizedBox(height: 4),
-                    OfferActions(offer: o, ourClubId: ourId, playerName: name),
+                    OfferActions(
+                      offer: o,
+                      ourClubId: ourId,
+                      playerName: name,
+                      session: sessions[o.id],
+                    ),
                   ],
                 ],
               ),
@@ -328,18 +429,48 @@ class _NegotiationTab extends ConsumerWidget {
         return ListView(
           padding: const EdgeInsets.only(bottom: 16),
           children: [
-            _SectionTitle('Berjalan (${active.length})'),
+            _SectionTitle(tr('transfer.active', {'n': active.length})),
             if (active.isEmpty)
-              const Padding(
-                padding: EdgeInsets.symmetric(horizontal: 16),
-                child: Text('Tidak ada negosiasi berjalan.'),
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 16),
+                child: Text(tr('transfer.noneActive')),
               ),
             for (final o in active) card(o),
-            if (done.isNotEmpty) _SectionTitle('Selesai (${done.length})'),
+            if (done.isNotEmpty)
+              _SectionTitle(tr('transfer.done', {'n': done.length})),
             for (final o in done) card(o),
           ],
         );
       },
+    );
+  }
+}
+
+/// Status sesi Ruang Negosiasi yang ditinggal: apa yang dirundingkan dan
+/// sisa kesabaran agen.
+class _SessionLine extends StatelessWidget {
+  const _SessionLine({required this.session});
+
+  final NegotiationSessionRow session;
+
+  @override
+  Widget build(BuildContext context) {
+    final patience = session.patience;
+    final color = switch (AgentNegotiator.levelOf(patience)) {
+      PatienceLevel.open => Chalk.green,
+      PatienceLevel.impatient => Chalk.yellow,
+      _ => Chalk.red,
+    };
+    final key =
+        session.mode == NegotiationMode.contract.name
+            ? 'transfer.bargainContract'
+            : 'transfer.bargainFee';
+    return Padding(
+      padding: const EdgeInsets.only(top: 4),
+      child: Text(
+        tr(key, {'n': patience}),
+        style: TextStyle(color: color, fontWeight: FontWeight.w600),
+      ),
     );
   }
 }
@@ -369,9 +500,7 @@ class _HistoryTab extends ConsumerWidget {
       error: (e, _) => Center(child: Text('$e')),
       data: (list) {
         if (list.isEmpty) {
-          return const Center(
-            child: Text('Belum ada transfer di liga. Tunggu jendela dibuka.'),
-          );
+          return Center(child: Text(tr('transfer.noHistory')));
         }
         return ListView(
           children: [

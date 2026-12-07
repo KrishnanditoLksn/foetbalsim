@@ -1,3 +1,4 @@
+import '../../l10n/l10n.dart';
 import 'club_ai_profile.dart';
 
 /// Keputusan klub penjual atas sebuah tawaran.
@@ -16,35 +17,31 @@ class NegotiationResult {
 /// - 70–99%: counter-offer (mendekati harga minta sesuai `negotiationSkill`).
 /// - ≥ harga minta: diterima.
 /// - Pemain inti tanpa pengganti: butuh ≥ 110% harga minta.
-/// - Ronde kedua (tawaran final setelah counter): hanya diterima bila ≥ 97%
-///   dari [ask]. Untuk tawaran user, [ask] diisi nilai kontra penjual.
+///
+/// Untuk tawaran user, hasil `counter` membuka Ruang Negosiasi
+/// (`AgentNegotiator`); [NegotiationResult.counterFee] hanya dipakai bursa
+/// antar-klub AI.
 abstract final class NegotiationAi {
   static NegotiationResult evaluate({
     required int offer,
     required int ask,
     required ClubAiProfile seller,
     required bool isIndispensable,
-    int round = 1,
   }) {
     final ratio = offer / ask;
-    if (round >= 2) {
-      if (ratio >= 0.97) return const NegotiationResult(NegotiationVerdict.accept);
-      return const NegotiationResult(
-        NegotiationVerdict.reject,
-        reason: 'Kami tidak menurunkan harga lagi.',
-      );
-    }
     if (isIndispensable && ratio < 1.1) {
       return NegotiationResult(
         NegotiationVerdict.reject,
-        reason: 'Pemain inti, tidak dijual di bawah '
-            '${_fmt((ask * 1.1).round())}.',
+        reason:
+            Msg('reason.indispensable', {
+              'fee': Msg.money((ask * 1.1).round()),
+            }).encode(),
       );
     }
     if (ratio < 0.7) {
-      return const NegotiationResult(
+      return NegotiationResult(
         NegotiationVerdict.reject,
-        reason: 'Tawaran terlalu rendah.',
+        reason: const Msg('reason.tooLow').encode(),
       );
     }
     if (ratio >= 1.0) return const NegotiationResult(NegotiationVerdict.accept);
@@ -53,8 +50,4 @@ abstract final class NegotiationAi {
     final counter = (ask * closeness).round();
     return NegotiationResult(NegotiationVerdict.counter, counterFee: counter);
   }
-
-  static String _fmt(int k) => k >= 1000
-      ? '€${(k / 1000).toStringAsFixed(1)} jt'
-      : '€$k rb';
 }

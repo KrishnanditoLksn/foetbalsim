@@ -5,6 +5,20 @@ import 'package:flutter/material.dart';
 
 import 'pitch_animator.dart';
 
+/// Indikator visual opsional instruksi taktik pada [PitchDot] (papan taktik).
+enum PitchDotIndicator {
+  none,
+  holdPosition,
+  getForward,
+  cutInside,
+  stayWide,
+  playmaker,
+  holdBlock,
+  pressMore,
+  markTighter,
+  stayForward,
+}
+
 /// Satu titik pemain yang siap digambar. Koordinat ternormalisasi 0–1
 /// (x sepanjang lapangan, y selebar lapangan).
 class PitchDot {
@@ -15,6 +29,7 @@ class PitchDot {
     required this.stroke,
     required this.label,
     this.name,
+    this.indicator = PitchDotIndicator.none,
   });
 
   final double x;
@@ -23,6 +38,7 @@ class PitchDot {
   final Color stroke;
   final String label; // nomor punggung
   final String? name; // ditampilkan bila pemain sedang menguasai bola
+  final PitchDotIndicator indicator;
 }
 
 /// Lapangan 105 m × 68 m dengan titik pemain dan bola.
@@ -101,11 +117,34 @@ class Pitch2DPainter extends CustomPainter {
     }
   }
 
+  /// Mencari indeks titik terdekat yang diketuk di papan taktik (null bila
+  /// di luar radius sentuh).
+  static int? hitTestDot(Offset localPos, Size size, List<PitchDot> dots) {
+    final hitRadius = math.max(size.height * 0.085, 20.0);
+    final maxDistSq = hitRadius * hitRadius;
+    int? bestIdx;
+    var bestDistSq = maxDistSq;
+    for (var i = 0; i < dots.length; i++) {
+      final c = Offset(dots[i].x * size.width, dots[i].y * size.height);
+      final dx = localPos.dx - c.dx;
+      final dy = localPos.dy - c.dy;
+      final dSq = dx * dx + dy * dy;
+      if (dSq <= bestDistSq) {
+        bestDistSq = dSq;
+        bestIdx = i;
+      }
+    }
+    return bestIdx;
+  }
+
   static void drawDots(Canvas canvas, Size size, List<PitchDot> dots) {
     final r = size.height * 0.035;
     final shadow = Paint()..color = Colors.black.withValues(alpha: 0.25);
     for (final d in dots) {
       final c = Offset(d.x * size.width, d.y * size.height);
+      if (d.indicator != PitchDotIndicator.none) {
+        _drawIndicator(canvas, c, r, d.y, d.indicator);
+      }
       canvas.drawCircle(c + const Offset(0, 1), r, shadow);
       canvas.drawCircle(c, r, Paint()..color = d.fill);
       canvas.drawCircle(
@@ -129,6 +168,124 @@ class Pitch2DPainter extends CustomPainter {
         );
       }
     }
+  }
+
+  static void _drawIndicator(
+    Canvas canvas,
+    Offset c,
+    double r,
+    double normY,
+    PitchDotIndicator indicator,
+  ) {
+    final arrowPaint =
+        Paint()
+          ..color = const Color(0xFFFDE047)
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = math.max(1.5, r * 0.22)
+          ..strokeCap = StrokeCap.round
+          ..strokeJoin = StrokeJoin.round;
+
+    switch (indicator) {
+      case PitchDotIndicator.none:
+        return;
+      case PitchDotIndicator.getForward:
+      case PitchDotIndicator.stayForward:
+        _drawArrow(
+          canvas,
+          c + Offset(r * 1.15, 0),
+          c + Offset(r * 2.5, 0),
+          r * 0.55,
+          arrowPaint,
+        );
+      case PitchDotIndicator.pressMore:
+        final pressPaint =
+            Paint()
+              ..color = const Color(0xFFFF8A65)
+              ..style = PaintingStyle.stroke
+              ..strokeWidth = math.max(1.6, r * 0.24)
+              ..strokeCap = StrokeCap.round
+              ..strokeJoin = StrokeJoin.round;
+        _drawArrow(
+          canvas,
+          c + Offset(r * 1.1, 0),
+          c + Offset(r * 2.6, 0),
+          r * 0.6,
+          pressPaint,
+        );
+      case PitchDotIndicator.cutInside:
+        final dirY = normY < 0.5 ? 1.0 : -1.0;
+        _drawArrow(
+          canvas,
+          c + Offset(r * 0.85, dirY * r * 0.85),
+          c + Offset(r * 2.1, dirY * r * 2.1),
+          r * 0.55,
+          arrowPaint,
+        );
+      case PitchDotIndicator.stayWide:
+        final dirY = normY < 0.5 ? -1.0 : 1.0;
+        _drawArrow(
+          canvas,
+          c + Offset(0, dirY * r * 1.15),
+          c + Offset(0, dirY * r * 2.45),
+          r * 0.55,
+          arrowPaint,
+        );
+      case PitchDotIndicator.holdPosition:
+      case PitchDotIndicator.holdBlock:
+        final p =
+            Paint()
+              ..color = const Color(0xFF93C5FD)
+              ..style = PaintingStyle.stroke
+              ..strokeWidth = math.max(1.8, r * 0.24)
+              ..strokeCap = StrokeCap.round;
+        final x = c.dx - r * 1.55;
+        canvas.drawLine(
+          Offset(x, c.dy - r * 0.75),
+          Offset(x, c.dy + r * 0.75),
+          p,
+        );
+        canvas.drawLine(Offset(x, c.dy), Offset(c.dx - r * 1.05, c.dy), p);
+      case PitchDotIndicator.playmaker:
+        canvas.drawCircle(
+          c,
+          r * 1.42,
+          Paint()
+            ..color = const Color(0xFFFDE047)
+            ..style = PaintingStyle.stroke
+            ..strokeWidth = math.max(1.5, r * 0.22),
+        );
+      case PitchDotIndicator.markTighter:
+        canvas.drawCircle(
+          c,
+          r * 1.45,
+          Paint()
+            ..color = const Color(0xFFFF8A65)
+            ..style = PaintingStyle.stroke
+            ..strokeWidth = math.max(1.6, r * 0.22),
+        );
+    }
+  }
+
+  static void _drawArrow(
+    Canvas canvas,
+    Offset from,
+    Offset to,
+    double headLen,
+    Paint paint,
+  ) {
+    canvas.drawLine(from, to, paint);
+    final angle = math.atan2(to.dy - from.dy, to.dx - from.dx);
+    const spread = 0.55;
+    final p1 = Offset(
+      to.dx - headLen * math.cos(angle - spread),
+      to.dy - headLen * math.sin(angle - spread),
+    );
+    final p2 = Offset(
+      to.dx - headLen * math.cos(angle + spread),
+      to.dy - headLen * math.sin(angle + spread),
+    );
+    canvas.drawLine(to, p1, paint);
+    canvas.drawLine(to, p2, paint);
   }
 
   static void drawBall(Canvas canvas, Size size, double x, double y) {
@@ -192,10 +349,8 @@ class Pitch2DPainter extends CustomPainter {
 /// Painter laga live. Digambar ulang langsung oleh [PitchAnimator] lewat
 /// `repaint`, sehingga widget tree tidak dibangun ulang tiap frame.
 class LivePitchPainter extends CustomPainter {
-  LivePitchPainter({
-    required this.animator,
-    required this.toDot,
-  }) : super(repaint: animator);
+  LivePitchPainter({required this.animator, required this.toDot})
+    : super(repaint: animator);
 
   final PitchAnimator animator;
 
@@ -218,8 +373,7 @@ class LivePitchPainter extends CustomPainter {
     canvas.drawPicture(_field!);
 
     final dots = [
-      for (final p in animator.poses)
-        toDot(p, p.dot.index == animator.carrier),
+      for (final p in animator.poses) toDot(p, p.dot.index == animator.carrier),
     ];
     Pitch2DPainter.drawDots(canvas, size, dots);
     Pitch2DPainter.drawBall(canvas, size, animator.ballX, animator.ballY);

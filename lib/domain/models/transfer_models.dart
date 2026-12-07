@@ -1,3 +1,4 @@
+import '../../l10n/l10n.dart';
 import '../enums/position.dart';
 import '../enums/transfer.dart';
 import 'game_models.dart';
@@ -14,7 +15,6 @@ class TransferOffer {
     required this.status,
     required this.createdDate,
     required this.responseDate,
-    this.round = 1,
     this.installmentYears = 1,
     this.sellOnPct = 0,
     this.reason,
@@ -29,9 +29,6 @@ class TransferOffer {
   final DateTime createdDate;
   final DateTime? responseDate;
 
-  /// 1 = tawaran, 2 = kontra-tawaran penjual, 3 = tawaran final.
-  final int round;
-
   /// 1 = dibayar langsung; 2 atau 3 = dicicil per tahun.
   final int installmentYears;
 
@@ -40,6 +37,9 @@ class TransferOffer {
 
   /// Alasan penolakan atau kegagalan (bila ada).
   final String? reason;
+
+  /// Tawaran dari klub lain untuk pemain [ourClubId] (kita penjual).
+  bool isIncomingFor(String ourClubId) => toClubId == ourClubId;
 
   /// Negosiasi masih berjalan (termasuk menunggu jawaban atas kontra).
   bool get isActive =>
@@ -54,11 +54,15 @@ class TransferNewsItem {
     required this.date,
     required this.kind,
     required this.body,
+    this.clubIds = const [],
   });
 
   final DateTime date;
   final String kind; // rumour / deal / offer / deadline
   final String body;
+
+  /// Klub yang terlibat (mis. penjual lalu pembeli), urut seperti disimpan.
+  final List<String> clubIds;
 }
 
 /// Klub yang berminat pada seorang pemain (README_FASE3 B.10.6).
@@ -99,25 +103,24 @@ class TransferRecord {
 }
 
 enum PlayerSearchStatus {
-  all('Semua'),
-  forSale('Daftar Jual'),
-  expiringSoon('Kontrak Habis ≤ 6 Bln'),
-  freeAgent('Agen Bebas');
+  all,
+  forSale,
+  expiringSoon,
+  freeAgent;
 
-  const PlayerSearchStatus(this.label);
-  final String label;
+  String get label => tr('searchStatus.$name');
 }
 
 enum PlayerSort {
-  ca('CA'),
-  pa('PA'),
-  age('Usia'),
-  marketValue('Nilai Pasar'),
-  wage('Gaji'),
-  name('Nama');
+  ca,
+  pa,
+  age,
+  marketValue,
+  wage,
+  name;
 
-  const PlayerSort(this.label);
-  final String label;
+  // `this.` wajib: nilai enum `name` di atas menutupi getter `Enum.name`.
+  String get label => tr('playerSort.${this.name}');
 }
 
 /// Filter pencarian pemain. Nilai null = tidak dibatasi.

@@ -10,16 +10,20 @@ import '../models/player_attributes.dart';
 import '../season/season_calendar.dart';
 import 'current_ability.dart';
 import 'name_pool.dart';
+import 'real_roster.dart';
 
-/// Membangun dunia (klub asli + pemain fiktif) dari seed JSON dan satu angka seed.
+/// Membangun dunia dari seed JSON dan satu angka seed: klub dari seed, pemain
+/// dari roster sungguhan (nama plesetan, bagian `rosters`) bila ada, sisanya
+/// pemain fiktif.
 ///
 /// Fungsi ini murni (tanpa I/O, tanpa Flutter) sehingga aman dijalankan di
 /// isolate. Seed sama + JSON sama = [WorldBlueprint] identik.
 abstract final class WorldGenerator {
   /// Tanggal save pertama dibuat: 15 Agustus 2026 (musim 2026/27), diambil
   /// dari kalender musim agar tidak ada tahun yang di-hardcode di sini.
-  static final DateTime seasonStart =
-      SeasonCalendar.careerStart(SeasonCalendar.firstSeasonYear);
+  static final DateTime seasonStart = SeasonCalendar.careerStart(
+    SeasonCalendar.firstSeasonYear,
+  );
 
   /// Komposisi skuad per klub: 3 GK, 8 bek, 8 gelandang, 6 penyerang (= 25).
   static const List<Position> squadTemplate = [
@@ -98,15 +102,17 @@ abstract final class WorldGenerator {
         ),
     ];
 
+    final leagueNation = {for (final l in leagues) l.id: l.nationId};
+
     final players = <Player>[];
     final contracts = <Contract>[];
     var nextId = 1;
 
+    final rosters = RosterEntry.parseAll(root['rosters']);
+
     for (final club in clubs) {
-      final squad = <_Draft>[];
-      for (final position in squadTemplate) {
-        squad.add(_draftPlayer(rng, club, position));
-      }
+      final nationId = leagueNation[club.leagueId] ?? 'ESP';
+      final squad = _squadFor(rng, club, nationId, rosters[club.id]);
 
       // Peringkat berdasarkan CA menentukan peran di skuad.
       final ranked = [...squad]
@@ -163,10 +169,93 @@ abstract final class WorldGenerator {
 
   // --- Pemain -----------------------------------------------------------------
 
-  static _Draft _draftPlayer(SeededRandom rng, Club club, Position position) {
+  /// Skuad 25 pemain: pemain roster sungguhan lebih dulu, lalu slot sisa
+  /// diisi pemain buatan mengikuti [squadTemplate] (3 GK, 8 bek, 8 gelandang,
+  /// 6 penyerang) supaya komposisinya tetap seimbang.
+  static List<_Draft> _squadFor(
+    SeededRandom rng,
+    Club club,
+    String nationId,
+    List<RosterEntry>? roster,
+  ) {
+    final size = squadTemplate.length;
+    if (roster == null || roster.isEmpty) {
+      return [
+        for (final position in squadTemplate)
+          _draftPlayer(rng, club, position, nationId),
+      ];
+    }
+
+    // Lebih dari 25: simpan level tertinggi.
+    final real = [...roster]
+      ..sort((a, b) => a.level.index.compareTo(b.level.index));
+    final squad = [for (final r in real.take(size)) _draftReal(rng, r)];
+
+    final quota = <PositionGroup, int>{};
+    for (final p in squadTemplate) {
+      quota[p.group] = (quota[p.group] ?? 0) + 1;
+    }
+    final used = <PositionGroup, int>{};
+    for (final d in squad) {
+      used[d.position.group] = (used[d.position.group] ?? 0) + 1;
+    }
+    for (final position in squadTemplate) {
+      if (squad.length >= size) break;
+      final g = position.group;
+      if ((used[g] ?? 0) >= quota[g]!) continue;
+      used[g] = (used[g] ?? 0) + 1;
+      squad.add(_draftPlayer(rng, club, position, nationId));
+    }
+    // Kelompok yang kelebihan pemain asli bisa membuat skuad masih kurang.
+    for (var i = 0; squad.length < size; i++) {
+      squad.add(
+        _draftPlayer(
+          rng,
+          club,
+          squadTemplate[i % squadTemplate.length],
+          nationId,
+        ),
+      );
+    }
+    return squad;
+  }
+
+  /// Pemain dari roster sungguhan: nama, posisi, umur, dan negara dari data;
+  /// atribut diturunkan dari [RosterLevel].
+  static _Draft _draftReal(SeededRandom rng, RosterEntry r) {
+    final age = (SeasonCalendar.firstSeasonYear - r.birthYear).clamp(16, 42);
+    final quality = r.level.quality + rng.gaussian(stdDev: 0.5);
+    final values = <Attribute, int>{
+      for (final a in Attribute.values)
+        a: _attributeValue(rng, r.position, a, quality),
+    };
+    final attributes = PlayerAttributes(values);
+    final ca = CurrentAbility.compute(r.position, attributes);
+    return _Draft(
+      firstName: r.firstName,
+      lastName: r.lastName,
+      age: age,
+      nationality: r.nationality,
+      position: r.position,
+      attributes: attributes,
+      currentAbility: ca,
+      potentialAbility: _potential(rng, ca, age),
+      marketValue: _marketValue(rng, ca, age),
+      wage: _wage(rng, ca, age),
+    );
+  }
+
+  static _Draft _draftPlayer(
+    SeededRandom rng,
+    Club club,
+    Position position,
+    String nationId,
+  ) {
     final age = rng.range(17, 35);
     final nationality =
-        rng.chance(0.7) ? 'ESP' : rng.pick(NamePool.foreignNationalities);
+        rng.chance(0.7)
+            ? nationId
+            : rng.pick(NamePool.foreignNationalitiesFor(nationId));
 
     // Kualitas dasar mengikuti reputasi klub (tier 1 lebih tinggi).
     var quality = 6 + club.reputation / 100 * 8 + rng.gaussian(stdDev: 1.2);
@@ -181,8 +270,8 @@ abstract final class WorldGenerator {
     final ca = CurrentAbility.compute(position, attributes);
 
     return _Draft(
-      firstName: rng.pick(NamePool.firstNames),
-      lastName: rng.pick(NamePool.lastNames),
+      firstName: rng.pick(NamePool.firstNamesFor(nationality)),
+      lastName: rng.pick(NamePool.lastNamesFor(nationality)),
       age: age,
       nationality: nationality,
       position: position,

@@ -64,4 +64,3 @@ void main() {
     expect(airPoints, greaterThan(0));
   });
 }
-

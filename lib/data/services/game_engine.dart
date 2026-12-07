@@ -5,17 +5,19 @@ import 'package:drift/drift.dart';
 
 import '../../domain/enums/inbox.dart';
 import '../../domain/enums/tactics.dart';
-import '../../domain/finance/money_label.dart';
 import '../../domain/match/lineup_builder.dart';
 import '../../domain/match/match_engine_2d.dart';
 import '../../domain/models/game_models.dart';
 import '../../domain/models/match_models.dart';
 import '../../domain/models/season_models.dart';
 import '../../domain/models/transfer_models.dart';
+import '../../domain/season/board_mission.dart';
 import '../../domain/season/fixture_generator.dart';
 import '../../domain/season/league_table.dart';
 import '../../domain/season/quick_match_simulator.dart';
 import '../../domain/season/season_calendar.dart';
+import '../../domain/transfer/agent_negotiator.dart';
+import '../../l10n/l10n.dart';
 import '../database/app_database.dart';
 import '../repositories/club_repository.dart';
 import '../repositories/fixture_repository.dart';
@@ -61,7 +63,10 @@ class MatchOutcome {
 }
 
 class MatchDayResult {
-  const MatchDayResult({required this.ours, required this.others});
+  const MatchDayResult({required this.ours, required this.others, this.recap});
+
+  /// Rekap lengkap laga 2D kita (peristiwa + statistik).
+  final MatchResultData? recap;
 
   final MatchOutcome ours;
   final List<MatchOutcome> others; // hasil laga lain di tanggal yang sama
@@ -145,9 +150,12 @@ class GameEngine {
       final clubs = await _clubs.clubsByLeague(league.id);
       final ids = clubs.map((c) => c.id).toList()..sort();
       // Liga tingkat 1 selesai di batas LaLiga; tingkat 2 lebih awal (playoff).
-      final last = league.tier == 1
-          ? SeasonCalendar.lastLeagueRound(SeasonCalendar.firstSeasonYear)
-          : SeasonCalendar.lastSecondTierRound(SeasonCalendar.firstSeasonYear);
+      final last =
+          league.tier == 1
+              ? SeasonCalendar.lastLeagueRound(SeasonCalendar.firstSeasonYear)
+              : SeasonCalendar.lastSecondTierRound(
+                SeasonCalendar.firstSeasonYear,
+              );
       final roundDates = SeasonCalendar.roundDates(
         startYear: SeasonCalendar.firstSeasonYear,
         rounds: 2 * (ids.length - 1),
@@ -175,11 +183,13 @@ class GameEngine {
         id: 0,
         date: state.currentDate,
         category: InboxCategory.board,
-        title: 'Sambutan dewan',
+        title: const Msg('msg.boardWelcome.title').encode(),
         body:
-            'Selamat datang di ${club.name}, Manajer ${state.managerName}. '
-            'Target musim ini: finis di posisi $target atau lebih baik. '
-            'Terima target ini untuk memulai musim.',
+            Msg('msg.boardWelcome.body', {
+              'club': club.name,
+              'manager': state.managerName,
+              'target': target,
+            }).encode(),
         isRead: false,
         actionType: InboxActionType.acceptTarget,
         payload: 'target:$target',
@@ -193,7 +203,7 @@ class GameEngine {
 
   Future<GameStatus> status() async {
     final state = await _states.load();
-    if (state == null) throw StateError('Save belum berisi data karier.');
+    if (state == null) throw StateError(tr('err.noCareer'));
 
     final clubId = state.clubId;
     Fixture? today;
@@ -355,12 +365,12 @@ class GameEngine {
   /// dipakai untuk tim kita; lawan memakai susunan otomatis 4-4-2.
   Future<MatchSetup> prepareMatch() async {
     final state = await _states.load();
-    if (state == null) throw StateError('Save belum berisi data karier.');
+    if (state == null) throw StateError(tr('err.noCareer'));
     final s = await status();
     final f = s.todayFixture;
     final clubId = state.clubId;
     if (f == null || clubId == null) {
-      throw StateError('Tidak ada laga tim Anda hari ini.');
+      throw StateError(tr('err.noMatchToday'));
     }
 
     final ourSide = f.homeClubId == clubId;
@@ -384,16 +394,40 @@ class GameEngine {
     final club = await _clubs.clubById(clubId);
     final squad = await _players.squad(clubId);
     final saved = useSavedTactics ? await _tactics.load(clubId) : null;
-    final lineup = useSavedTactics
-        ? LineupBuilder.resolve(squad, saved)
-        : LineupBuilder.auto(squad, Formation.f442);
+    final lineup =
+        useSavedTactics
+            ? LineupBuilder.resolve(squad, saved)
+            : LineupBuilder.auto(squad, Formation.f442);
+    final ipFormation = saved?.formation ?? Formation.f442;
+    final oopFormation = saved?.outOfPossessionFormation;
     return MatchTeamSetup(
       clubId: clubId,
       name: club?.name ?? clubId,
-      formation: saved?.formation ?? Formation.f442,
+      formation: ipFormation,
       mentality: saved?.mentality ?? Mentality.balanced,
       starters: lineup.starters,
       bench: lineup.bench,
+      outOfPossessionFormation: oopFormation,
+      oopSlotOrder: TacticsHelper.resolveOopSlotOrder(
+        saved?.oopSlotOrder ?? TacticsHelper.identitySlotOrder,
+        ipFormation,
+        oopFormation,
+      ),
+      ipTransition: saved?.ipTransition ?? IpTransition.holdShape,
+      oopTransition: saved?.oopTransition ?? OopTransition.regroup,
+      ipInstructions: TacticsHelper.normalizeIpInstructions(
+        saved?.ipInstructions ?? TacticsHelper.defaultIpInstructions,
+        ipFormation,
+      ),
+      oopInstructions: TacticsHelper.normalizeOopInstructions(
+        saved?.oopInstructions ?? TacticsHelper.defaultOopInstructions,
+        oopFormation ?? ipFormation,
+        TacticsHelper.resolveOopSlotOrder(
+          saved?.oopSlotOrder ?? TacticsHelper.identitySlotOrder,
+          ipFormation,
+          oopFormation,
+        ),
+      ),
     );
   }
 
@@ -401,15 +435,15 @@ class GameEngine {
   /// tiket, dan laporan di inbox. Laga hanya bisa disimpan sekali.
   Future<MatchDayResult> commitMatch(MatchResultData r) async {
     final state = await _states.load();
-    if (state == null) throw StateError('Save belum berisi data karier.');
+    if (state == null) throw StateError(tr('err.noCareer'));
     final clubId = state.clubId;
-    if (clubId == null) throw StateError('Belum ada klub.');
+    if (clubId == null) throw StateError(tr('common.noClub'));
     final fixtures = await _fixtures.forClub(clubId);
     final f = fixtures.firstWhere(
       (x) => x.id == r.fixtureId,
-      orElse: () => throw StateError('Laga tidak ditemukan.'),
+      orElse: () => throw StateError(tr('err.matchNotFound')),
     );
-    if (f.played) throw StateError('Laga ini sudah dimainkan.');
+    if (f.played) throw StateError(tr('err.matchAlreadyPlayed'));
 
     await _fixtures.setResult(f.id, r.homeGoals, r.awayGoals);
     await _applyMatchLoad(r, state.seed);
@@ -455,18 +489,29 @@ class GameEngine {
         date: state.currentDate,
         category: InboxCategory.match,
         title:
-            'Hasil: ${ours.homeName} ${ours.homeGoals}-${ours.awayGoals} ${ours.awayName}',
+            Msg('msg.result.title', {
+              'score':
+                  '${ours.homeName} ${ours.homeGoals}-${ours.awayGoals} '
+                  '${ours.awayName}',
+            }).encode(),
         body:
-            '${scorers.isEmpty ? 'Tanpa gol.' : scorers.join('. ')}. '
-            'Penguasaan bola ${st.homePossession}%-${st.awayPossession}%. '
-            'Tembakan ${st.home.shots}-${st.away.shots} '
-            '(tepat sasaran ${st.home.onTarget}-${st.away.onTarget}). '
-            'Moral skuad ${delta > 0
-                ? 'naik'
-                : delta < 0
-                ? 'turun'
-                : 'tetap'} '
-            '(${delta >= 0 ? '+' : ''}$delta).',
+            Msg('msg.result.body', {
+              'scorers':
+                  scorers.isEmpty
+                      ? const Msg('msg.result.noGoals')
+                      : Msg.raw('${scorers.join('. ')}.'),
+              'possession': '${st.homePossession}%-${st.awayPossession}%',
+              'shots': '${st.home.shots}-${st.away.shots}',
+              'onTarget': '${st.home.onTarget}-${st.away.onTarget}',
+              'morale': Msg(
+                delta > 0
+                    ? 'msg.result.moraleUp'
+                    : delta < 0
+                    ? 'msg.result.moraleDown'
+                    : 'msg.result.moraleSame',
+              ),
+              'delta': '${delta >= 0 ? '+' : ''}$delta',
+            }).encode(),
         isRead: false,
         actionType: InboxActionType.none,
         payload: null,
@@ -483,7 +528,7 @@ class GameEngine {
     if ((await status()).seasonOver) {
       await _addSeasonSummary(clubId, state.currentDate);
     }
-    return MatchDayResult(ours: ours, others: others);
+    return MatchDayResult(ours: ours, others: others, recap: r);
   }
 
   /// Simulasi cepat sampai peluit akhir, lalu disimpan. Dipakai bila laga
@@ -500,9 +545,7 @@ class GameEngine {
     while (!session.finished) {
       session.step();
     }
-    return commitMatch(
-      session.result(fixtureId: setup.fixture.id),
-    );
+    return commitMatch(session.result(fixtureId: setup.fixture.id));
   }
 
   /// Kondisi pemain berkurang sesuai menit bermain (starter penuh 12–22).
@@ -578,6 +621,71 @@ class GameEngine {
     );
   }
 
+  // --- Ruang Negosiasi ----------------------------------------------------------
+
+  /// Membuka (atau melanjutkan) Ruang Negosiasi untuk satu tawaran.
+  Future<NegotiationRoom> openNegotiation(int offerId) async {
+    final state = await _ourState();
+    return _transfers.openNegotiation(
+      offerId: offerId,
+      ourClubId: state.clubId!,
+      date: state.currentDate,
+      seed: state.seed,
+    );
+  }
+
+  /// Mengajukan satu tawaran ke agen.
+  Future<NegotiationStep> negotiate(int offerId, NegotiationOffer offer) =>
+      _negotiationStep(
+        offerId,
+        (s) => _transfers.submitNegotiationOffer(
+          offerId: offerId,
+          offer: offer,
+          ourClubId: s.clubId!,
+          date: s.currentDate,
+          seed: s.seed,
+        ),
+      );
+
+  /// Menerima patokan agen dengan syarat [terms].
+  Future<NegotiationStep> acceptAgentTerms(
+    int offerId,
+    NegotiationOffer terms,
+  ) => _negotiationStep(
+    offerId,
+    (s) => _transfers.acceptAgentTerms(
+      offerId: offerId,
+      terms: terms,
+      ourClubId: s.clubId!,
+      date: s.currentDate,
+      seed: s.seed,
+    ),
+  );
+
+  /// Pesan inbox negosiasi baru diselesaikan saat sesinya berakhir (sepakat
+  /// atau walk-out), bukan pada tawaran pertama, supaya Inbox tetap bisa
+  /// membawa user kembali ke Ruang Negosiasi. Pesan dikumpulkan sebelum
+  /// langkah dijalankan agar pesan kontrak yang baru dibuat tidak ikut
+  /// diselesaikan.
+  Future<NegotiationStep> _negotiationStep(
+    int offerId,
+    Future<NegotiationStep> Function(GameState s) run,
+  ) async {
+    final state = await _ourState();
+    final messages = [
+      for (final m in await _inbox.pendingActions())
+        if (m.payload?.split('|').first == 'offer:$offerId') m,
+    ];
+    final step = await run(state);
+    if (step.finished) {
+      final choice = step.verdict == AgentVerdict.accept ? 'agreed' : 'walkOut';
+      for (final m in messages) {
+        await _inbox.resolve(m.id, choice);
+      }
+    }
+    return step;
+  }
+
   Future<List<PlayerInterest>> interestsFor(int playerId) =>
       _transfers.interestsFor(playerId);
 
@@ -587,7 +695,7 @@ class GameEngine {
   Future<GameState> _ourState() async {
     final state = await _states.load();
     if (state == null || state.clubId == null) {
-      throw StateError('Belum ada klub.');
+      throw StateError(tr('common.noClub'));
     }
     return state;
   }
@@ -605,6 +713,35 @@ class GameEngine {
   }
 
   // --- Inbox -----------------------------------------------------------------
+
+  /// Negosiasi satu misi dewan (pesan sambutan). Hasil diundi dengan peluang
+  /// [chance] persen dan disimpan di payload; satu kali per misi.
+  /// Mengembalikan true bila dewan setuju menurunkan target.
+  Future<bool> negotiateMission(
+    InboxMessage m, {
+    required int goal,
+    required int option,
+    required int chance,
+  }) async {
+    final mission = BoardMission.parse(m.payload);
+    if (mission == null || m.resolved || !mission.isOpen(goal)) return false;
+    final won = math.Random().nextInt(100) < chance;
+    await _inbox.updatePayload(
+      m.id,
+      mission.with_(goal, won ? 'w$option' : 'l').encode(),
+    );
+    return won;
+  }
+
+  /// Target posisi utama musim pertama setelah negosiasi dewan (null bila
+  /// tidak ada pesan sambutan).
+  Future<int?> negotiatedMainTarget() async {
+    for (final m in (await _inbox.all()).reversed) {
+      final mission = BoardMission.parse(m.payload);
+      if (mission != null) return mission.mainTarget;
+    }
+    return null;
+  }
 
   Future<void> resolveMessage(InboxMessage m, String choice) async {
     if (m.actionType == InboxActionType.incomingTransferOffer ||
@@ -642,6 +779,39 @@ class GameEngine {
 
   Future<void> markRead(int id) => _inbox.markRead(id);
 
+  /// Menambah/mengurangi anggaran transfer dan gaji klub (€K). Anggaran
+  /// transfer tidak boleh melebihi saldo dan gaji tidak boleh turun di bawah
+  /// total gaji kontrak yang berjalan.
+  Future<void> adjustBudgets(
+    String clubId, {
+    int transferDelta = 0,
+    int wageDelta = 0,
+  }) async {
+    final row =
+        await (_db.select(_db.clubs)
+          ..where((t) => t.id.equals(clubId))).getSingleOrNull();
+    if (row == null) return;
+    final contracts =
+        await (_db.select(_db.contracts)
+          ..where((t) => t.clubId.equals(clubId))).get();
+    final wageBill = contracts.fold<int>(0, (s, c) => s + c.wage);
+
+    var transfer = row.transferBudget + transferDelta;
+    if (transferDelta > 0) {
+      transfer = math.min(transfer, math.max(row.balance, row.transferBudget));
+    }
+    var wage = row.wageBudget + wageDelta;
+    if (wageDelta < 0) {
+      wage = math.max(wage, math.min(wageBill, row.wageBudget));
+    }
+    await (_db.update(_db.clubs)..where((t) => t.id.equals(clubId))).write(
+      ClubsCompanion(
+        transferBudget: Value(math.max(0, transfer)),
+        wageBudget: Value(math.max(0, wage)),
+      ),
+    );
+  }
+
   Future<List<InboxMessage>> inbox() => _inbox.all();
 
   // --- Helper: pesan otomatis -------------------------------------------------
@@ -671,12 +841,31 @@ class GameEngine {
         id: 0,
         date: d,
         category: InboxCategory.scouting,
-        title: 'Laporan lawan: ${opp.name}',
+        title: Msg('msg.scout.title', {'club': opp.name}).encode(),
         body:
-            'Laga ${f.homeClubId == clubId ? 'kandang' : 'tandang'} besok. '
-            '${opp.name} di posisi ${pos + 1} dengan ${row.points} poin. '
-            'Bentuk terakhir: ${row.form.isEmpty ? '-' : row.form.join(' ')}. '
-            'Pemain kunci: ${key.fullName} (CA ${key.currentAbility}).',
+            Msg(
+              f.homeClubId == clubId
+                  ? 'msg.scout.bodyHome'
+                  : 'msg.scout.bodyAway',
+              {
+                'club': opp.name,
+                'pos': pos + 1,
+                'points': row.points,
+                'form':
+                    row.form.isEmpty
+                        ? Msg.raw('-')
+                        : Msg.join([
+                          for (final r in row.form)
+                            Msg(switch (r) {
+                              'W' => 'fixtures.wonShort',
+                              'D' => 'fixtures.drawnShort',
+                              _ => 'fixtures.lostShort',
+                            }),
+                        ]),
+                'player': key.fullName,
+                'ca': key.currentAbility,
+              },
+            ).encode(),
         isRead: false,
         actionType: InboxActionType.none,
         payload: null,
@@ -710,11 +899,12 @@ class GameEngine {
           id: 0,
           date: d,
           category: InboxCategory.contract,
-          title: 'Kontrak ${p.fullName} segera berakhir',
+          title: Msg('msg.expiry.title', {'player': p.fullName}).encode(),
           body:
-              'Kontrak berakhir 30 Juni ${d.year}. Gaji saat ini '
-              '${_money(c.wage)}/tahun. Perpanjang 2 tahun dengan kenaikan '
-              'gaji 10%, atau biarkan pergi.',
+              Msg('msg.expiry.body', {
+                'year': d.year,
+                'wage': Msg.money(c.wage),
+              }).encode(),
           isRead: false,
           actionType: InboxActionType.contractDecision,
           payload: 'player:${p.id}',
@@ -731,17 +921,34 @@ class GameEngine {
     final table = await _tableOf(club.leagueId);
     final pos = table.indexWhere((r) => r.clubId == clubId) + 1;
     final row = table[pos - 1];
-    final target = LeagueTable.targetPosition(club.reputation, table.length);
+    var target = LeagueTable.targetPosition(club.reputation, table.length);
+    // Musim pertama: pakai target hasil negosiasi dengan dewan.
+    final negotiated = await negotiatedMainTarget();
+    if (negotiated != null &&
+        date.difference(WorldGenerator.seasonStart).inDays < 366) {
+      target = negotiated;
+    }
     await _inbox.add(
       InboxMessage(
         id: 0,
         date: date,
         category: InboxCategory.season,
-        title: 'Musim selesai',
+        title: const Msg('msg.seasonEnd.title').encode(),
         body:
-            'Posisi akhir $pos dari ${table.length} dengan ${row.points} poin '
-            '(${row.won}M ${row.drawn}S ${row.lost}K). Target dewan: posisi $target. '
-            '${pos <= target ? 'Target tercapai.' : 'Target belum tercapai.'}',
+            Msg('msg.seasonEnd.body', {
+              'pos': pos,
+              'teams': table.length,
+              'points': row.points,
+              'won': row.won,
+              'drawn': row.drawn,
+              'lost': row.lost,
+              'target': target,
+              'verdict': Msg(
+                pos <= target
+                    ? 'msg.seasonEnd.targetMet'
+                    : 'msg.seasonEnd.targetMissed',
+              ),
+            }).encode(),
         isRead: false,
         actionType: InboxActionType.none,
         payload: null,
@@ -866,6 +1073,4 @@ class GameEngine {
       );
     }
   }
-
-  static String _money(int thousands) => moneyLabel(thousands);
 }

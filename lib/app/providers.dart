@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../data/database/app_database.dart';
+import '../l10n/l10n.dart';
 import '../data/repositories/club_repository.dart';
 import '../data/repositories/fixture_repository.dart';
 import '../data/repositories/game_state_repository.dart';
@@ -28,11 +29,24 @@ final seedCatalogProvider = FutureProvider<SeedCatalog>((ref) async {
 /// Database save yang sedang aktif (null = belum ada save dibuka).
 final currentDatabaseProvider = StateProvider<AppDatabase?>((ref) => null);
 
-/// Slot save yang sedang aktif (1–3).
+/// Slot save yang sedang aktif (1–5, lihat `SaveStorage.maxSlots`).
 final activeSaveSlotProvider = StateProvider<int?>((ref) => null);
 
 /// Ringkasan LANJUTKAN terakhir (kartu "Hari Ini" di dashboard).
 final lastDayReportProvider = StateProvider<DayReport?>((ref) => null);
+
+/// Klub yang dilatih (null bila belum ada save aktif). Dipakai tema:
+/// aksen aplikasi mengikuti warna klub.
+final ourClubProvider = Provider<Club?>((ref) {
+  if (ref.watch(currentDatabaseProvider) == null) return null;
+  final clubId = ref.watch(gameStateProvider).valueOrNull?.clubId;
+  if (clubId == null) return null;
+  return ref.watch(clubByIdProvider(clubId)).valueOrNull;
+});
+
+/// Tab aktif di shell utama (0 Beranda, 1 Skuad, 2 Jadwal, 3 Transfer,
+/// 4 Inbox). Auto-dispose: kembali ke Beranda setiap shell dibuka ulang.
+final shellTabProvider = StateProvider.autoDispose<int>((ref) => 0);
 
 /// Naik setiap kali data permainan berubah. Provider yang membaca data
 /// permainan menonton angka ini agar otomatis dihitung ulang.
@@ -42,7 +56,7 @@ final worldVersionProvider = StateProvider<int>((ref) => 0);
 final databaseProvider = Provider<AppDatabase>((ref) {
   final db = ref.watch(currentDatabaseProvider);
   if (db == null) {
-    throw StateError('Belum ada save aktif. Buka atau buat karier dulu.');
+    throw StateError(tr('err.noActiveSave'));
   }
   return db;
 });
@@ -85,17 +99,16 @@ final clubTacticProvider = FutureProvider<ClubTactic?>((ref) async {
 });
 
 /// Skuad tim kita yang sudah disusun sesuai taktik (starter & bangku).
-final lineupProvider = FutureProvider<({List<Player> starters, List<Player> bench})>((
-  ref,
-) async {
-  ref.watch(worldVersionProvider);
-  final state = await ref.watch(gameStateProvider.future);
-  final clubId = state?.clubId;
-  if (clubId == null) return (starters: <Player>[], bench: <Player>[]);
-  final squad = await ref.watch(squadProvider(clubId).future);
-  final saved = await ref.watch(clubTacticProvider.future);
-  return LineupBuilder.resolve(squad, saved);
-});
+final lineupProvider =
+    FutureProvider<({List<Player> starters, List<Player> bench})>((ref) async {
+      ref.watch(worldVersionProvider);
+      final state = await ref.watch(gameStateProvider.future);
+      final clubId = state?.clubId;
+      if (clubId == null) return (starters: <Player>[], bench: <Player>[]);
+      final squad = await ref.watch(squadProvider(clubId).future);
+      final saved = await ref.watch(clubTacticProvider.future);
+      return LineupBuilder.resolve(squad, saved);
+    });
 
 /// Semua pemain di database untuk layar pencarian.
 final playerSearchRowsProvider = FutureProvider<List<PlayerSearchRow>>((ref) {
@@ -111,6 +124,14 @@ final clubOffersProvider = FutureProvider<List<TransferOffer>>((ref) async {
   if (clubId == null) return const [];
   return ref.watch(transferRepositoryProvider).offersFor(clubId);
 });
+
+/// Sesi Ruang Negosiasi yang masih berjalan, per id tawaran.
+final activeNegotiationsProvider =
+    FutureProvider<Map<int, NegotiationSessionRow>>((ref) async {
+      ref.watch(worldVersionProvider);
+      final rows = await ref.watch(transferRepositoryProvider).activeSessions();
+      return {for (final r in rows) r.offerId: r};
+    });
 
 final transferHistoryProvider = FutureProvider<List<TransferRecord>>((ref) {
   ref.watch(worldVersionProvider);
@@ -161,6 +182,14 @@ final allClubsMapProvider = FutureProvider<Map<String, Club>>((ref) async {
   }
   return map;
 });
+
+/// Kontrak pemain satu klub (kunci: id pemain).
+final clubContractsProvider = FutureProvider.family<Map<int, Contract>, String>(
+  (ref, clubId) {
+    ref.watch(worldVersionProvider);
+    return ref.watch(playerRepositoryProvider).contractsForClub(clubId);
+  },
+);
 
 final squadProvider = FutureProvider.family<List<Player>, String>((
   ref,
@@ -229,4 +258,19 @@ final leagueTableProvider = FutureProvider.family<List<LeagueTableRow>, String>(
 final leaguesProvider = FutureProvider<List<League>>((ref) {
   ref.watch(worldVersionProvider);
   return ref.watch(clubRepositoryProvider).leagues();
+});
+
+/// Klub-klub satu liga dari database (mis. untuk peringkat reputasi).
+final leagueClubsProvider = FutureProvider.family<List<Club>, String>((
+  ref,
+  leagueId,
+) {
+  ref.watch(worldVersionProvider);
+  return ref.watch(clubRepositoryProvider).clubsByLeague(leagueId);
+});
+
+/// Target posisi utama hasil negosiasi dengan dewan (null = belum ada).
+final negotiatedTargetProvider = FutureProvider<int?>((ref) {
+  ref.watch(worldVersionProvider);
+  return ref.watch(gameEngineProvider).negotiatedMainTarget();
 });

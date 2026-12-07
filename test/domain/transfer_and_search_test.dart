@@ -91,9 +91,7 @@ void main() {
     setUpAll(() {
       final seedJson = File('assets/seed/spain.json').readAsStringSync();
       final world = WorldGenerator.generate(seedJson: seedJson, seed: 5);
-      final clubLeague = {
-        for (final c in world.clubs) c.id: c.leagueId,
-      };
+      final clubLeague = {for (final c in world.clubs) c.id: c.leagueId};
       final clubName = {for (final c in world.clubs) c.id: c.name};
       final contracts = {for (final c in world.contracts) c.playerId: c};
       rows = [
@@ -116,7 +114,9 @@ void main() {
       );
       expect(result, isNotEmpty);
       expect(
-        result.every((r) => r.player.position.group == PositionGroup.goalkeeper),
+        result.every(
+          (r) => r.player.position.group == PositionGroup.goalkeeper,
+        ),
         isTrue,
       );
     });
@@ -150,8 +150,10 @@ void main() {
         const PlayerSearchFilter(sort: PlayerSort.ca, ascending: true),
         now: now,
       );
-      expect(asc.first.player.currentAbility,
-          lessThanOrEqualTo(asc.last.player.currentAbility));
+      expect(
+        asc.first.player.currentAbility,
+        lessThanOrEqualTo(asc.last.player.currentAbility),
+      );
     });
 
     test('pencarian nama tidak membedakan huruf besar kecil', () {
@@ -188,10 +190,7 @@ void main() {
       );
       expect(result, isNotEmpty);
       for (final r in result) {
-        expect(
-          r.contract!.endDate.isAfter(DateTime.utc(2027, 12, 1)),
-          isFalse,
-        );
+        expect(r.contract!.endDate.isAfter(DateTime.utc(2027, 12, 1)), isFalse);
       }
     });
   });
@@ -215,26 +214,26 @@ void main() {
         subIds: [for (final p in auto.bench.take(3)) p.id],
       );
       final resolved = LineupBuilder.resolve(squad, saved);
-      expect(
-        [for (final p in resolved.starters) p.id],
-        saved.starterIds,
-      );
+      expect([for (final p in resolved.starters) p.id], saved.starterIds);
       expect(resolved.bench.take(3).map((p) => p.id), saved.subIds);
     });
 
-    test('taktik yang tidak valid (pemain hilang) jatuh ke susunan otomatis', () {
-      final squad = _squad();
-      final saved = ClubTactic(
-        clubId: 'c',
-        formation: Formation.f433,
-        mentality: Mentality.balanced,
-        starterIds: [9999, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10],
-        subIds: const [],
-      );
-      final resolved = LineupBuilder.resolve(squad, saved);
-      expect(resolved.starters.length, 11);
-      expect(resolved.starters.any((p) => p.id == 9999), isFalse);
-    });
+    test(
+      'taktik yang tidak valid (pemain hilang) jatuh ke susunan otomatis',
+      () {
+        final squad = _squad();
+        final saved = ClubTactic(
+          clubId: 'c',
+          formation: Formation.f433,
+          mentality: Mentality.balanced,
+          starterIds: [9999, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10],
+          subIds: const [],
+        );
+        final resolved = LineupBuilder.resolve(squad, saved);
+        expect(resolved.starters.length, 11);
+        expect(resolved.starters.any((p) => p.id == 9999), isFalse);
+      },
+    );
 
     test('bangku cadangan berisi kiper bila tersedia', () {
       final squad = _squad();
@@ -326,6 +325,5 @@ Player _withCa(Player p, int ca) => Player(
 );
 
 /// Atribut seragam untuk pemain uji; nilai tidak memengaruhi logika yang diuji.
-PlayerAttributes _attrs() => PlayerAttributes({
-  for (final a in Attribute.values) a: 10,
-});
+PlayerAttributes _attrs() =>
+    PlayerAttributes({for (final a in Attribute.values) a: 10});

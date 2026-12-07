@@ -97,7 +97,7 @@ class Player {
   final bool isTransferListed; // masuk daftar jual
   final DateTime? lockedUntil; // terkunci sampai tanggal ini (baru pindah)
 
-  String get fullName => '$firstName $lastName';
+  String get fullName => firstName.isEmpty ? lastName : '$firstName $lastName';
 }
 
 class Contract {

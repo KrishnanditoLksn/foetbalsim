@@ -1,0 +1,208 @@
+{
+  "note": "Dibuat oleh tool/build_rosters.dart. Jangan diedit manual; nama sudah berupa plesetan.",
+  "rosters": {
+    "west-ham-united": [
+      {"f":"Alfonse","l":"Areala","p":"gk","b":1993,"n":"FRA","v":"b"},
+      {"f":"Meds","l":"Hermansan","p":"gk","b":2000,"n":"DEN","v":"b"},
+      {"f":"Aaran","l":"Wan-Bisseka","p":"dr","b":1997,"n":"COD","v":"b"},
+      {"f":"Kile","l":"Walker-Petars","p":"dr","b":1997,"n":"ENG","v":"b"},
+      {"f":"Mex","l":"Kilmen","p":"dc","b":1997,"n":"ENG","v":"b"},
+      {"f":"Jean-Claer","l":"Todebo","p":"dc","b":1999,"n":"FRA","v":"b"},
+      {"f":"Constantinos","l":"Mavropanas","p":"dc","b":1997,"n":"GRE","v":"b"},
+      {"f":"Al","l":"Hadji Maleck Diouf","p":"dl","b":2004,"n":"SEN","v":"b"},
+      {"f":"Toméš","l":"Součak","p":"dmc","b":1995,"n":"CZE","v":"b"},
+      {"f":"Lukas","l":"Paquatá","p":"mc","b":1997,"n":"BRA","v":"a"},
+      {"f":"Mateos","l":"Fernandas","p":"mc","b":2004,"n":"POR","v":"b"},
+      {"f":"Soungoutau","l":"Magessa","p":"mc","b":2003,"n":"FRA","v":"c"},
+      {"f":"Freddee","l":"Patts","p":"mc","b":2003,"n":"ENG","v":"c"},
+      {"f":"Lues","l":"Guilharme","p":"amc","b":2006,"n":"BRA","v":"c"},
+      {"f":"Jarod","l":"Bowan","p":"amr","b":1996,"n":"ENG","v":"a"},
+      {"f":"Crisencio","l":"Summervelle","p":"aml","b":2001,"n":"NED","v":"b"},
+      {"f":"Nicles","l":"Füllkrog","p":"st","b":1993,"n":"GER","v":"b"},
+      {"f":"Kallum","l":"Wilsan","p":"st","b":1992,"n":"ENG","v":"c"}
+    ],
+    "wolverhampton-wanderers": [
+      {"f":"Jasé","l":"Sé","p":"gk","b":1993,"n":"POR","v":"b"},
+      {"f":"Sem","l":"Johnstane","p":"gk","b":1993,"n":"ENG","v":"c"},
+      {"f":"Mat","l":"Doharty","p":"dr","b":1992,"n":"IRL","v":"c"},
+      {"f":"Jakson","l":"Tchatchooa","p":"dr","b":2001,"n":"CMR","v":"c"},
+      {"f":"Tati","l":"Gomas","p":"dc","b":1999,"n":"POR","v":"b"},
+      {"f":"Emanuel","l":"Agbadau","p":"dc","b":1997,"n":"CIV","v":"b"},
+      {"f":"Ladislab","l":"Krajčí","p":"dc","b":1999,"n":"CZE","v":"b"},
+      {"f":"Santiego","l":"Buano","p":"dc","b":1998,"n":"URU","v":"c"},
+      {"f":"Hogo","l":"Buano","p":"dl","b":2002,"n":"ESP","v":"c"},
+      {"f":"Dabid","l":"Møllar Wolfe","p":"dl","b":2002,"n":"NOR","v":"c"},
+      {"f":"","l":"Endré","p":"dmc","b":2001,"n":"BRA","v":"b"},
+      {"f":"Joõo","l":"Gomas","p":"mc","b":2001,"n":"BRA","v":"b"},
+      {"f":"Marshal","l":"Munatsi","p":"mc","b":1996,"n":"ZIM","v":"c"},
+      {"f":"Jean-Ricnar","l":"Bellegerde","p":"mc","b":1998,"n":"HAI","v":"c"},
+      {"f":"Far","l":"Lópaz","p":"amc","b":2004,"n":"ESP","v":"c"},
+      {"f":"Hvang","l":"Hee-chen","p":"aml","b":1996,"n":"KOR","v":"c"},
+      {"f":"Rodrego","l":"Gomas","p":"amr","b":2003,"n":"POR","v":"c"},
+      {"f":"Jørgan","l":"Strend Larsen","p":"st","b":2000,"n":"NOR","v":"b"},
+      {"f":"Talu","l":"Arokodere","p":"st","b":2000,"n":"NGA","v":"c"}
+    ],
+    "burnley": [
+      {"f":"Marten","l":"Dúbrevka","p":"gk","b":1989,"n":"SVK","v":"c"},
+      {"f":"Mex","l":"Weeß","p":"gk","b":2004,"n":"GER","v":"c"},
+      {"f":"Kile","l":"Walkar","p":"dr","b":1990,"n":"ENG","v":"b"},
+      {"f":"Konnor","l":"Robarts","p":"dr","b":1995,"n":"WAL","v":"c"},
+      {"f":"Maxeme","l":"Estàve","p":"dc","b":2002,"n":"FRA","v":"b"},
+      {"f":"Hjalmer","l":"Ekdel","p":"dc","b":1998,"n":"SWE","v":"c"},
+      {"f":"Axal","l":"Tuanzabe","p":"dc","b":1997,"n":"COD","v":"c"},
+      {"f":"Jae","l":"Worrell","p":"dc","b":1997,"n":"ENG","v":"c"},
+      {"f":"Kilindschy","l":"Hartmen","p":"dl","b":2001,"n":"NED","v":"c"},
+      {"f":"Lukas","l":"Piras","p":"dl","b":2001,"n":"BRA","v":"c"},
+      {"f":"Jash","l":"Cullan","p":"dmc","b":1996,"n":"IRL","v":"c"},
+      {"f":"Jash","l":"Laurant","p":"mc","b":1995,"n":"ENG","v":"c"},
+      {"f":"Leslei","l":"Ugochokwu","p":"mc","b":2004,"n":"FRA","v":"c"},
+      {"f":"Hanibal","l":"Majbri","p":"amc","b":2003,"n":"TUN","v":"c"},
+      {"f":"Jaidan","l":"Anthany","p":"aml","b":1999,"n":"ENG","v":"c"},
+      {"f":"Loom","l":"Tchaoona","p":"amr","b":2003,"n":"FRA","v":"c"},
+      {"f":"Markus","l":"Edwerds","p":"aml","b":1998,"n":"ENG","v":"c"},
+      {"f":"Lile","l":"Fostar","p":"st","b":2000,"n":"RSA","v":"c"},
+      {"f":"Sian","l":"Flemmeng","p":"st","b":1998,"n":"NED","v":"c"},
+      {"f":"Armendo","l":"Braja","p":"st","b":2001,"n":"ALB","v":"c"}
+    ],
+    "southampton": [
+      {"f":"Gabin","l":"Bazonu","p":"gk","b":2002,"n":"IRL","v":"c"},
+      {"f":"Alax","l":"McCerthy","p":"gk","b":1989,"n":"ENG","v":"c"},
+      {"f":"Tailor","l":"Harwood-Belles","p":"dc","b":2002,"n":"ENG","v":"c"},
+      {"f":"Jak","l":"Stephans","p":"dc","b":1994,"n":"ENG","v":"c"},
+      {"f":"Natan","l":"Woad","p":"dc","b":2002,"n":"ENG","v":"c"},
+      {"f":"Rian","l":"Manneng","p":"dl","b":1996,"n":"IRL","v":"c"},
+      {"f":"Flyn","l":"Downas","p":"mc","b":1999,"n":"ENG","v":"c"},
+      {"f":"Fin","l":"Azez","p":"amc","b":2000,"n":"IRL","v":"c"},
+      {"f":"Adem","l":"Armstrang","p":"st","b":1997,"n":"ENG","v":"c"},
+      {"f":"Ros","l":"Stewert","p":"st","b":1996,"n":"SCO","v":"c"},
+      {"f":"Kameron","l":"Archar","p":"st","b":2001,"n":"ENG","v":"c"},
+      {"f":"Damian","l":"Dawns","p":"st","b":2004,"n":"USA","v":"c"}
+    ],
+    "sheffield-united": [
+      {"f":"Michaal","l":"Coopar","p":"gk","b":1999,"n":"ENG","v":"c"},
+      {"f":"Harison","l":"Burraws","p":"dl","b":2002,"n":"ENG","v":"c"},
+      {"f":"Gustabo","l":"Hamar","p":"amc","b":1997,"n":"NED","v":"c"},
+      {"f":"Sidie","l":"Pack","p":"mc","b":2004,"n":"ENG","v":"c"},
+      {"f":"Kallum","l":"O'Here","p":"amr","b":1998,"n":"ENG","v":"c"},
+      {"f":"Tirese","l":"Campball","p":"st","b":2000,"n":"ENG","v":"c"}
+    ],
+    "middlesbrough": [
+      {"f":"Sal","l":"Bryn","p":"gk","b":2000,"n":"ENG","v":"c"},
+      {"f":"Daal","l":"Fri","p":"dc","b":1997,"n":"ENG","v":"c"},
+      {"f":"Loke","l":"Ayleng","p":"dr","b":1991,"n":"ENG","v":"c"},
+      {"f":"Haiden","l":"Hacknay","p":"mc","b":2002,"n":"ENG","v":"c"},
+      {"f":"Aiden","l":"Morres","p":"mc","b":2001,"n":"USA","v":"c"},
+      {"f":"Morgen","l":"Whittakar","p":"amr","b":2001,"n":"ENG","v":"c"},
+      {"f":"Deleno","l":"Burgzarg","p":"aml","b":1998,"n":"NED","v":"c"},
+      {"f":"Tomy","l":"Conwey","p":"st","b":2002,"n":"SCO","v":"c"}
+    ],
+    "millwall": [
+      {"f":"Lucas","l":"Jensan","p":"gk","b":1999,"n":"DEN","v":"c"},
+      {"f":"Jafet","l":"Tangenga","p":"dc","b":1999,"n":"ENG","v":"c"},
+      {"f":"Kasper","l":"De Narre","p":"mc","b":1997,"n":"BEL","v":"c"},
+      {"f":"Fami","l":"Azeaz","p":"amr","b":2001,"n":"ENG","v":"c"},
+      {"f":"Mihaelo","l":"Ivanoveć","p":"st","b":2004,"n":"SRB","v":"c"}
+    ],
+    "norwich-city": [
+      {"f":"Bladan","l":"Kovačeveć","p":"gk","b":1998,"n":"BIH","v":"c"},
+      {"f":"Keny","l":"McLeen","p":"mc","b":1992,"n":"SCO","v":"c"},
+      {"f":"Anes","l":"Ben Slimene","p":"aml","b":2001,"n":"DEN","v":"c"}
+    ],
+    "stoke-city": [
+      {"f":"Biktor","l":"Johanssan","p":"gk","b":1998,"n":"SWE","v":"c"},
+      {"f":"Ban","l":"Pearsan","p":"mc","b":1995,"n":"ENG","v":"c"},
+      {"f":"Milion","l":"Manhoaf","p":"amr","b":2002,"n":"NED","v":"c"}
+    ],
+    "swansea-city": [
+      {"f":"Lavrence","l":"Vigouroox","p":"gk","b":1993,"n":"CHI","v":"c"},
+      {"f":"Liem","l":"Cullan","p":"aml","b":1999,"n":"WAL","v":"c"},
+      {"f":"Žen","l":"Vipotnek","p":"st","b":2002,"n":"SVN","v":"c"}
+    ],
+    "west-bromwich-albion": [
+      {"f":"Jash","l":"Griffeths","p":"gk","b":2001,"n":"ENG","v":"c"},
+      {"f":"Kile","l":"Bartlay","p":"dc","b":1991,"n":"ENG","v":"c"},
+      {"f":"Alax","l":"Mowett","p":"mc","b":1995,"n":"ENG","v":"c"},
+      {"f":"Jash","l":"Meja","p":"st","b":1998,"n":"NGA","v":"c"}
+    ],
+    "queens-park-rangers": [
+      {"f":"Sem","l":"Fiald","p":"mc","b":1998,"n":"ENG","v":"c"},
+      {"f":"Ilies","l":"Chaer","p":"amc","b":1997,"n":"MAR","v":"c"},
+      {"f":"Paol","l":"Smyt","p":"amr","b":1997,"n":"NIR","v":"c"}
+    ],
+    "preston-north-end": [
+      {"f":"Eli","l":"McCenn","p":"mc","b":1999,"n":"NIR","v":"c"},
+      {"f":"Miluten","l":"Osmajeć","p":"st","b":1999,"n":"MNE","v":"c"}
+    ],
+    "portsmouth": [
+      {"f":"Nikolas","l":"Schmed","p":"gk","b":1997,"n":"AUT","v":"c"},
+      {"f":"Marlan","l":"Peck","p":"mc","b":1991,"n":"ENG","v":"c"},
+      {"f":"Kallum","l":"Leng","p":"amc","b":1998,"n":"ENG","v":"c"},
+      {"f":"Kolby","l":"Bishap","p":"st","b":1996,"n":"ENG","v":"c"}
+    ],
+    "bristol-city": [
+      {"f":"Mex","l":"O'Leery","p":"gk","b":1996,"n":"IRL","v":"c"},
+      {"f":"Rab","l":"Dickee","p":"dc","b":1996,"n":"ENG","v":"c"},
+      {"f":"Jasan","l":"Kneght","p":"mc","b":2001,"n":"IRL","v":"c"},
+      {"f":"Anes","l":"Mehmati","p":"amr","b":2001,"n":"ALB","v":"c"},
+      {"f":"Sinclaer","l":"Armstrang","p":"st","b":2003,"n":"IRL","v":"c"}
+    ],
+    "blackburn-rovers": [
+      {"f":"Ainsley","l":"Peers","p":"gk","b":1998,"n":"ENG","v":"c"},
+      {"f":"Dominec","l":"Hyem","p":"dc","b":1995,"n":"SCO","v":"c"},
+      {"f":"Sandre","l":"Tronsted","p":"mc","b":1995,"n":"NOR","v":"c"},
+      {"f":"Rian","l":"Hedgas","p":"amr","b":1995,"n":"WAL","v":"c"},
+      {"f":"Yoki","l":"Oheshi","p":"st","b":1996,"n":"JPN","v":"c"}
+    ],
+    "birmingham-city": [
+      {"f":"Rian","l":"Allsap","p":"gk","b":1992,"n":"ENG","v":"c"},
+      {"f":"Christof","l":"Klarar","p":"dc","b":2000,"n":"AUT","v":"c"},
+      {"f":"Tomaki","l":"Iweta","p":"mc","b":1997,"n":"JPN","v":"c"},
+      {"f":"Paek","l":"Seong-ho","p":"mc","b":1997,"n":"KOR","v":"c"},
+      {"f":"Demarei","l":"Grey","p":"amc","b":1996,"n":"JAM","v":"c"},
+      {"f":"Jai","l":"Stansfiald","p":"st","b":2002,"n":"ENG","v":"c"},
+      {"f":"Kiogo","l":"Furuheshi","p":"st","b":1995,"n":"JPN","v":"c"}
+    ],
+    "charlton-athletic": [
+      {"f":"Tomas","l":"Kamenski","p":"gk","b":1993,"n":"BEL","v":"c"},
+      {"f":"Konor","l":"Covantry","p":"mc","b":2000,"n":"IRL","v":"c"},
+      {"f":"Milas","l":"Leaborn","p":"st","b":2004,"n":"ENG","v":"c"}
+    ],
+    "wrexham": [
+      {"f":"Artur","l":"Okankwo","p":"gk","b":2001,"n":"ENG","v":"c"},
+      {"f":"Gearge","l":"Dobsan","p":"mc","b":1997,"n":"ENG","v":"c"},
+      {"f":"Natan","l":"Broadheed","p":"amc","b":1998,"n":"WAL","v":"c"},
+      {"f":"Kiefer","l":"Moare","p":"st","b":1992,"n":"WAL","v":"c"},
+      {"f":"Jash","l":"Windess","p":"st","b":1994,"n":"ENG","v":"c"}
+    ],
+    "cardiff-city": [
+      {"f":"Jae","l":"Rells","p":"mc","b":1993,"n":"ENG","v":"c"},
+      {"f":"Kallum","l":"Robinsan","p":"st","b":1995,"n":"IRL","v":"c"}
+    ],
+    "bolton-wanderers": [
+      {"f":"Aaran","l":"Morlay","p":"mc","b":2000,"n":"ENG","v":"c"},
+      {"f":"Jahn","l":"McAtae","p":"st","b":2002,"n":"ENG","v":"c"}
+    ],
+    "leicester-city": [
+      {"f":"Jacub","l":"Stolerczyk","p":"gk","b":2000,"n":"POL","v":"c"},
+      {"f":"Rikardo","l":"Pereera","p":"dr","b":1993,"n":"POR","v":"c"},
+      {"f":"Janik","l":"Vestergaerd","p":"dc","b":1992,"n":"DEN","v":"c"},
+      {"f":"Hary","l":"Wenks","p":"mc","b":1996,"n":"ENG","v":"c"},
+      {"f":"Abdol","l":"Fatewu","p":"amr","b":2004,"n":"GHA","v":"c"},
+      {"f":"Stefy","l":"Mavidedi","p":"aml","b":1998,"n":"ENG","v":"c"},
+      {"f":"Jorden","l":"Ayaw","p":"st","b":1991,"n":"GHA","v":"c"}
+    ],
+    "luton-town": [
+      {"f":"Jorden","l":"Clerk","p":"mc","b":1993,"n":"ENG","v":"c"},
+      {"f":"Karlton","l":"Morres","p":"st","b":1995,"n":"ENG","v":"c"}
+    ],
+    "sheffield-wednesday": [
+      {"f":"Bary","l":"Bannen","p":"mc","b":1989,"n":"SCO","v":"c"}
+    ],
+    "huddersfield-town": [
+      {"f":"Lae","l":"Nichalls","p":"gk","b":1992,"n":"ENG","v":"c"}
+    ],
+    "wigan-athletic": [
+      {"f":"Sem","l":"Teckle","p":"gk","b":2002,"n":"ENG","v":"c"}
+    ]
+  }
+}

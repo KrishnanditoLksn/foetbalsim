@@ -3,71 +3,142 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../app/game_actions.dart';
 import '../../app/providers.dart';
-import '../../core/utils/date_format.dart';
+import '../../app/theme.dart';
+import '../../core/widgets/futbol_ui.dart';
 import '../../domain/enums/inbox.dart';
 import '../../app/router.dart';
 import '../../domain/models/season_models.dart';
 import '../../domain/models/transfer_models.dart';
+import '../../domain/models/transfer_news_payload.dart';
+import '../../l10n/l10n.dart';
+import '../news/news_article.dart';
+import '../news/news_article_screen.dart';
 import '../transfer/transfer_flow.dart';
+import '../../domain/season/board_mission.dart';
+import 'board_mission_screen.dart';
+import 'inbox_message_dialog.dart';
+import 'transfer_news_detail_dialog.dart';
 
-class InboxScreen extends ConsumerWidget {
+enum _InboxFilter { all, action, unread }
+
+class InboxScreen extends ConsumerStatefulWidget {
   const InboxScreen({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<InboxScreen> createState() => _InboxScreenState();
+}
+
+class _InboxScreenState extends ConsumerState<InboxScreen> {
+  _InboxFilter _filter = _InboxFilter.all;
+
+  @override
+  Widget build(BuildContext context) {
     final inbox = ref.watch(inboxProvider);
+    final theme = Theme.of(context);
+    // Seluruh Inbox (termasuk dialog dan chip) memakai Poppins.
+    return Theme(
+      data: theme.copyWith(
+        textTheme: theme.textTheme.apply(fontFamily: Fonts.news),
+      ),
+      child: _scaffold(context, inbox),
+    );
+  }
+
+  Widget _scaffold(BuildContext context, AsyncValue<List<InboxMessage>> inbox) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Inbox')),
+      appBar: AppBar(
+        title: Text(
+          tr('nav.inbox'),
+          style: newsText(size: 20, bold: true, color: Chalk.white),
+        ),
+      ),
       body: inbox.when(
-      skipLoadingOnReload: true,
+        skipLoadingOnReload: true,
         loading: () => const Center(child: CircularProgressIndicator()),
-        error: (e, _) => Center(child: Text('Gagal memuat inbox: $e')),
+        error:
+            (e, _) =>
+                Center(child: Text(tr('inbox.loadFailed', {'error': '$e'}))),
         data: (list) {
           if (list.isEmpty) {
-            return const Center(child: Text('Inbox kosong.'));
+            return Center(child: Text(tr('inbox.empty')));
           }
-          return ListView.separated(
-            itemCount: list.length,
-            separatorBuilder: (_, _) => const Divider(height: 1),
-            itemBuilder: (_, i) {
-              final m = list[i];
-              return ListTile(
-                leading: Icon(
-                  _iconOf(m.category),
-                  color:
-                      m.needsAction
-                          ? Theme.of(context).colorScheme.error
-                          : null,
+          final action = list.where((m) => m.needsAction).length;
+          final unread = list.where((m) => !m.isRead).length;
+          final shown = switch (_filter) {
+            _InboxFilter.all => list,
+            _InboxFilter.action => list.where((m) => m.needsAction).toList(),
+            _InboxFilter.unread => list.where((m) => !m.isRead).toList(),
+          };
+          Widget chip(_InboxFilter f, String label, {Color? color}) => Padding(
+            padding: const EdgeInsets.only(right: 6),
+            child: ChoiceChip(
+              label: Text(
+                label,
+                style: newsText(
+                  size: 13,
+                  bold: _filter == f,
+                  color: _filter == f ? Chalk.white : Chalk.dim,
                 ),
-                title: Text(
-                  m.title,
-                  style: TextStyle(
-                    fontWeight: m.isRead ? FontWeight.normal : FontWeight.w700,
-                  ),
+              ),
+              selected: _filter == f,
+              showCheckmark: false,
+              selectedColor: color?.withValues(alpha: 0.22),
+              onSelected: (_) => setState(() => _filter = f),
+            ),
+          );
+          return Column(
+            children: [
+              SingleChildScrollView(
+                scrollDirection: Axis.horizontal,
+                padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
+                child: Row(
+                  children: [
+                    chip(
+                      _InboxFilter.all,
+                      '${tr('searchStatus.all')} (${list.length})',
+                    ),
+                    chip(
+                      _InboxFilter.action,
+                      tr('inbox.filterAction', {'n': action}),
+                      color: Chalk.red,
+                    ),
+                    chip(
+                      _InboxFilter.unread,
+                      tr('inbox.filterUnread', {'n': unread}),
+                      color: Chalk.blue,
+                    ),
+                  ],
                 ),
-                subtitle: Text('${m.category.label} · ${formatDate(m.date)}'),
-                trailing:
-                    m.needsAction
-                        ? const Chip(label: Text('Perlu tindakan'))
-                        : null,
-                onTap: () => _open(context, ref, m),
-              );
-            },
+              ),
+              const Divider(),
+              Expanded(
+                child:
+                    shown.isEmpty
+                        ? Center(
+                          child: Text(
+                            _filter == _InboxFilter.action
+                                ? tr('inbox.noneAction')
+                                : tr('inbox.allRead'),
+                            style: TextStyle(color: Chalk.dim),
+                          ),
+                        )
+                        : ListView.separated(
+                          padding: const EdgeInsets.only(bottom: 16),
+                          itemCount: shown.length,
+                          separatorBuilder: (_, _) => const Divider(),
+                          itemBuilder:
+                              (_, i) => _MessageCard(
+                                message: shown[i],
+                                onTap: () => _open(context, ref, shown[i]),
+                              ),
+                        ),
+              ),
+            ],
           );
         },
       ),
     );
   }
-
-  static IconData _iconOf(InboxCategory c) => switch (c) {
-    InboxCategory.board => Icons.business,
-    InboxCategory.match => Icons.sports_soccer,
-    InboxCategory.scouting => Icons.visibility,
-    InboxCategory.finance => Icons.payments,
-    InboxCategory.contract => Icons.description,
-    InboxCategory.season => Icons.emoji_events,
-    InboxCategory.transfer => Icons.swap_horiz,
-  };
 
   Future<void> _open(
     BuildContext context,
@@ -77,11 +148,20 @@ class InboxScreen extends ConsumerWidget {
     if (!m.isRead) await GameActions.markRead(ref, m.id);
     if (!context.mounted) return;
 
+    // Sambutan dewan: halaman penuh visi & misi dengan negosiasi.
+    if (BoardMission.isWelcome(m.payload)) {
+      await Navigator.of(context).push(
+        MaterialPageRoute(builder: (_) => BoardMissionScreen(messageId: m.id)),
+      );
+      return;
+    }
+
     Future<void> submit(String choice) => GameActions.resolve(ref, m, choice);
+    final news = TransferNewsPayload.tryParse(m.payload);
 
     // Tombol dibangun di dalam builder dialog agar Navigator.pop menutup
-    // dialog, bukan layar Inbox. Dialog lanjutan (kontra, tawaran final,
-    // kontrak) dibuka memakai context layar setelah dialog ini tertutup.
+    // dialog, bukan layar Inbox. Ruang Negosiasi dibuka memakai context
+    // layar setelah dialog ini tertutup.
     final next = await showDialog<_Next>(
       context: context,
       builder: (ctx) {
@@ -90,16 +170,26 @@ class InboxScreen extends ConsumerWidget {
 
         final close = TextButton(
           onPressed: () => Navigator.pop(ctx),
-          child: const Text('Tutup'),
+          child: Text(tr('common.close')),
         );
+        // Berita transfer selalu bisa dibuka sebagai halaman berita penuh.
+        final readFull =
+            news == null
+                ? null
+                : TextButton(
+                  key: const Key('inbox_read_full'),
+                  onPressed: () => go(const _Next.article()),
+                  child: Text(tr('news.readFull')),
+                );
         final List<Widget> actions;
         if (!m.needsAction) {
-          final playerId = _playerIdOf(m.payload);
+          final playerId = TransferNewsPayload.playerIdOf(m.payload);
           actions = [
+            if (readFull != null) readFull,
             if (playerId != null)
               TextButton(
                 onPressed: () => go(_Next.player(playerId)),
-                child: const Text('Lihat pemain'),
+                child: Text(tr('inbox.viewPlayer')),
               ),
             close,
           ];
@@ -109,59 +199,46 @@ class InboxScreen extends ConsumerWidget {
               actions = [
                 FilledButton(
                   onPressed: () => choose('accept'),
-                  child: const Text('Terima target'),
+                  child: Text(tr('inbox.acceptTarget')),
                 ),
               ];
             case InboxActionType.contractDecision:
               actions = [
                 TextButton(
                   onPressed: () => choose('leave'),
-                  child: const Text('Biarkan pergi'),
+                  child: Text(tr('inbox.letGo')),
                 ),
                 FilledButton(
                   onPressed: () => choose('renew'),
-                  child: const Text('Perpanjang'),
+                  child: Text(tr('inbox.renew')),
                 ),
               ];
             case InboxActionType.incomingTransferOffer:
               actions = [
+                if (readFull != null) readFull,
                 TextButton(
                   onPressed: () => choose('reject'),
-                  child: const Text('Tolak'),
+                  child: Text(tr('inbox.reject')),
                 ),
                 TextButton(
-                  onPressed: () => go(const _Next.counter()),
-                  child: const Text('Kontra'),
+                  onPressed: () => choose('accept'),
+                  child: Text(tr('inbox.accept')),
                 ),
                 FilledButton(
-                  onPressed: () => choose('accept'),
-                  child: const Text('Terima'),
+                  onPressed: () => go(const _Next.room()),
+                  child: Text(tr('inbox.enterRoom')),
                 ),
               ];
-            case InboxActionType.counterOffer:
+            case InboxActionType.counterOffer ||
+                InboxActionType.contractNegotiation:
               actions = [
                 TextButton(
                   onPressed: () => choose('cancel'),
-                  child: const Text('Batalkan'),
-                ),
-                TextButton(
-                  onPressed: () => go(const _Next.finalOffer()),
-                  child: const Text('Tawaran final'),
+                  child: Text(tr('inbox.cancelNegotiation')),
                 ),
                 FilledButton(
-                  onPressed: () => choose('accept'),
-                  child: const Text('Terima harga'),
-                ),
-              ];
-            case InboxActionType.contractNegotiation:
-              actions = [
-                TextButton(
-                  onPressed: () => choose('cancel'),
-                  child: const Text('Batalkan'),
-                ),
-                FilledButton(
-                  onPressed: () => go(const _Next.contract()),
-                  child: const Text('Ajukan kontrak'),
+                  onPressed: () => go(const _Next.room()),
+                  child: Text(tr('inbox.enterRoom')),
                 ),
               ];
             case InboxActionType.none:
@@ -169,81 +246,163 @@ class InboxScreen extends ConsumerWidget {
           }
         }
 
-        return AlertDialog(
-          title: Text(m.title),
-          content: SingleChildScrollView(child: Text(m.body)),
-          actions: actions,
-        );
+        // Berita transfer: kartu detail transfer. Pesan lain: kartu pesan
+        // bergaya sama.
+        if (news != null) {
+          return TransferNewsDetailDialog(
+            message: m,
+            news: news,
+            actions: actions,
+          );
+        }
+        return InboxMessageDialog(message: m, actions: actions);
       },
     );
     if (next == null || !context.mounted) return;
 
     switch (next.kind) {
+      case _NextKind.article:
+        if (news != null) {
+          await openNewsArticle(context, NewsArticle.fromInbox(m, news));
+        }
       case _NextKind.choice:
         await TransferFlow.run(context, () => submit(next.choice!));
       case _NextKind.player:
-        await Navigator.of(context).pushNamed(
-          AppRoutes.player,
-          arguments: next.playerId,
-        );
-      case _NextKind.counter:
-      case _NextKind.finalOffer:
-      case _NextKind.contract:
+        await Navigator.of(
+          context,
+        ).pushNamed(AppRoutes.player, arguments: next.playerId);
+      case _NextKind.room:
         final offer = await _offerOf(ref, m);
         if (!context.mounted) return;
-        if (offer == null) {
+        if (offer == null || !offer.isActive) {
           ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(content: Text('Negosiasi ini sudah tidak berjalan.')),
+            SnackBar(content: Text(tr('err.negotiationInactive'))),
           );
           return;
         }
-        if (next.kind == _NextKind.counter) {
-          await TransferFlow.counterIncoming(context, offer, submit);
-        } else if (next.kind == _NextKind.finalOffer) {
-          await TransferFlow.finalOffer(context, offer, submit);
-        } else {
-          final name =
-              (await ref.read(playerDetailProvider(offer.playerId).future))
-                  ?.player
-                  .fullName ??
-              'Pemain';
-          if (!context.mounted) return;
-          await TransferFlow.contract(
-            context,
-            ref,
-            offer,
-            name,
-            submit,
-            minWage: _minWageOf(m.payload),
-          );
-        }
+        await TransferFlow.openRoom(context, offer.id);
     }
   }
 
   static Future<TransferOffer?> _offerOf(WidgetRef ref, InboxMessage m) async {
-    final head = m.payload?.split('|').first;
-    if (head == null || !head.startsWith('offer:')) return null;
-    final id = int.tryParse(head.substring('offer:'.length));
+    final id = TransferNewsPayload.offerIdOf(m.payload);
     if (id == null) return null;
     return ref.read(transferRepositoryProvider).offerById(id);
   }
-
-  static int? _playerIdOf(String? payload) {
-    if (payload == null || !payload.startsWith('player:')) return null;
-    return int.tryParse(payload.substring('player:'.length));
-  }
-
-  /// Membaca bagian min: dari payload pesan negosiasi.
-  static int? _minWageOf(String? payload) {
-    if (payload == null) return null;
-    for (final part in payload.split('|')) {
-      if (part.startsWith('min:')) return int.tryParse(part.substring(4));
-    }
-    return null;
-  }
 }
 
-enum _NextKind { choice, player, counter, finalOffer, contract }
+/// Satu pesan sebagai baris: kategori berwarna, judul, tanggal, titik
+/// belum dibaca, dan garis merah di kiri bila menunggu keputusan.
+class _MessageCard extends StatelessWidget {
+  const _MessageCard({required this.message, required this.onTap});
+
+  final InboxMessage message;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final m = message;
+    final color = inboxCategoryColor(m.category);
+    final news =
+        m.category == InboxCategory.transfer
+            ? TransferNewsPayload.tryParse(m.payload)
+            : null;
+    return InkWell(
+      onTap: onTap,
+      child: Container(
+        decoration: BoxDecoration(
+          border: Border(
+            left: BorderSide(
+              color: m.needsAction ? Chalk.red : Colors.transparent,
+              width: 4,
+            ),
+          ),
+        ),
+        padding: const EdgeInsets.fromLTRB(16, 12, 20, 12),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            if (news != null) ...[
+              Padding(
+                padding: const EdgeInsets.only(top: 2),
+                child: TransferNewsThumb(news: news),
+              ),
+              const SizedBox(width: 12),
+            ],
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  if (news != null)
+                    Row(
+                      children: [
+                        Expanded(child: _categoryLine(m, color)),
+                        const SizedBox(width: 6),
+                        Flexible(
+                          child: StatusBadge(
+                            news.status.label,
+                            color: transferNewsColor(news.status),
+                          ),
+                        ),
+                      ],
+                    )
+                  else
+                    _categoryLine(m, color),
+                  const SizedBox(height: 3),
+                  Text(
+                    trText(m.title),
+                    style: newsText(
+                      size: 15,
+                      bold: !m.isRead,
+                      color: Chalk.white,
+                      height: 1.35,
+                    ),
+                  ),
+                  if (news != null) ...[
+                    const SizedBox(height: 2),
+                    TransferNewsRoute(news: news),
+                  ],
+                  if (m.needsAction) ...[
+                    const SizedBox(height: 4),
+                    Text(
+                      tr('dash.awaitingDecision'),
+                      style: newsText(size: 13, bold: true, color: Chalk.red),
+                    ),
+                  ],
+                ],
+              ),
+            ),
+            if (!m.isRead)
+              Container(
+                width: 9,
+                height: 9,
+                margin: const EdgeInsets.only(left: 10, top: 24),
+                decoration: BoxDecoration(
+                  color: Chalk.blue,
+                  shape: BoxShape.circle,
+                ),
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  static Widget _categoryLine(InboxMessage m, Color color) => Text.rich(
+    TextSpan(
+      children: [
+        TextSpan(
+          text: m.category.label,
+          style: newsText(size: 13, bold: true, color: color),
+        ),
+        TextSpan(text: ', ${formatDate(m.date)}'),
+      ],
+    ),
+    style: newsText(size: 13, color: Chalk.dim),
+  );
+}
+
+enum _NextKind { choice, player, room, article }
 
 /// Langkah setelah dialog pesan ditutup.
 class _Next {
@@ -253,13 +412,9 @@ class _Next {
   const _Next.player(int this.playerId)
     : kind = _NextKind.player,
       choice = null;
-  const _Next.counter() : kind = _NextKind.counter, choice = null, playerId = null;
-  const _Next.finalOffer()
-    : kind = _NextKind.finalOffer,
-      choice = null,
-      playerId = null;
-  const _Next.contract()
-    : kind = _NextKind.contract,
+  const _Next.room() : kind = _NextKind.room, choice = null, playerId = null;
+  const _Next.article()
+    : kind = _NextKind.article,
       choice = null,
       playerId = null;
 

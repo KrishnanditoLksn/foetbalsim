@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'dart:isolate';
 
 import 'package:drift/drift.dart';
@@ -13,11 +14,64 @@ class WorldRepository {
   WorldRepository(this._db);
 
   static const String spainSeedAsset = 'assets/seed/spain.json';
+  static const String englandSeedAsset = 'assets/seed/england.json';
+  static const String franceSeedAsset = 'assets/seed/france.json';
+
+  static const List<String> worldSeedAssets = [
+    spainSeedAsset,
+    englandSeedAsset,
+    franceSeedAsset,
+  ];
+
+  /// Roster pemain sungguhan (nama plesetan) per negara, dibuat oleh
+  /// `tool/build_rosters.dart`.
+  static const List<String> rosterAssets = [
+    'assets/seed/rosters/spain.json',
+    'assets/seed/rosters/england.json',
+    'assets/seed/rosters/france.json',
+  ];
 
   final AppDatabase _db;
 
-  static Future<String> loadSeedJson([String asset = spainSeedAsset]) =>
-      rootBundle.loadString(asset);
+  /// Memuat seed JSON. Tanpa argumen, menggabungkan seluruh negara di
+  /// [worldSeedAssets] beserta roster [rosterAssets]; bila [asset]
+  /// diberikan, hanya memuat file itu (tanpa roster).
+  static Future<String> loadSeedJson([String? asset]) async {
+    if (asset != null) return rootBundle.loadString(asset);
+    final parts = await Future.wait([
+      for (final path in [...worldSeedAssets, ...rosterAssets])
+        rootBundle.loadString(path),
+    ]);
+    return mergeSeedJsons(parts);
+  }
+
+  /// Menggabungkan beberapa seed JSON (negara atau roster) menjadi satu
+  /// dokumen seed. Bagian yang tidak ada di sebuah file dilewati.
+  static String mergeSeedJsons(List<String> jsons) {
+    final nations = <dynamic>[];
+    final leagues = <dynamic>[];
+    final clubs = <dynamic>[];
+    final rosters = <String, dynamic>{};
+    var version = 1;
+    var season = '2026/27';
+    for (final raw in jsons) {
+      final root = jsonDecode(raw) as Map<String, dynamic>;
+      version = (root['version'] as int?) ?? version;
+      season = (root['season'] as String?) ?? season;
+      nations.addAll(root['nations'] as List<dynamic>? ?? const []);
+      leagues.addAll(root['leagues'] as List<dynamic>? ?? const []);
+      clubs.addAll(root['clubs'] as List<dynamic>? ?? const []);
+      rosters.addAll(root['rosters'] as Map<String, dynamic>? ?? const {});
+    }
+    return jsonEncode({
+      'version': version,
+      'season': season,
+      'nations': nations,
+      'leagues': leagues,
+      'clubs': clubs,
+      if (rosters.isNotEmpty) 'rosters': rosters,
+    });
+  }
 
   /// Generate dunia di isolate agar UI tidak macet. Hanya string + int yang
   /// dikirim masuk isolate; hasil berupa objek domain polos.

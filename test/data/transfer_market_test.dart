@@ -10,6 +10,7 @@ import 'package:futbol/data/services/game_engine.dart';
 import 'package:futbol/domain/enums/inbox.dart';
 import 'package:futbol/domain/generators/world_generator.dart';
 import 'package:futbol/domain/models/game_models.dart';
+import 'package:futbol/l10n/l10n.dart';
 
 const _ourClub = 'real-madrid';
 
@@ -47,7 +48,10 @@ Future<void> _clearBlocking(GameEngine engine) async {
 }
 
 /// Maju sampai [until] tercapai, dengan hari laga tim kita dimainkan.
-Future<void> _advanceUntil(GameEngine engine, bool Function(DateTime) until) async {
+Future<void> _advanceUntil(
+  GameEngine engine,
+  bool Function(DateTime) until,
+) async {
   for (var i = 0; i < 400; i++) {
     final s = await engine.status();
     if (until(s.date)) return;
@@ -62,36 +66,47 @@ Future<void> _advanceUntil(GameEngine engine, bool Function(DateTime) until) asy
 }
 
 void main() {
-  test('bursa hidup: transfer AI↔AI terjadi selama jendela, skuad AI 22–30', () async {
-    final db = await _newCareer(21);
-    addTearDown(db.close);
-    final engine = GameEngine(db);
-    await _advanceUntil(engine, (d) => d.isAfter(DateTime.utc(2026, 9, 1)));
+  test(
+    'bursa hidup: transfer AI↔AI terjadi selama jendela, skuad AI 22–30',
+    () async {
+      final db = await _newCareer(21);
+      addTearDown(db.close);
+      final engine = GameEngine(db);
+      await _advanceUntil(engine, (d) => d.isAfter(DateTime.utc(2026, 9, 1)));
 
-    final history = await TransferRepository(db).history(limit: 500);
-    final aiDeals = history.where((r) => r.fromClubId != _ourClub && r.toClubId != _ourClub);
-    expect(aiDeals, isNotEmpty);
+      final history = await TransferRepository(db).history(limit: 500);
+      final aiDeals = history.where(
+        (r) => r.fromClubId != _ourClub && r.toClubId != _ourClub,
+      );
+      expect(aiDeals, isNotEmpty);
 
-    final rows = await PlayerRepository(db).allForSearch();
-    final squads = <String, int>{};
-    for (final r in rows) {
-      squads.update(r.player.clubId, (v) => v + 1, ifAbsent: () => 1);
-    }
-    for (final entry in squads.entries) {
-      if (entry.key == _ourClub) continue;
-      expect(entry.value, inInclusiveRange(20, 30), reason: entry.key);
-    }
-  });
+      final rows = await PlayerRepository(db).allForSearch();
+      final squads = <String, int>{};
+      for (final r in rows) {
+        squads.update(r.player.clubId, (v) => v + 1, ifAbsent: () => 1);
+      }
+      for (final entry in squads.entries) {
+        if (entry.key == _ourClub) continue;
+        expect(entry.value, inInclusiveRange(20, 30), reason: entry.key);
+      }
+    },
+  );
 
-  test('jendela tutup: negosiasi dibatalkan dan ringkasan masuk inbox', () async {
-    final db = await _newCareer(22);
-    addTearDown(db.close);
-    final engine = GameEngine(db);
-    await _advanceUntil(engine, (d) => d.isAfter(DateTime.utc(2026, 9, 1)));
+  test(
+    'jendela tutup: negosiasi dibatalkan dan ringkasan masuk inbox',
+    () async {
+      final db = await _newCareer(22);
+      addTearDown(db.close);
+      final engine = GameEngine(db);
+      await _advanceUntil(engine, (d) => d.isAfter(DateTime.utc(2026, 9, 1)));
 
-    final inbox = await engine.inbox();
-    expect(inbox.any((m) => m.title == 'Bursa ditutup'), isTrue);
-  });
+      final inbox = await engine.inbox();
+      expect(
+        inbox.any((m) => asMsg(m.title).key == 'msg.windowClosed.title'),
+        isTrue,
+      );
+    },
+  );
 
   test('pemain yang baru pindah terkunci sampai jendela berikutnya', () async {
     final db = await _newCareer(23);
@@ -122,12 +137,15 @@ void main() {
     expect(a, b);
   });
 
-  test('adaptif: setelah tawaran rendah berulang, harga minta ke user naik', () async {
-    final db = await _newCareer(25);
-    addTearDown(db.close);
-    final repo = TransferRepository(db);
-    final before = await repo.memory('lowballCount');
-    await repo.setMemory('lowballCount', before + 3);
-    expect(await repo.memory('lowballCount'), before + 3);
-  });
+  test(
+    'adaptif: setelah tawaran rendah berulang, harga minta ke user naik',
+    () async {
+      final db = await _newCareer(25);
+      addTearDown(db.close);
+      final repo = TransferRepository(db);
+      final before = await repo.memory('lowballCount');
+      await repo.setMemory('lowballCount', before + 3);
+      expect(await repo.memory('lowballCount'), before + 3);
+    },
+  );
 }

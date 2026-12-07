@@ -1,7 +1,8 @@
 import '../enums/tactics.dart';
 
 /// Susunan taktik sebuah klub yang disimpan di save (tabel ClubTactics).
-/// [starterIds] berurutan sesuai slot formasi; [subIds] adalah bangku cadangan.
+/// [starterIds] berurutan sesuai slot formasi utama (In Possession);
+/// [subIds] adalah bangku cadangan.
 class ClubTactic {
   const ClubTactic({
     required this.clubId,
@@ -9,6 +10,12 @@ class ClubTactic {
     required this.mentality,
     required this.starterIds,
     required this.subIds,
+    this.outOfPossessionFormation,
+    this.oopSlotOrder = TacticsHelper.identitySlotOrder,
+    this.ipTransition = IpTransition.holdShape,
+    this.oopTransition = OopTransition.regroup,
+    this.ipInstructions = TacticsHelper.defaultIpInstructions,
+    this.oopInstructions = TacticsHelper.defaultOopInstructions,
   });
 
   final String clubId;
@@ -17,17 +24,58 @@ class ClubTactic {
   final List<int> starterIds;
   final List<int> subIds;
 
+  /// Formasi opsional saat tidak menguasai bola; null = sinkron dengan [formation].
+  final Formation? outOfPossessionFormation;
+
+  /// Permutasi 11 indeks `0..10` (`oopSlotOrder[0] == 0`) yang memetakan
+  /// `starterIds[i]` ke `effectiveOopFormation.slots[oopSlotOrder[i]]`.
+  final List<int> oopSlotOrder;
+
+  /// Transisi saat merebut bola (tab In Possession).
+  final IpTransition ipTransition;
+
+  /// Transisi saat kehilangan bola (tab Out of Possession).
+  final OopTransition oopTransition;
+
+  /// 11 instruksi In Possession berurutan sesuai `starterIds[0..10]`.
+  final List<PlayerIpInstruction> ipInstructions;
+
+  /// 11 instruksi Out of Possession berurutan sesuai `starterIds[0..10]`.
+  final List<PlayerOopInstruction> oopInstructions;
+
+  /// Formasi efektif saat Out of Possession (`outOfPossessionFormation ?? formation`).
+  Formation get effectiveOopFormation => outOfPossessionFormation ?? formation;
+
+  /// True bila user mengaktifkan bentuk formasi terpisah saat bertahan.
+  bool get hasSeparateOopFormation => outOfPossessionFormation != null;
+
   ClubTactic copyWith({
     Formation? formation,
     Mentality? mentality,
     List<int>? starterIds,
     List<int>? subIds,
+    Formation? outOfPossessionFormation,
+    bool clearOutOfPossessionFormation = false,
+    List<int>? oopSlotOrder,
+    IpTransition? ipTransition,
+    OopTransition? oopTransition,
+    List<PlayerIpInstruction>? ipInstructions,
+    List<PlayerOopInstruction>? oopInstructions,
   }) => ClubTactic(
     clubId: clubId,
     formation: formation ?? this.formation,
     mentality: mentality ?? this.mentality,
     starterIds: starterIds ?? this.starterIds,
     subIds: subIds ?? this.subIds,
+    outOfPossessionFormation:
+        clearOutOfPossessionFormation
+            ? null
+            : (outOfPossessionFormation ?? this.outOfPossessionFormation),
+    oopSlotOrder: oopSlotOrder ?? this.oopSlotOrder,
+    ipTransition: ipTransition ?? this.ipTransition,
+    oopTransition: oopTransition ?? this.oopTransition,
+    ipInstructions: ipInstructions ?? this.ipInstructions,
+    oopInstructions: oopInstructions ?? this.oopInstructions,
   );
 }
 
@@ -170,6 +218,7 @@ class MinuteFrame {
   final double ballFromY;
   final double ballToX;
   final double ballToY;
+
   /// Alur bola berurutan selama menit ini (awal → setiap aksi → akhir).
   final List<BallWaypoint> ballPath;
   final int carrierIndex; // indeks pemain yang menguasai bola di akhir menit

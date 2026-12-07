@@ -1,0 +1,217 @@
+# Roster sumber Inggris (nama ASLI, khusus pengembangan; TIDAK dibundel).
+# Jalankan `dart run tool/build_rosters.dart` untuk membuat aset plesetan.
+#
+# Target: musim 2026/27. Disusun dari pengetahuan penyusun sampai sekitar
+# pertengahan 2026; transfer bursa musim panas 2026 kemungkinan belum masuk.
+# Aturan: pinjaman 2025/26 kembali ke klub induk (dikeluarkan bila klub
+# induk tidak ada di game). Periksa ulang sebelum rilis.
+# Klub yang hanya berisi sebagian pemain, sisanya diisi generator.
+# Format: POS|Nama Lengkap|tahun lahir|negara|level (S/A/B/C/D)
+
+# ========================= CHAMPIONSHIP =========================
+
+@west-ham-united
+GK|Alphonse Areola|1993|FRA|B
+GK|Mads Hermansen|2000|DEN|B
+DR|Aaron Wan-Bissaka|1997|COD|B
+DR|Kyle Walker-Peters|1997|ENG|B
+DC|Max Kilman|1997|ENG|B
+DC|Jean-Clair Todibo|1999|FRA|B
+DC|Konstantinos Mavropanos|1997|GRE|B
+DL|El Hadji Malick Diouf|2004|SEN|B
+DMC|Tomáš Souček|1995|CZE|B
+MC|Lucas Paquetá|1997|BRA|A
+MC|Mateus Fernandes|2004|POR|B
+MC|Soungoutou Magassa|2003|FRA|C
+MC|Freddie Potts|2003|ENG|C
+AMC|Luis Guilherme|2006|BRA|C
+AMR|Jarrod Bowen|1996|ENG|A
+AML|Crysencio Summerville|2001|NED|B
+ST|Niclas Füllkrug|1993|GER|B
+ST|Callum Wilson|1992|ENG|C
+
+@wolverhampton-wanderers
+GK|José Sá|1993|POR|B
+GK|Sam Johnstone|1993|ENG|C
+DR|Matt Doherty|1992|IRL|C
+DR|Jackson Tchatchoua|2001|CMR|C
+DC|Toti Gomes|1999|POR|B
+DC|Emmanuel Agbadou|1997|CIV|B
+DC|Ladislav Krejčí|1999|CZE|B
+DC|Santiago Bueno|1998|URU|C
+DL|Hugo Bueno|2002|ESP|C
+DL|David Møller Wolfe|2002|NOR|C
+DMC|André|2001|BRA|B
+MC|João Gomes|2001|BRA|B
+MC|Marshall Munetsi|1996|ZIM|C
+MC|Jean-Ricner Bellegarde|1998|HAI|C
+AMC|Fer López|2004|ESP|C
+AML|Hwang Hee-chan|1996|KOR|C
+AMR|Rodrigo Gomes|2003|POR|C
+ST|Jørgen Strand Larsen|2000|NOR|B
+ST|Tolu Arokodare|2000|NGA|C
+
+@burnley
+GK|Martin Dúbravka|1989|SVK|C
+GK|Max Weiß|2004|GER|C
+DR|Kyle Walker|1990|ENG|B
+DR|Connor Roberts|1995|WAL|C
+DC|Maxime Estève|2002|FRA|B
+DC|Hjalmar Ekdal|1998|SWE|C
+DC|Axel Tuanzebe|1997|COD|C
+DC|Joe Worrall|1997|ENG|C
+DL|Quilindschy Hartman|2001|NED|C
+DL|Lucas Pires|2001|BRA|C
+DMC|Josh Cullen|1996|IRL|C
+MC|Josh Laurent|1995|ENG|C
+MC|Lesley Ugochukwu|2004|FRA|C
+AMC|Hannibal Mejbri|2003|TUN|C
+AML|Jaidon Anthony|1999|ENG|C
+AMR|Loum Tchaouna|2003|FRA|C
+AML|Marcus Edwards|1998|ENG|C
+ST|Lyle Foster|2000|RSA|C
+ST|Zian Flemming|1998|NED|C
+ST|Armando Broja|2001|ALB|C
+
+@southampton
+GK|Gavin Bazunu|2002|IRL|C
+GK|Alex McCarthy|1989|ENG|C
+DC|Taylor Harwood-Bellis|2002|ENG|C
+DC|Jack Stephens|1994|ENG|C
+DC|Nathan Wood|2002|ENG|C
+DL|Ryan Manning|1996|IRL|C
+MC|Flynn Downes|1999|ENG|C
+AMC|Finn Azaz|2000|IRL|C
+ST|Adam Armstrong|1997|ENG|C
+ST|Ross Stewart|1996|SCO|C
+ST|Cameron Archer|2001|ENG|C
+ST|Damion Downs|2004|USA|C
+
+@sheffield-united
+GK|Michael Cooper|1999|ENG|C
+DL|Harrison Burrows|2002|ENG|C
+AMC|Gustavo Hamer|1997|NED|C
+MC|Sydie Peck|2004|ENG|C
+AMR|Callum O'Hare|1998|ENG|C
+ST|Tyrese Campbell|2000|ENG|C
+
+@middlesbrough
+GK|Sol Brynn|2000|ENG|C
+DC|Dael Fry|1997|ENG|C
+DR|Luke Ayling|1991|ENG|C
+MC|Hayden Hackney|2002|ENG|C
+MC|Aidan Morris|2001|USA|C
+AMR|Morgan Whittaker|2001|ENG|C
+AML|Delano Burgzorg|1998|NED|C
+ST|Tommy Conway|2002|SCO|C
+
+@millwall
+GK|Lukas Jensen|1999|DEN|C
+DC|Japhet Tanganga|1999|ENG|C
+MC|Casper De Norre|1997|BEL|C
+AMR|Femi Azeez|2001|ENG|C
+ST|Mihailo Ivanović|2004|SRB|C
+
+@norwich-city
+GK|Vladan Kovačević|1998|BIH|C
+MC|Kenny McLean|1992|SCO|C
+AML|Anis Ben Slimane|2001|DEN|C
+
+@stoke-city
+GK|Viktor Johansson|1998|SWE|C
+MC|Ben Pearson|1995|ENG|C
+AMR|Million Manhoef|2002|NED|C
+
+@swansea-city
+GK|Lawrence Vigouroux|1993|CHI|C
+AML|Liam Cullen|1999|WAL|C
+ST|Žan Vipotnik|2002|SVN|C
+
+@west-bromwich-albion
+GK|Josh Griffiths|2001|ENG|C
+DC|Kyle Bartley|1991|ENG|C
+MC|Alex Mowatt|1995|ENG|C
+ST|Josh Maja|1998|NGA|C
+
+@queens-park-rangers
+MC|Sam Field|1998|ENG|C
+AMC|Ilias Chair|1997|MAR|C
+AMR|Paul Smyth|1997|NIR|C
+
+@preston-north-end
+MC|Ali McCann|1999|NIR|C
+ST|Milutin Osmajić|1999|MNE|C
+
+@portsmouth
+GK|Nicolas Schmid|1997|AUT|C
+MC|Marlon Pack|1991|ENG|C
+AMC|Callum Lang|1998|ENG|C
+ST|Colby Bishop|1996|ENG|C
+
+@bristol-city
+GK|Max O'Leary|1996|IRL|C
+DC|Rob Dickie|1996|ENG|C
+MC|Jason Knight|2001|IRL|C
+AMR|Anis Mehmeti|2001|ALB|C
+ST|Sinclair Armstrong|2003|IRL|C
+
+@blackburn-rovers
+GK|Aynsley Pears|1998|ENG|C
+DC|Dominic Hyam|1995|SCO|C
+MC|Sondre Tronstad|1995|NOR|C
+AMR|Ryan Hedges|1995|WAL|C
+ST|Yuki Ohashi|1996|JPN|C
+
+@birmingham-city
+GK|Ryan Allsop|1992|ENG|C
+DC|Christoph Klarer|2000|AUT|C
+MC|Tomoki Iwata|1997|JPN|C
+MC|Paik Seung-ho|1997|KOR|C
+AMC|Demarai Gray|1996|JAM|C
+ST|Jay Stansfield|2002|ENG|C
+ST|Kyogo Furuhashi|1995|JPN|C
+
+@charlton-athletic
+GK|Thomas Kaminski|1993|BEL|C
+MC|Conor Coventry|2000|IRL|C
+ST|Miles Leaburn|2004|ENG|C
+
+@wrexham
+GK|Arthur Okonkwo|2001|ENG|C
+MC|George Dobson|1997|ENG|C
+AMC|Nathan Broadhead|1998|WAL|C
+ST|Kieffer Moore|1992|WAL|C
+ST|Josh Windass|1994|ENG|C
+
+@cardiff-city
+MC|Joe Ralls|1993|ENG|C
+ST|Callum Robinson|1995|IRL|C
+
+@bolton-wanderers
+MC|Aaron Morley|2000|ENG|C
+ST|John McAtee|2002|ENG|C
+
+# ===================== LEAGUE ONE / LEAGUE TWO =====================
+# Hanya pemain yang penyusun yakini; sisa skuad diisi generator.
+
+@leicester-city
+GK|Jakub Stolarczyk|2000|POL|C
+DR|Ricardo Pereira|1993|POR|C
+DC|Jannik Vestergaard|1992|DEN|C
+MC|Harry Winks|1996|ENG|C
+AMR|Abdul Fatawu|2004|GHA|C
+AML|Stephy Mavididi|1998|ENG|C
+ST|Jordan Ayew|1991|GHA|C
+
+@luton-town
+MC|Jordan Clark|1993|ENG|C
+ST|Carlton Morris|1995|ENG|C
+
+@sheffield-wednesday
+MC|Barry Bannan|1989|SCO|C
+
+@huddersfield-town
+GK|Lee Nicholls|1992|ENG|C
+
+@wigan-athletic
+GK|Sam Tickle|2002|ENG|C

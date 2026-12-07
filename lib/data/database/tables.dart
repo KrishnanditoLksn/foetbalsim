@@ -93,7 +93,8 @@ class Players extends Table {
   IntColumn get condition => integer()();
   IntColumn get morale => integer()();
   IntColumn get marketValue => integer()(); // €K
-  DateTimeColumn get lockedUntil => dateTime().nullable()(); // v4: tidak bisa pindah dua kali
+  DateTimeColumn get lockedUntil =>
+      dateTime().nullable()(); // v4: tidak bisa pindah dua kali
   BoolColumn get isTransferListed =>
       boolean().withDefault(const Constant(false))(); // v3
 
@@ -121,7 +122,8 @@ class GameStates extends Table {
   TextColumn get managerName => text()();
   TextColumn get clubId => text().nullable()();
   IntColumn get seed => integer()();
-  IntColumn get seasonStartYear => integer().withDefault(const Constant(2026))(); // v4
+  IntColumn get seasonStartYear =>
+      integer().withDefault(const Constant(2026))(); // v4
 
   @override
   Set<Column> get primaryKey => {id};
@@ -137,8 +139,12 @@ class Fixtures extends Table {
   TextColumn get homeClubId => text()();
   TextColumn get awayClubId => text()();
   IntColumn get homeGoals => integer().nullable()();
-  IntColumn get seasonStartYear => integer().withDefault(const Constant(2026))(); // v4
-  TextColumn get stage => text().withDefault(const Constant('league'))(); // v4: league / playoffSemi / playoffFinal
+  IntColumn get seasonStartYear =>
+      integer().withDefault(const Constant(2026))(); // v4
+  TextColumn get stage =>
+      text().withDefault(
+        const Constant('league'),
+      )(); // v4: league / playoffSemi / playoffFinal
   IntColumn get leg => integer().nullable()(); // v4: 1 atau 2 pada playoff
   IntColumn get awayGoals => integer().nullable()();
 
@@ -161,7 +167,8 @@ class InboxMessages extends Table {
   TextColumn get choice => text().nullable()();
 }
 
-/// Taktik per klub (v3). Daftar id disimpan sebagai teks "1,2,3".
+/// Taktik per klub (v3, diperluas v6 dengan fase In/Out of Possession).
+/// Daftar id, permutasi slot, dan instruksi disimpan sebagai teks dipisah koma.
 @DataClassName('ClubTacticRow')
 class ClubTactics extends Table {
   TextColumn get clubId => text()();
@@ -169,6 +176,16 @@ class ClubTactics extends Table {
   TextColumn get mentality => textEnum<Mentality>()();
   TextColumn get starterIds => text().withDefault(const Constant(''))();
   TextColumn get subIds => text().withDefault(const Constant(''))();
+  TextColumn get oopFormation => textEnum<Formation>().nullable()(); // v6
+  TextColumn get oopSlotOrder => text().withDefault(const Constant(''))(); // v6
+  TextColumn get ipTransition =>
+      text().withDefault(const Constant('holdShape'))(); // v6
+  TextColumn get oopTransition =>
+      text().withDefault(const Constant('regroup'))(); // v6
+  TextColumn get ipInstructions =>
+      text().withDefault(const Constant(''))(); // v6
+  TextColumn get oopInstructions =>
+      text().withDefault(const Constant(''))(); // v6
 
   @override
   Set<Column> get primaryKey => {clubId};
@@ -185,12 +202,17 @@ class TransferOffers extends Table {
   TextColumn get status => textEnum<TransferOfferStatus>()();
   DateTimeColumn get createdDate => dateTime()();
   DateTimeColumn get responseDate => dateTime().nullable()();
-  IntColumn get installmentYears => integer().withDefault(const Constant(1))(); // v4
+  IntColumn get installmentYears =>
+      integer().withDefault(const Constant(1))(); // v4
   IntColumn get sellOnPct => integer().withDefault(const Constant(0))(); // v4
-  IntColumn get round => integer().withDefault(const Constant(1))(); // v4: 1 = tawaran, 2 = kontra
+  IntColumn get round =>
+      integer().withDefault(const Constant(1))(); // v4: 1 = tawaran, 2 = kontra
   DateTimeColumn get expiresDate => dateTime().nullable()(); // v4
   TextColumn get reason => text().nullable()(); // v4: alasan penolakan
-  TextColumn get kind => text().withDefault(const Constant("permanent"))(); // v4: jenis kesepakatan
+  TextColumn get kind =>
+      text().withDefault(
+        const Constant("permanent"),
+      )(); // v4: jenis kesepakatan
 }
 
 /// Riwayat transfer (v3).
@@ -305,4 +327,28 @@ class Honours extends Table {
   TextColumn get type => text()();
   TextColumn get clubId => text()();
   IntColumn get playerId => integer().nullable()();
+}
+
+/// Sesi tawar-menawar di Ruang Negosiasi (v5, README_NEGOTIATION_ROOM D).
+///
+/// Satu baris per tawaran per mode (biaya transfer lalu kontrak memakai
+/// tawaran yang sama). Sesi aktif dihapus saat tawarannya selesai; sesi
+/// walk-out disimpan untuk jeda 1 minggu dan ingatan agen pada negosiasi
+/// berikutnya dengan pemain yang sama.
+@DataClassName('NegotiationSessionRow')
+class NegotiationSessions extends Table {
+  IntColumn get offerId => integer()();
+  TextColumn get mode => text()(); // NegotiationMode.name
+  IntColumn get playerId => integer()();
+  TextColumn get status => text()(); // NegotiationStatus.name
+  IntColumn get patience => integer()();
+  IntColumn get anchorValue => integer()();
+  IntColumn get limitValue => integer()();
+  TextColumn get extras =>
+      text()(); // JSON: syarat agen, tawaran terakhir, riwayat
+  DateTimeColumn get updatedDate => dateTime()();
+  DateTimeColumn get cooldownUntil => dateTime().nullable()();
+
+  @override
+  Set<Column> get primaryKey => {offerId, mode};
 }

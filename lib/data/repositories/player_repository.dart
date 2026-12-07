@@ -35,6 +35,14 @@ class PlayerRepository {
     return rows.map(RowMappers.player).toList();
   }
 
+  /// Kontrak semua pemain klub, dikunci dengan id pemain.
+  Future<Map<int, Contract>> contractsForClub(String clubId) async {
+    final rows =
+        await (_db.select(_db.contracts)
+          ..where((t) => t.clubId.equals(clubId))).get();
+    return {for (final r in rows) r.playerId: RowMappers.contract(r)};
+  }
+
   Future<Player?> byId(int playerId) async {
     final row =
         await (_db.select(_db.players)
@@ -89,15 +97,15 @@ class PlayerRepository {
 
   /// Pemain yang baru pindah terkunci sampai [until] (tidak bolak-balik).
   Future<void> setLockedUntil(int playerId, DateTime? until) {
-    return (_db.update(_db.players)..where((t) => t.id.equals(playerId))).write(
-      PlayersCompanion(lockedUntil: Value(until)),
-    );
+    return (_db.update(_db.players)..where(
+      (t) => t.id.equals(playerId),
+    )).write(PlayersCompanion(lockedUntil: Value(until)));
   }
 
   Future<void> setListed(int playerId, bool listed) {
-    return (_db.update(_db.players)..where((t) => t.id.equals(playerId))).write(
-      PlayersCompanion(isTransferListed: Value(listed)),
-    );
+    return (_db.update(_db.players)..where(
+      (t) => t.id.equals(playerId),
+    )).write(PlayersCompanion(isTransferListed: Value(listed)));
   }
 
   /// Memindahkan pemain ke klub lain beserta kontrak barunya.
@@ -109,7 +117,8 @@ class PlayerRepository {
     required SquadStatus squadStatus,
   }) async {
     await _db.transaction(() async {
-      await (_db.update(_db.players)..where((t) => t.id.equals(playerId))).write(
+      await (_db.update(_db.players)
+        ..where((t) => t.id.equals(playerId))).write(
         PlayersCompanion(
           clubId: Value(clubId),
           isTransferListed: const Value(false),

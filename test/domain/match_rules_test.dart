@@ -53,10 +53,7 @@ void main() {
       }
       final out = s.onPitch(true).first;
       final inn = s.benchPlayers(true).first;
-      expect(
-        () => s.substitute(true, out.id, inn.id),
-        throwsStateError,
-      );
+      expect(() => s.substitute(true, out.id, inn.id), throwsStateError);
       s.openSubWindow(true);
       s.substitute(true, out.id, inn.id);
       expect(s.subsUsed(true), 1);
@@ -111,17 +108,22 @@ void main() {
       expect(s.windowsUsed(false), 0);
     });
 
-    test('babak kedua dimulai dari menit 46 dan peluit akhir di menit 90 atau lebih', () {
-      final s = _session(6);
-      while (!s.isHalfTimeBreak) {
+    test(
+      'babak kedua dimulai dari menit 46 dan peluit akhir di menit 90 atau lebih',
+      () {
+        final s = _session(6);
+        while (!s.isHalfTimeBreak) {
+          s.stepTick();
+        }
         s.stepTick();
-      }
-      s.stepTick();
-      _playOut(s);
-      final full = s.events.firstWhere((e) => e.type == MatchEventType.fullTime);
-      expect(full.minute, MatchSession.fullMinutes);
-      expect(full.extra, greaterThanOrEqualTo(0));
-    });
+        _playOut(s);
+        final full = s.events.firstWhere(
+          (e) => e.type == MatchEventType.fullTime,
+        );
+        expect(full.minute, MatchSession.fullMinutes);
+        expect(full.extra, greaterThanOrEqualTo(0));
+      },
+    );
 
     test('label menit tambahan muncul sebagai "45+x" atau "90+x"', () {
       var sawExtra = false;
@@ -159,7 +161,9 @@ void main() {
         final s = _session(seed);
         while (!s.finished) {
           final f = s.stepTick();
-          final hasOffside = f.events.any((e) => e.type == MatchEventType.offside);
+          final hasOffside = f.events.any(
+            (e) => e.type == MatchEventType.offside,
+          );
           if (hasOffside) {
             offsides++;
             if (f.offsideX != null) linesOnSameTick++;
@@ -207,15 +211,19 @@ void main() {
       }
     });
 
-    test('kartu merah langsung dan dua kuning tidak merusak hitungan pemain', () {
-      for (var seed = 1; seed <= 10; seed++) {
-        final s = _session(seed);
-        _playOut(s);
-        final sentOff = s.events.where((e) => e.type == MatchEventType.red).length;
-        expect(sentOff, lessThanOrEqualTo(4));
-        expect(s.onPitch(true).length, greaterThanOrEqualTo(7));
-        expect(s.onPitch(false).length, greaterThanOrEqualTo(7));
-      }
-    });
+    test(
+      'kartu merah langsung dan dua kuning tidak merusak hitungan pemain',
+      () {
+        for (var seed = 1; seed <= 10; seed++) {
+          final s = _session(seed);
+          _playOut(s);
+          final sentOff =
+              s.events.where((e) => e.type == MatchEventType.red).length;
+          expect(sentOff, lessThanOrEqualTo(4));
+          expect(s.onPitch(true).length, greaterThanOrEqualTo(7));
+          expect(s.onPitch(false).length, greaterThanOrEqualTo(7));
+        }
+      },
+    );
   });
 }

@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 
 import '../../core/rng/seeded_random.dart';
+import '../../l10n/l10n.dart';
 import '../enums/attribute.dart';
 import '../enums/tactics.dart';
 import '../models/game_models.dart';
@@ -19,6 +20,12 @@ class MatchTeamSetup {
     required this.mentality,
     required this.starters,
     required this.bench,
+    this.outOfPossessionFormation,
+    this.oopSlotOrder = TacticsHelper.identitySlotOrder,
+    this.ipTransition = IpTransition.holdShape,
+    this.oopTransition = OopTransition.regroup,
+    this.ipInstructions = TacticsHelper.defaultIpInstructions,
+    this.oopInstructions = TacticsHelper.defaultOopInstructions,
   });
 
   final String clubId;
@@ -27,6 +34,12 @@ class MatchTeamSetup {
   final Mentality mentality;
   final List<Player> starters; // 11, urut slot formasi
   final List<Player> bench;
+  final Formation? outOfPossessionFormation;
+  final List<int> oopSlotOrder;
+  final IpTransition ipTransition;
+  final OopTransition oopTransition;
+  final List<PlayerIpInstruction> ipInstructions;
+  final List<PlayerOopInstruction> oopInstructions;
 }
 
 /// Simulasi laga 2D yang berjalan menit demi menit. Deterministik untuk
@@ -41,7 +54,47 @@ class MatchSession {
     required this.home,
     required this.away,
   }) : _rng = SeededRandom(QuickMatchSimulator.matchSeed(seed, fixtureId)),
-       _mentality = [home.mentality, away.mentality] {
+       _mentality = [home.mentality, away.mentality],
+       _ipFormation = [home.formation, away.formation],
+       _oopFormation = [
+         home.outOfPossessionFormation,
+         away.outOfPossessionFormation,
+       ],
+       _ipTransition = [home.ipTransition, away.ipTransition],
+       _oopTransition = [home.oopTransition, away.oopTransition] {
+    final homeOopOrder = TacticsHelper.resolveOopSlotOrder(
+      home.oopSlotOrder,
+      home.formation,
+      home.outOfPossessionFormation,
+    );
+    final awayOopOrder = TacticsHelper.resolveOopSlotOrder(
+      away.oopSlotOrder,
+      away.formation,
+      away.outOfPossessionFormation,
+    );
+    _oopSlotOrder = [homeOopOrder, awayOopOrder];
+    _ipInstructions = [
+      TacticsHelper.normalizeIpInstructions(
+        home.ipInstructions,
+        home.formation,
+      ),
+      TacticsHelper.normalizeIpInstructions(
+        away.ipInstructions,
+        away.formation,
+      ),
+    ];
+    _oopInstructions = [
+      TacticsHelper.normalizeOopInstructions(
+        home.oopInstructions,
+        home.outOfPossessionFormation ?? home.formation,
+        homeOopOrder,
+      ),
+      TacticsHelper.normalizeOopInstructions(
+        away.oopInstructions,
+        away.outOfPossessionFormation ?? away.formation,
+        awayOopOrder,
+      ),
+    ];
     for (var i = 0; i < 11; i++) {
       _pitch.add(_Slot.fromPlayer(home.starters[i], true, i, home.formation));
     }
@@ -55,7 +108,7 @@ class MatchSession {
     _ballX = 0.5;
     _ballY = 0.5;
     _carrier = 6; // gelandang tengah tim kandang memulai
-    _emitAt(0, MatchEventType.kickOff, 'Pertandingan dimulai.');
+    _emitAt(0, MatchEventType.kickOff, tr('ev.kickOff'));
   }
 
   static const int fullMinutes = 90;
@@ -66,6 +119,13 @@ class MatchSession {
   final MatchTeamSetup away;
   final SeededRandom _rng;
   final List<Mentality> _mentality; // [home, away]
+  final List<Formation> _ipFormation; // [home, away]
+  final List<Formation?> _oopFormation; // [home, away]
+  late final List<List<int>> _oopSlotOrder; // [home, away]
+  final List<IpTransition> _ipTransition; // [home, away]
+  final List<OopTransition> _oopTransition; // [home, away]
+  late final List<List<PlayerIpInstruction>> _ipInstructions; // [home, away]
+  late final List<List<PlayerOopInstruction>> _oopInstructions; // [home, away]
   final List<_Slot> _pitch = [];
   late final List<List<int>> _benchLeft;
   final List<int> _subsUsed = [0, 0];
@@ -126,6 +186,7 @@ class MatchSession {
     final (minute, extra) = _clockLabel();
     return extra > 0 ? "$minute+$extra'" : "$minute'";
   }
+
   int get homeGoals => _homeGoals;
   int get awayGoals => _awayGoals;
   List<MatchEvent> get events => List.unmodifiable(_events);
@@ -134,6 +195,29 @@ class MatchSession {
   int subsUsed(bool isHome) => _subsUsed[isHome ? 0 : 1];
   int subsLeft(bool isHome) => maxSubs - subsUsed(isHome);
   Mentality mentality(bool isHome) => _mentality[isHome ? 0 : 1];
+  Formation ipFormation(bool isHome) => _ipFormation[isHome ? 0 : 1];
+  Formation? oopFormation(bool isHome) => _oopFormation[isHome ? 0 : 1];
+  Formation effectiveOopFormation(bool isHome) =>
+      _oopFormation[isHome ? 0 : 1] ?? _ipFormation[isHome ? 0 : 1];
+  List<int> oopSlotOrder(bool isHome) =>
+      List.unmodifiable(_oopSlotOrder[isHome ? 0 : 1]);
+  IpTransition ipTransition(bool isHome) => _ipTransition[isHome ? 0 : 1];
+  OopTransition oopTransition(bool isHome) => _oopTransition[isHome ? 0 : 1];
+  List<PlayerIpInstruction> ipInstructions(bool isHome) =>
+      List.unmodifiable(_ipInstructions[isHome ? 0 : 1]);
+  List<PlayerOopInstruction> oopInstructions(bool isHome) =>
+      List.unmodifiable(_oopInstructions[isHome ? 0 : 1]);
+
+  /// Susunan 11 slot formasi terkini (diurutkan berdasarkan `slotIndex` 0..10),
+  /// termasuk status `active` (false bila terkena kartu merah).
+  List<({Player player, int slotIndex, bool active})> lineupSlots(bool isHome) {
+    final slots = [
+      for (final s in _pitch)
+        if (s.isHome == isHome)
+          (player: s.player, slotIndex: s.slotIndex, active: s.active),
+    ]..sort((a, b) => a.slotIndex.compareTo(b.slotIndex));
+    return slots;
+  }
 
   /// Pemain yang sedang di lapangan (tanpa yang diusir).
   List<Player> onPitch(bool isHome) => [
@@ -173,25 +257,137 @@ class MatchSession {
   // --- Intervensi pemain -----------------------------------------------------
 
   void setMentality(bool isHome, Mentality value) {
-    _mentality[isHome ? 0 : 1] = value;
+    final side = isHome ? 0 : 1;
+    if (_mentality[side] == value) return;
+    _mentality[side] = value;
     _emit(
       MatchEventType.mentality,
-      '${isHome ? home.name : away.name} mengubah mentalitas menjadi '
-      '${value.label}.',
+      tr('ev.mentality', {
+        'team': isHome ? home.name : away.name,
+        'mentality': value.label,
+      }),
       isHome: isHome,
     );
+  }
+
+  /// Memperbarui taktik dua fase (In Possession & Out of Possession) secara
+  /// langsung selama pertandingan.
+  void updateTactics(
+    bool isHome, {
+    Mentality? mentality,
+    Formation? ipFormation,
+    Formation? oopFormation,
+    bool clearOopFormation = false,
+    List<int>? oopSlotOrder,
+    IpTransition? ipTransition,
+    OopTransition? oopTransition,
+    List<PlayerIpInstruction>? ipInstructions,
+    List<PlayerOopInstruction>? oopInstructions,
+    bool emitEvent = true,
+  }) {
+    if (finished) return;
+    final side = isHome ? 0 : 1;
+
+    final prevMentality = _mentality[side];
+    final prevIp = _ipFormation[side];
+    final prevOop = _oopFormation[side];
+
+    final nextMentality = mentality ?? prevMentality;
+    final nextIp = ipFormation ?? prevIp;
+    final nextOop = clearOopFormation ? null : (oopFormation ?? prevOop);
+    final nextOrder = TacticsHelper.resolveOopSlotOrder(
+      oopSlotOrder ??
+          ((nextIp != prevIp || nextOop != prevOop)
+              ? (nextOop == null
+                  ? TacticsHelper.identitySlotOrder
+                  : TacticsHelper.computeOopSlotOrder(nextIp, nextOop))
+              : _oopSlotOrder[side]),
+      nextIp,
+      nextOop,
+    );
+    final nextIpTrans = ipTransition ?? _ipTransition[side];
+    final nextOopTrans = oopTransition ?? _oopTransition[side];
+    final nextIpInstr = TacticsHelper.normalizeIpInstructions(
+      ipInstructions ?? _ipInstructions[side],
+      nextIp,
+    );
+    final nextOopInstr = TacticsHelper.normalizeOopInstructions(
+      oopInstructions ?? _oopInstructions[side],
+      nextOop ?? nextIp,
+      nextOrder,
+    );
+
+    _mentality[side] = nextMentality;
+    _ipFormation[side] = nextIp;
+    _oopFormation[side] = nextOop;
+    _oopSlotOrder[side] = nextOrder;
+    _ipTransition[side] = nextIpTrans;
+    _oopTransition[side] = nextOopTrans;
+    _ipInstructions[side] = nextIpInstr;
+    _oopInstructions[side] = nextOopInstr;
+
+    _syncSlotBases(isHome);
+
+    if (!emitEvent) return;
+    final teamName = isHome ? home.name : away.name;
+    if (nextIp != prevIp || nextOop != prevOop) {
+      final shape =
+          nextOop == null ? nextIp.label : '${nextIp.label} / ${nextOop.label}';
+      _emit(
+        MatchEventType.mentality,
+        tr('ev.tacticsChanged', {'team': teamName, 'shape': shape}),
+        isHome: isHome,
+      );
+    } else if (nextMentality != prevMentality) {
+      _emit(
+        MatchEventType.mentality,
+        tr('ev.mentality', {
+          'team': teamName,
+          'mentality': nextMentality.label,
+        }),
+        isHome: isHome,
+      );
+    }
+  }
+
+  /// Menukar posisi slot lapangan dua pemain dari tim yang sama tanpa memakai
+  /// kuota pergantian.
+  void swapPitchSlots(bool isHome, int slotA, int slotB) {
+    if (finished || slotA == slotB) return;
+    final idxA = _pitch.indexWhere(
+      (s) => s.isHome == isHome && s.slotIndex == slotA,
+    );
+    final idxB = _pitch.indexWhere(
+      (s) => s.isHome == isHome && s.slotIndex == slotB,
+    );
+    if (idxA < 0 || idxB < 0) return;
+    _pitch[idxA].slotIndex = slotB;
+    _pitch[idxB].slotIndex = slotA;
+    _syncSlotBases(isHome);
+  }
+
+  void _syncSlotBases(bool isHome) {
+    final side = isHome ? 0 : 1;
+    final formation = _ipFormation[side];
+    for (final s in _pitch) {
+      if (s.isHome != isHome) continue;
+      final slot = formation.slots[s.slotIndex];
+      s.baseX = isHome ? slot.depth : 1 - slot.depth;
+      s.baseY = isHome ? slot.lateral : 1 - slot.lateral;
+      s.slotFit = LineupBuilder.slotFit(s.player.position.group, slot.role);
+    }
   }
 
   /// Membuka kesempatan berhenti untuk pergantian. Setiap tim punya
   /// [MatchRules.maxSubWindows] kesempatan; jeda babak tidak memakai kuota.
   void openSubWindow(bool isHome) {
-    if (finished) throw StateError('Laga sudah selesai.');
+    if (finished) throw StateError(tr('err.matchFinished'));
     final side = isHome ? 0 : 1;
     if (_windowOwner == side) return;
     if (!_halfTimeBreak) {
       if (_windowsUsed[side] >= MatchRules.maxSubWindows) {
         throw StateError(
-          'Kesempatan pergantian (${MatchRules.maxSubWindows}) sudah habis.',
+          tr('err.subWindowsUsed', {'n': MatchRules.maxSubWindows}),
         );
       }
       _windowsUsed[side]++;
@@ -206,34 +402,30 @@ class MatchSession {
   /// Hanya bisa dilakukan saat kesempatan pergantian terbuka atau jeda babak.
   void substitute(bool isHome, int outId, int inId) {
     final side = isHome ? 0 : 1;
-    if (finished) throw StateError('Laga sudah selesai.');
+    if (finished) throw StateError(tr('err.matchFinished'));
     if (_windowOwner != side && !_halfTimeBreak) {
-      throw StateError('Buka kesempatan pergantian dulu.');
+      throw StateError(tr('err.openSubWindow'));
     }
     if (_subsUsed[side] >= maxSubs) {
-      throw StateError('Batas $maxSubs pergantian sudah habis.');
+      throw StateError(tr('err.subsUsed', {'n': maxSubs}));
     }
     final idx = _pitch.indexWhere(
       (s) => s.isHome == isHome && s.active && s.player.id == outId,
     );
-    if (idx < 0) throw StateError('Pemain keluar tidak di lapangan.');
+    if (idx < 0) throw StateError(tr('err.subOutNotOnPitch'));
     final bench = _benchLeft[side];
     if (!bench.contains(inId)) {
-      throw StateError('Pemain masuk tidak ada di bangku cadangan.');
+      throw StateError(tr('err.subInNotOnBench'));
     }
     final incoming = benchPlayers(isHome).firstWhere((p) => p.id == inId);
 
     final out = _pitch[idx];
     _closeMinutes(out);
-    final replacement = _Slot.fromPlayer(
-      incoming,
-      isHome,
-      out.slotIndex,
-      isHome ? home.formation : away.formation,
-    )
-      ..x = out.x
-      ..y = out.y
-      ..since = _minute;
+    final replacement =
+        _Slot.fromPlayer(incoming, isHome, out.slotIndex, _ipFormation[side])
+          ..x = out.x
+          ..y = out.y
+          ..since = _minute;
     _pitch[idx] = replacement;
     bench.remove(inId);
     _subsUsed[side]++;
@@ -241,8 +433,11 @@ class MatchSession {
 
     _emit(
       MatchEventType.substitution,
-      'Pergantian ${isHome ? home.name : away.name}: '
-      'masuk ${incoming.lastName}, keluar ${out.player.lastName}.',
+      tr('ev.substitution', {
+        'team': isHome ? home.name : away.name,
+        'in': incoming.lastName,
+        'out': out.player.lastName,
+      }),
       isHome: isHome,
       playerId: inId,
       assistId: outId,
@@ -261,7 +456,7 @@ class MatchSession {
 
   /// Memajukan satu tick simulasi (1/6 menit) dan mengembalikan frame-nya.
   TickFrame stepTick() {
-    if (finished) throw StateError('Laga sudah selesai.');
+    if (finished) throw StateError(tr('err.matchFinished'));
     final from = currentDots();
     final fromBallX = _ballX;
     final fromBallY = _ballY;
@@ -343,12 +538,13 @@ class MatchSession {
 
   /// Hasil akhir untuk disimpan. Hanya valid setelah [finished].
   MatchResultData result({required int fixtureId}) {
-    if (!finished) throw StateError('Laga belum selesai.');
+    if (!finished) throw StateError(tr('err.matchNotFinished'));
     final endMinute = _tick ~/ ticksPerMinute;
     final minutes = Map<int, int>.from(_minutesPlayed);
     for (final s in _pitch) {
       if (s.active) {
-        minutes[s.player.id] = (minutes[s.player.id] ?? 0) + endMinute - s.since;
+        minutes[s.player.id] =
+            (minutes[s.player.id] ?? 0) + endMinute - s.since;
       }
     }
     return MatchResultData(
@@ -358,7 +554,10 @@ class MatchSession {
       homeGoals: _homeGoals,
       awayGoals: _awayGoals,
       events: List.unmodifiable(_events),
-      stats: MatchStats(home: _counters[0].freeze(), away: _counters[1].freeze()),
+      stats: MatchStats(
+        home: _counters[0].freeze(),
+        away: _counters[1].freeze(),
+      ),
       minutesPlayed: minutes,
       homeScorerNames: List.unmodifiable(_homeScorers),
       awayScorerNames: List.unmodifiable(_awayScorers),
@@ -412,11 +611,7 @@ class MatchSession {
     for (var k = 1; k <= 3; k++) {
       final t = k / 4;
       final lift = math.sin(math.pi * t) * bulge;
-      _recordBall(
-        x0 + dx * t + px * lift,
-        y0 + dy * t + py * lift,
-        owner: -1,
-      );
+      _recordBall(x0 + dx * t + px * lift, y0 + dy * t + py * lift, owner: -1);
     }
   }
 
@@ -434,7 +629,10 @@ class MatchSession {
     final inFinal = dist <= 0.34;
     final pressure = _pressure(c);
 
-    final bias = _mentality[home ? 0 : 1].attackBias;
+    final side = home ? 0 : 1;
+    final transBoost =
+        _ipTransition[side] == IpTransition.counterAttack ? 1.08 : 1.0;
+    final bias = _mentality[side].attackBias * transBoost;
     if (inBox && _rng.chance(0.65 * bias)) {
       _shot(c);
       return;
@@ -468,11 +666,16 @@ class MatchSession {
       return;
     }
     final s = _pitch[c];
+    final side = s.isHome ? 0 : 1;
     final dir = s.isHome ? 1.0 : -1.0;
     final weights = [
       for (final j in mates)
         math.max(0.05, 0.6 + (_pitch[j].x - s.x) * dir * 4) *
-            (0.5 + _skill(j)),
+            (0.5 + _skill(j)) *
+            (_ipInstructions[side][_pitch[j].slotIndex] ==
+                    PlayerIpInstruction.playmaker
+                ? 1.22
+                : 1.0),
     ];
     final j = _weightedPick(mates, weights);
 
@@ -491,8 +694,14 @@ class MatchSession {
       _lastPasser = c;
       _recordPass(c, _pitch[j].x, _pitch[j].y);
       if (_rng.chance(0.12) && (_pitch[j].x - s.x) * dir > 0.12) {
-        _emitChance(s.isHome, 'Umpan terobosan dari ${s.player.lastName} '
-            'ke ${_pitch[j].player.lastName}!', s.player.id);
+        _emitChance(
+          s.isHome,
+          tr('ev.throughBall', {
+            'from': s.player.lastName,
+            'to': _pitch[j].player.lastName,
+          }),
+          s.player.id,
+        );
       }
       _carrier = j;
       _ballX = _pitch[j].x;
@@ -527,8 +736,14 @@ class MatchSession {
       }
       _lastPasser = c;
       _recordPass(c, _pitch[j].x, _pitch[j].y);
-      _emitChance(home, 'Umpan silang ${s.player.lastName} ke '
-          '${_pitch[j].player.lastName} di kotak penalti.', s.player.id);
+      _emitChance(
+        home,
+        tr('ev.cross', {
+          'from': s.player.lastName,
+          'to': _pitch[j].player.lastName,
+        }),
+        s.player.id,
+      );
       _carrier = j;
       _ballX = _pitch[j].x;
       _ballY = _pitch[j].y;
@@ -581,7 +796,7 @@ class MatchSession {
     if (!_rng.chance(onTargetP)) {
       _emit(
         MatchEventType.shotOff,
-        _pick(_missTexts).replaceAll('{p}', s.player.lastName),
+        tr(_pick(_missKeys), {'p': s.player.lastName}),
         isHome: home,
         playerId: s.player.id,
       );
@@ -596,29 +811,37 @@ class MatchSession {
     if (_rng.chance(MatchRules.postHitChance)) {
       _emit(
         MatchEventType.shotOff,
-        'Tembakan ${s.player.lastName} membentur mistar!',
+        tr('ev.hitBar', {'p': s.player.lastName}),
         isHome: home,
         playerId: s.player.id,
       );
       final crossed = _rng.chance(0.5);
       _emit(
         MatchEventType.goalLineTech,
-        crossed ? 'GOAL-LINE TECH: GOL' : 'GOAL-LINE TECH: BELUM MELEWATI GARIS',
+        crossed ? tr('ev.gltGoal') : tr('ev.gltNoGoal'),
         isHome: home,
       );
       if (crossed) {
         _goal(c);
       } else {
-        _save(c, gkIdx, 'Bola memantul, ditangkap ${gk.player.lastName}.');
+        _save(c, gkIdx, tr('ev.reboundCaught', {'gk': gk.player.lastName}));
       }
       return;
     }
 
-    final goalP = _clamp(0.16 + 0.25 * fin + 0.1 * comp - 0.25 * gkRate, 0.04, 0.55);
+    final goalP = _clamp(
+      0.16 + 0.25 * fin + 0.1 * comp - 0.25 * gkRate,
+      0.04,
+      0.55,
+    );
     if (_rng.chance(goalP)) {
       _goal(c);
     } else {
-      _save(c, gkIdx, 'Penyelamatan ${gk.player.lastName}! Tembakan ${s.player.lastName} ditepis.');
+      _save(
+        c,
+        gkIdx,
+        tr('ev.save', {'gk': gk.player.lastName, 'p': s.player.lastName}),
+      );
     }
   }
 
@@ -635,14 +858,23 @@ class MatchSession {
     }
     final assistIdx = _lastPasser;
     final assistId =
-        (assistIdx != null && assistIdx != c && _pitch[assistIdx].isHome == home)
+        (assistIdx != null &&
+                assistIdx != c &&
+                _pitch[assistIdx].isHome == home)
             ? _pitch[assistIdx].player.id
             : null;
     _emit(
       MatchEventType.goal,
-      'GOOL! ${s.player.fullName}'
-      '${assistId == null ? '' : ' (assist: ${_nameOf(assistId)})'} — '
-      '$_homeGoals-$_awayGoals.',
+      assistId == null
+          ? tr('ev.goal', {
+            'p': s.player.fullName,
+            'score': '$_homeGoals-$_awayGoals',
+          })
+          : tr('ev.goalAssist', {
+            'p': s.player.fullName,
+            'a': _nameOf(assistId),
+            'score': '$_homeGoals-$_awayGoals',
+          }),
       isHome: home,
       playerId: s.player.id,
       assistId: assistId,
@@ -657,12 +889,7 @@ class MatchSession {
     final home = _pitch[c].isHome;
     final gk = _pitch[gkIdx];
     _counters[home ? 1 : 0].saves++;
-    _emit(
-      MatchEventType.save,
-      text,
-      isHome: !home,
-      playerId: gk.player.id,
-    );
+    _emit(MatchEventType.save, text, isHome: !home, playerId: gk.player.id);
     _carrier = gkIdx;
     _lastPasser = null;
   }
@@ -671,11 +898,11 @@ class MatchSession {
   void _penalty(int attacker) {
     final a = _pitch[attacker];
     final home = a.isHome;
-    if (!_varReview('penalti untuk ${a.player.lastName}')) return;
+    if (!_varReview(tr('ev.varPenalty', {'p': a.player.lastName}))) return;
 
     _emit(
       MatchEventType.penalty,
-      'PENALTI! ${a.player.lastName} maju ke titik penalti.',
+      tr('ev.penalty', {'p': a.player.lastName}),
       isHome: home,
       playerId: a.player.id,
     );
@@ -683,7 +910,8 @@ class MatchSession {
     _counters[home ? 0 : 1].onTarget++;
     final gkIdx = _keeperIndex(!home);
     final gk = _pitch[gkIdx];
-    final taker = (a.player.attributes[Attribute.finishing] +
+    final taker =
+        (a.player.attributes[Attribute.finishing] +
             a.player.attributes[Attribute.composure] +
             a.player.attributes[Attribute.technique]) /
         60;
@@ -692,7 +920,7 @@ class MatchSession {
     if (_rng.chance(goalP)) {
       _goal(attacker);
     } else {
-      _save(attacker, gkIdx, 'Penalti ditepis ${gk.player.lastName}!');
+      _save(attacker, gkIdx, tr('ev.penaltySaved', {'gk': gk.player.lastName}));
     }
   }
 
@@ -721,20 +949,19 @@ class MatchSession {
     _counters[home ? 0 : 1].fouls++;
     _emit(
       MatchEventType.foul,
-      'Pelanggaran oleh ${d.player.lastName}.',
+      tr('ev.foul', {'p': d.player.lastName}),
       isHome: home,
       playerId: d.player.id,
     );
 
     final attackerGoalX = _pitch[attacker].isHome ? 1.0 : 0.0;
     final oneOnOne = (attackerGoalX - _pitch[attacker].x).abs() < 0.1;
-    if (_inBoxFor(attacker) && oneOnOne && _rng.chance(MatchRules.dogsoChance)) {
+    if (_inBoxFor(attacker) &&
+        oneOnOne &&
+        _rng.chance(MatchRules.dogsoChance)) {
       // DOGSO: menggagalkan peluang emas → kartu merah langsung + penalti.
-      if (_varReview('kartu merah langsung untuk ${d.player.lastName}')) {
-        _sendOff(
-          defender,
-          'Kartu merah langsung! ${d.player.lastName} menggagalkan peluang emas.',
-        );
+      if (_varReview(tr('ev.varStraightRed', {'p': d.player.lastName}))) {
+        _sendOff(defender, tr('ev.straightRed', {'p': d.player.lastName}));
       } else {
         _card(defender);
       }
@@ -760,14 +987,14 @@ class MatchSession {
       _counters[home ? 0 : 1].yellow++;
       _emit(
         MatchEventType.yellow,
-        'Kartu kuning untuk ${p.player.lastName}.',
+        tr('ev.yellow', {'p': p.player.lastName}),
         isHome: home,
         playerId: p.player.id,
       );
       return;
     }
-    if (!_varReview('kartu merah untuk ${p.player.lastName}')) return;
-    _sendOff(idx, 'Kartu merah! ${p.player.lastName} diusir (dua kuning).');
+    if (!_varReview(tr('ev.varRed', {'p': p.player.lastName}))) return;
+    _sendOff(idx, tr('ev.secondYellow', {'p': p.player.lastName}));
   }
 
   /// Mengeluarkan pemain [idx] dari lapangan.
@@ -775,12 +1002,7 @@ class MatchSession {
     final p = _pitch[idx];
     final home = p.isHome;
     _counters[home ? 0 : 1].red++;
-    _emit(
-      MatchEventType.red,
-      text,
-      isHome: home,
-      playerId: p.player.id,
-    );
+    _emit(MatchEventType.red, text, isHome: home, playerId: p.player.id);
     _closeMinutes(p);
     p.active = false;
     if (_carrier == idx) {
@@ -794,7 +1016,7 @@ class MatchSession {
     final s = _pitch[c];
     _emit(
       MatchEventType.dive,
-      'Dia menjatuhkan diri di kotak penalti!',
+      tr('ev.dive', {'p': s.player.lastName}),
       isHome: s.isHome,
       playerId: s.player.id,
     );
@@ -831,7 +1053,7 @@ class MatchSession {
     final recv = _pitch[j];
     _emit(
       MatchEventType.offside,
-      'OFFSIDE! ${recv.player.lastName} berada di posisi offside.',
+      tr('ev.offside', {'p': recv.player.lastName}),
       isHome: recv.isHome,
       playerId: recv.player.id,
     );
@@ -847,12 +1069,12 @@ class MatchSession {
   /// keputusan wasit dipertahankan (atau tidak ditinjau sama sekali).
   bool _varReview(String subject) {
     if (!_rng.chance(MatchRules.varReviewChance)) return true;
-    _emit(MatchEventType.varReview, 'PENINJAUAN VAR: $subject.');
+    _emit(MatchEventType.varReview, tr('ev.varReview', {'subject': subject}));
     _addStoppage(MatchRules.stoppageTicksPerVarReview);
     final overturned = _rng.chance(MatchRules.varOverturnChance);
     _emit(
       MatchEventType.varResult,
-      overturned ? 'VAR: keputusan dibatalkan.' : 'VAR: keputusan dipertahankan.',
+      overturned ? tr('ev.varOverturned') : tr('ev.varStands'),
     );
     return !overturned;
   }
@@ -894,7 +1116,7 @@ class MatchSession {
       _emitAt(
         45,
         MatchEventType.halfTime,
-        'Turun minum. Skor $_homeGoals-$_awayGoals.',
+        tr('ev.halfTime', {'score': '$_homeGoals-$_awayGoals'}),
         extra: (_extraTicks[0] + ticksPerMinute - 1) ~/ ticksPerMinute,
       );
       return;
@@ -905,7 +1127,7 @@ class MatchSession {
     _emitAt(
       fullMinutes,
       MatchEventType.fullTime,
-      'Peluit akhir. Skor akhir $_homeGoals-$_awayGoals.',
+      tr('ev.fullTime', {'score': '$_homeGoals-$_awayGoals'}),
       extra: (_extraTicks[1] + ticksPerMinute - 1) ~/ ticksPerMinute,
     );
   }
@@ -962,12 +1184,54 @@ class MatchSession {
       final side = s.isHome ? 0 : 1;
       final dir = s.isHome ? 1.0 : -1.0;
       final mentality = _mentality[side];
-      final wideness = (s.baseY - 0.5).abs();
+      final hasBall = carrierHome == s.isHome;
+      final base = _activeBasePos(s, hasBall);
+      final wideness = (base.y - 0.5).abs();
       final lateralShare = math.min(1.0, math.max(0.4, 1 - wideness * 1.2));
 
       // Bentuk dasar: garis tim ikut fase serangan dan sedikit ke sisi bola.
-      var tx = s.baseX + dir * _phase[side] * (0.04 + mentality.pushShift);
-      var ty = s.baseY + (_ballY - 0.5) * 0.3 * lateralShare;
+      var tx = base.x + dir * _phase[side] * (0.04 + mentality.pushShift);
+      var ty = base.y + (_ballY - 0.5) * 0.3 * lateralShare;
+
+      // Terapkan instruksi pemain & transisi sesuai fase (IP / OOP).
+      if (hasBall) {
+        if (_ipTransition[side] == IpTransition.counterAttack) {
+          tx += dir * 0.035;
+        }
+        switch (_ipInstructions[side][s.slotIndex]) {
+          case PlayerIpInstruction.balanced:
+            break;
+          case PlayerIpInstruction.holdPosition:
+            tx -= dir * 0.045;
+          case PlayerIpInstruction.getForward:
+            tx += dir * 0.06;
+          case PlayerIpInstruction.cutInside:
+            ty += (0.5 - ty) * 0.28;
+          case PlayerIpInstruction.stayWide:
+            ty += ((ty < 0.5 ? 0.08 : 0.92) - ty) * 0.30;
+          case PlayerIpInstruction.playmaker:
+            ty += (0.5 - ty) * 0.14;
+        }
+      } else {
+        if (_oopTransition[side] == OopTransition.counterPress) {
+          tx += dir * 0.04;
+        }
+        switch (_oopInstructions[side][s.slotIndex]) {
+          case PlayerOopInstruction.balanced:
+            break;
+          case PlayerOopInstruction.holdBlock:
+            tx -= dir * 0.035;
+            ty += (0.5 - ty) * 0.12;
+          case PlayerOopInstruction.pressMore:
+            tx += dir * 0.045;
+          case PlayerOopInstruction.markTighter:
+            tx += (_ballX - tx) * 0.08;
+            ty += (_ballY - ty) * 0.08;
+          case PlayerOopInstruction.stayForward:
+            tx += dir * 0.11;
+        }
+      }
+
       // Variasi kecil deterministik agar formasi tidak terlihat kaku.
       tx += math.sin(i * 12.9898) * 0.006;
       ty += math.cos(i * 78.233) * 0.006;
@@ -1133,10 +1397,23 @@ class MatchSession {
     }
   }
 
+  ({double x, double y}) _activeBasePos(_Slot s, bool hasBall) {
+    final side = s.isHome ? 0 : 1;
+    final oop = _oopFormation[side];
+    if (hasBall || oop == null) {
+      return (x: s.baseX, y: s.baseY);
+    }
+    final oopSlot = oop.slots[_oopSlotOrder[side][s.slotIndex]];
+    return (
+      x: s.isHome ? oopSlot.depth : 1 - oopSlot.depth,
+      y: s.isHome ? oopSlot.lateral : 1 - oopSlot.lateral,
+    );
+  }
+
   bool _isKeeper(int j) => _roleOf(j) == SlotRole.gk;
 
   SlotRole _roleOf(int j) {
-    final formation = (j < 11 ? home : away).formation;
+    final formation = _ipFormation[j < 11 ? 0 : 1];
     return formation.slots[_pitch[j].slotIndex].role;
   }
 
@@ -1201,18 +1478,37 @@ class MatchSession {
 
   /// Tekanan dari lawan terdekat (rata-rata kemampuan bertahan 3 pemain).
   double _pressure(int c) {
-    final opp = _opponents(c)
-      ..sort(
-        (a, b) => _distTo(a, _pitch[c].x, _pitch[c].y).compareTo(
-          _distTo(b, _pitch[c].x, _pitch[c].y),
-        ),
-      );
+    final opp = _opponents(c)..sort(
+      (a, b) => _distTo(
+        a,
+        _pitch[c].x,
+        _pitch[c].y,
+      ).compareTo(_distTo(b, _pitch[c].x, _pitch[c].y)),
+    );
     final near = opp.take(3).toList();
     if (near.isEmpty) return 0.5;
     var total = 0.0;
     for (final j in near) {
-      total += _skill(j) *
-          (0.6 + 0.4 * _norm(_pitch[j].player, Attribute.tackling, Attribute.positioning));
+      final defSide = _pitch[j].isHome ? 0 : 1;
+      final oopInstr = _oopInstructions[defSide][_pitch[j].slotIndex];
+      final instrBoost =
+          (oopInstr == PlayerOopInstruction.pressMore ||
+                  oopInstr == PlayerOopInstruction.markTighter)
+              ? 1.08
+              : 1.0;
+      final pressBoost =
+          _oopTransition[defSide] == OopTransition.counterPress ? 1.06 : 1.0;
+      total +=
+          _skill(j) *
+          instrBoost *
+          pressBoost *
+          (0.6 +
+              0.4 *
+                  _norm(
+                    _pitch[j].player,
+                    Attribute.tackling,
+                    Attribute.positioning,
+                  ));
     }
     return total / near.length;
   }
@@ -1267,8 +1563,15 @@ class MatchSession {
     int? assistId,
   }) {
     final (minute, extra) = _clockLabel();
-    _emitAt(minute, type, text,
-        isHome: isHome, playerId: playerId, assistId: assistId, extra: extra);
+    _emitAt(
+      minute,
+      type,
+      text,
+      isHome: isHome,
+      playerId: playerId,
+      assistId: assistId,
+      extra: extra,
+    );
   }
 
   void _emitAt(
@@ -1299,11 +1602,7 @@ class MatchSession {
     }
   }
 
-  static const List<String> _missTexts = [
-    'Tembakan {p} melebar.',
-    'Tembakan {p} melambung di atas mistar.',
-    'Sepakan {p} meleset tipis di samping gawang.',
-  ];
+  static const List<String> _missKeys = ['ev.miss1', 'ev.miss2', 'ev.miss3'];
 }
 
 class _Slot {
@@ -1342,11 +1641,11 @@ class _Slot {
 
   final Player player;
   final bool isHome;
-  final int slotIndex;
+  int slotIndex;
   final int shirt;
-  final double baseX;
-  final double baseY;
-  final double slotFit;
+  double baseX;
+  double baseY;
+  double slotFit;
   double x;
   double y;
   int since;

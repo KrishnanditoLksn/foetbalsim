@@ -9,9 +9,10 @@ const _year = SeasonCalendar.firstSeasonYear;
 List<DateTime> _dates(int rounds, {int tier = 1}) => SeasonCalendar.roundDates(
   startYear: _year,
   rounds: rounds,
-  last: tier == 1
-      ? SeasonCalendar.lastLeagueRound(_year)
-      : SeasonCalendar.lastSecondTierRound(_year),
+  last:
+      tier == 1
+          ? SeasonCalendar.lastLeagueRound(_year)
+          : SeasonCalendar.lastSecondTierRound(_year),
 );
 
 List<Fixture> _build(int teams, {String league = 'x', int tier = 1}) {
@@ -44,7 +45,10 @@ void main() {
       for (var i = 1; i < dates.length; i++) {
         expect(dates[i].difference(dates[i - 1]).inDays >= 7, isTrue);
       }
-      expect(dates.last.isAfter(SeasonCalendar.lastLeagueRound(_year)), isFalse);
+      expect(
+        dates.last.isAfter(SeasonCalendar.lastLeagueRound(_year)),
+        isFalse,
+      );
     });
 
     test('Hypermotion: 42 pekan berurutan dalam musim (boleh midweek)', () {
